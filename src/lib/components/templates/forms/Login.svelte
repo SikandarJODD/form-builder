@@ -63,7 +63,7 @@
       <Button type="submit">Login</Button>
       <Button variant="outline">Login with Google</Button>
       <p class="text-center text-muted-foreground">
-        Don't have an account? <a href="#" class="underline text-primary"
+        Don't have an account? <a href="./register" class="underline text-primary"
           >Sign up</a
         >
       </p>

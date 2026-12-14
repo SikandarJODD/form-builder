@@ -1,11 +1,10 @@
 import type { Snippet } from 'svelte';
-import type { ButtonPropsWithoutHTML } from '../button';
+import type { ButtonElementProps } from '../button';
 import type { UseClipboard } from '../../../hooks/use-clipboard.svelte';
-import type { HTMLAttributes } from 'svelte/elements';
-import type { WithChildren, WithoutChildren } from 'bits-ui';
+import type { WithChildren } from 'bits-ui';
 
 export type CopyButtonPropsWithoutHTML = WithChildren<
-	Pick<ButtonPropsWithoutHTML, 'size' | 'variant'> & {
+	Pick<ButtonElementProps, 'size' | 'variant'> & {
 		ref?: HTMLButtonElement | null;
 		text: string;
 		icon?: Snippet<[]>;
@@ -15,4 +14,4 @@ export type CopyButtonPropsWithoutHTML = WithChildren<
 >;
 
 export type CopyButtonProps = CopyButtonPropsWithoutHTML &
-	WithoutChildren<HTMLAttributes<HTMLButtonElement>>;
+	Omit<ButtonElementProps, 'children' | 'href' | 'ref' | 'size' | 'variant'>;

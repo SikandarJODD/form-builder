@@ -50,7 +50,6 @@
     handleScroll();
   });
   let handleScroll = () => {
-    let autoScrollTimer: NodeJS.Timeout;
     let handleAutoScroll = () => {
       currentIndex.update((prevIndex) =>
         prevIndex !== undefined ? (prevIndex + 1) % data.length : 0
@@ -58,7 +57,7 @@
       scrollToIndex($currentIndex);
     };
 
-    autoScrollTimer = setInterval(handleAutoScroll, collapseDelay);
+    const autoScrollTimer = setInterval(handleAutoScroll, collapseDelay);
 
     return () => clearInterval(autoScrollTimer);
   };

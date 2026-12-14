@@ -34,11 +34,22 @@
 	export type ButtonVariant = VariantProps<typeof buttonVariants>["variant"];
 	export type ButtonSize = VariantProps<typeof buttonVariants>["size"];
 
-	export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
-		WithElementRef<HTMLAnchorAttributes> & {
-			variant?: ButtonVariant;
-			size?: ButtonSize;
+	type ButtonStyleProps = {
+		variant?: ButtonVariant;
+		size?: ButtonSize;
+	};
+
+	export type ButtonElementProps = WithElementRef<HTMLButtonAttributes> &
+		ButtonStyleProps & { href?: null };
+
+	type AnchorElementProps = WithElementRef<Omit<HTMLAnchorAttributes, "href" | "type">> &
+		ButtonStyleProps & {
+			href: string;
+			type?: HTMLButtonAttributes["type"];
+			disabled?: boolean;
 		};
+
+	export type ButtonProps = ButtonElementProps | AnchorElementProps;
 </script>
 
 <script lang="ts">
@@ -47,7 +58,6 @@
 		variant = "default",
 		size = "default",
 		ref = $bindable(null),
-		href = undefined,
 		type = "button",
 		disabled,
 		children,
@@ -55,27 +65,28 @@
 	}: ButtonProps = $props();
 </script>
 
-{#if href}
+{#if restProps.href != null}
 	<a
 		bind:this={ref}
 		data-slot="button"
 		class={cn(buttonVariants({ variant, size }), className)}
-		href={disabled ? undefined : href}
 		aria-disabled={disabled}
 		role={disabled ? "link" : undefined}
 		tabindex={disabled ? -1 : undefined}
 		{...restProps}
+		href={disabled ? undefined : restProps.href}
 	>
 		{@render children?.()}
 	</a>
 {:else}
+	{@const { href, ...buttonProps } = restProps}
 	<button
 		bind:this={ref}
 		data-slot="button"
 		class={cn(buttonVariants({ variant, size }), className)}
 		{type}
 		{disabled}
-		{...restProps}
+		{...buttonProps}
 	>
 		{@render children?.()}
 	</button>

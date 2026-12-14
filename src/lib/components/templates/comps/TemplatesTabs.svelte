@@ -1,9 +1,8 @@
 <script lang="ts">
   import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.ts";
   import Database from "@lucide/svelte/icons/database";
-  import { type Icon as IconType } from "@lucide/svelte";
+  import type { LucideIcon } from "@lucide/svelte";
   import type { Component } from "svelte";
-  import Box from "@lucide/svelte/icons/box";
   import Dock from "@lucide/svelte/icons/dock";
   import CodeXML from "@lucide/svelte/icons/code-xml";
   import Zap from "@lucide/svelte/icons/zap";
@@ -13,7 +12,7 @@
     value: string;
     content?: Component;
     isNew?: boolean;
-    icon: typeof IconType;
+    icon: LucideIcon;
   };
   let tabs_content: TabConent[] = [
     {

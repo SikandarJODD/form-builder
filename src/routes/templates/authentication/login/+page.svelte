@@ -26,18 +26,18 @@ import type { Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 import { fail, message, superValidate } from 'sveltekit-superforms';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod4 } from 'sveltekit-superforms/adapters';
 
 // add your own schema path here
 import { schema } from './schema';
 
 export const load: PageServerLoad = async ({ request }) => {
-    return { form: await superValidate(zod(schema)) }
+    return { form: await superValidate(zod4(schema)) }
 };
 
 export const actions: Actions = {
     default: async ({ request }) => {
-        let form = await superValidate(request, zod(schema));
+        let form = await superValidate(request, zod4(schema));
         console.log(form,'form');
         if (!form.valid) {
             return fail(400, { form });
@@ -57,7 +57,7 @@ export const actions: Actions = {
   import PasswordInput from "../comps/PasswordInput.svelte";
 
   import { superForm } from "sveltekit-superforms";
-  import { zod } from "sveltekit-superforms/adapters";
+  import { zod4Client } from "sveltekit-superforms/adapters";
   import { schema } from "./schema";
   import type { PageData } from "./$types";
   let {
@@ -66,7 +66,7 @@ export const actions: Actions = {
     data: PageData;
   } = $props();
   let { form, message, errors, enhance } = superForm(data.form, {
-    validators: zod(schema),
+    validators: zod4Client(schema),
   });</` +
     `script>
 
@@ -108,7 +108,7 @@ export const actions: Actions = {
       <Button type="submit">Login</Button>
       <Button variant="outline">Login with Google</Button>
       <p class="text-center text-muted-foreground">
-        Don't have an account? <a href="#" class="underline text-primary"
+        Don't have an account? <a href="./register" class="underline text-primary"
           >Sign up</a
         >
       </p>

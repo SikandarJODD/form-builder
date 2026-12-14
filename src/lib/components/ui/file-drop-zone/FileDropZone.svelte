@@ -50,6 +50,7 @@
   import Upload from "@lucide/svelte/icons/upload";
   import { displaySize } from "./index";
   import { useId } from "bits-ui";
+  import { untrack } from "svelte";
 
   let {
     id = useId(),
@@ -65,7 +66,7 @@
     ...rest
   }: FileDropZoneProps = $props();
 
-  if (maxFiles !== undefined && fileCount === undefined) {
+  if (untrack(() => maxFiles !== undefined && fileCount === undefined)) {
     console.warn(
       "Make sure to provide FileDropZone with `fileCount` when using the `maxFiles` prompt"
     );

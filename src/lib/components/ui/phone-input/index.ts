@@ -9,7 +9,6 @@ import type {
 	Country,
 	CountryCode,
 	DetailedValue,
-	E164Number,
 	TelInputOptions
 } from 'svelte-tel-input/types';
 
@@ -22,7 +21,7 @@ export type Props = {
 	disabled?: boolean;
 	readonly?: boolean;
 	class?: string;
-	value?: E164Number | null;
+	value?: string;
 	valid?: boolean;
 	detailedValue?: Partial<DetailedValue> | null;
 	options?: TelInputOptions;
@@ -32,8 +31,7 @@ export type Props = {
 
 export const defaultOptions: TelInputOptions = {
 	spaces: true,
-	autoPlaceholder: false,
-	format: 'international'
+	autoPlaceholder: false
 };
 
 export { PhoneInput };

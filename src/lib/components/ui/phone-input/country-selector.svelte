@@ -30,6 +30,7 @@
   }: Props = $props();
 
   let selectedCountry = $derived(countries.find((a) => a.iso2 == selected));
+  let sortedCountries = $derived([...countries].sort(order));
 
   let open = $state(false);
 
@@ -67,7 +68,7 @@
         <ScrollArea class="h-72">
           <Command.Empty>No country found.</Command.Empty>
           <Command.Group>
-            {#each countries.sort(order) as country}
+            {#each sortedCountries as country}
               <Command.Item
                 class="gap-2"
                 value={country.name}

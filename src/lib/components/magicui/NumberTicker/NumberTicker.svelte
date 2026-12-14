@@ -3,6 +3,7 @@
   import { Tween } from "svelte/motion";
   import { cn } from "#lib/utils.ts";
   import { watch } from "runed";
+  import { untrack } from "svelte";
 
   let {
     class: className = "",
@@ -11,8 +12,8 @@
     duration = 2800,
     ...rest
   } = $props();
-  let num = new Tween(value, {
-    duration: duration,
+  const num = new Tween(untrack(() => value), {
+    duration: untrack(() => duration),
     easing: cubicOut,
   });
   watch(

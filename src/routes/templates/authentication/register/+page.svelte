@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { superForm } from "sveltekit-superforms";
   // add your own path
   import type { PageData } from "./$types";
-  import { zod } from "sveltekit-superforms/adapters";
   import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
-  import { schema } from "./schema";
   import Register from "#lib/components/templates/forms/Register.svelte";
   import RegisterCode from "#lib/components/templates/forms/Register.svelte?raw";
   import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
@@ -43,18 +40,18 @@ export let schema = z.object({
 import type { PageServerLoad } from './$types';
 
 import { fail, message, superValidate } from 'sveltekit-superforms';
-import { zod } from 'sveltekit-superforms/adapters';
+import { zod4 } from 'sveltekit-superforms/adapters';
 
 // add your own schema path here
 import { schema } from './schema';
 
 export const load: PageServerLoad = async ({ request }) => {
-    return { form: await superValidate(zod(schema)) }
+    return { form: await superValidate(zod4(schema)) }
 };
 
 export const actions: Actions = {
     default: async ({ request }) => {
-        let form = await superValidate(request, zod(schema));
+        let form = await superValidate(request, zod4(schema));
         console.log(form,'form');
         if (!form.valid) {
             return fail(400, { form });

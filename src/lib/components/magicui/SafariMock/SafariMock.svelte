@@ -134,7 +134,7 @@
           loop
           muted
           playsInline
-        />
+        ></video>
       </foreignObject>
     {/if}
   </g>

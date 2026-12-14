@@ -1,11 +1,9 @@
 <script lang="ts">
   import CountrySelector from "./country-selector.svelte";
   import { defaultOptions, type Props } from ".";
-  import { TelInput, normalizedCountries } from "svelte-tel-input";
+  import { TelInput, countries } from "svelte-tel-input";
   import "svelte-tel-input/styles/flags.css";
   import { cn } from "#lib/utils.ts";
-
-  const countries = normalizedCountries;
 
   let {
     class: className = undefined,
@@ -15,7 +13,7 @@
     placeholder = $bindable(undefined),
     readonly = $bindable(false),
     disabled = $bindable(false),
-    value = $bindable(null),
+    value = $bindable(""),
     valid = $bindable(false),
     detailedValue = $bindable(),
     id = undefined,
@@ -38,6 +36,7 @@
   <CountrySelector
     {order}
     {countries}
+    disabled={disabled || readonly}
     bind:selected={country}
     onselect={focus}
   />
@@ -48,9 +47,9 @@
     bind:detailedValue
     bind:value
     bind:valid
-    bind:readonly
-    bind:disabled
-    bind:placeholder
+    {readonly}
+    {disabled}
+    {placeholder}
     bind:el
     {options}
     required

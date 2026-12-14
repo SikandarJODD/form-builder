@@ -122,7 +122,7 @@
           "transition-opacity shrink-0",
           dropdownOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         )}
-        onclick={(e) => e.stopPropagation()}
+        onclick={(event: MouseEvent) => event.stopPropagation()}
       >
         <MoreVertical class="h-4 w-4" />
         <span class="sr-only">More options</span>
