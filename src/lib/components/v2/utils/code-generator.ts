@@ -25,14 +25,14 @@ const isDisplayElement = (type: string): boolean => DISPLAY_TYPES.includes(type)
 const getServerAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4';
   if (schema === 'valibot') return 'valibot';
-  if (schema === 'arktype') return 'arktype';
+  if (schema === 'arktype') return 'standard';
   return 'zod4';
 };
 
 const getClientAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4Client';
   if (schema === 'valibot') return 'valibotClient';
-  if (schema === 'arktype') return 'arktypeClient';
+  if (schema === 'arktype') return 'standardClient';
   return 'zod4Client';
 };
 
@@ -159,7 +159,7 @@ function generateValibotSchema(fields: InputTypeV2[], mode: ModeType): string {
     if (field.type === 'number' || field.type === 'slider') {
       fieldSchema = field.required ? `v.number()` : `v.optional(v.number())`;
     } else if (field.type === 'boolean') {
-      fieldSchema = field.required ? `v.pipe(v.optional(v.boolean(), false), v.check(Boolean, 'This field is required.'))` : `v.optional(v.boolean(), false)`;
+      fieldSchema = field.required ? `v.pipe(v.optional(v.boolean(), false), v.check((value: boolean) => value, 'This field is required.'))` : `v.optional(v.boolean(), false)`;
     } else if (field.type === 'email') {
       fieldSchema = `v.pipe(v.string(), v.email('Please enter a valid email.'))`;
       if (!field.required) fieldSchema = `v.optional(v.union([${fieldSchema}, v.literal('')]))`;
@@ -197,7 +197,9 @@ function generateValibotSchema(fields: InputTypeV2[], mode: ModeType): string {
 
 // Generate ArkType schema
 function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
-  let schema = `import { type } from 'arktype';\n\nexport const schema = type({\n`;
+  let schema = mode === 'superforms'
+    ? `import { scope } from 'arktype';\n\nconst formScope = scope({}, { exactOptionalPropertyTypes: false });\n\nexport const schema = formScope.type({\n`
+    : `import { type } from 'arktype';\n\nexport const schema = type({\n`;
 
   fields.forEach(field => {
     if (field.type === 'h1' || field.type === 'h2' || field.type === 'h3' || field.type === 'desc' || field.type === 'separator') {
@@ -210,7 +212,9 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
     if (field.type === 'number' || field.type === 'slider') {
       fieldSchema = `"number"`;
     } else if (field.type === 'boolean') {
-      fieldSchema = `"boolean = false"`;
+      fieldSchema = !field.required ? `"boolean = false"` : mode === 'remote'
+        ? `"true"`
+        : `formScope.type("boolean").narrow((value): boolean => value)`;
     } else if (field.type === 'email') {
       fieldSchema = field.required ? `"string.email"` : `"string.email | ''"`;
     } else if (field.type === 'date-picker') {
@@ -237,17 +241,7 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
     schema += `  ${JSON.stringify((field.named_id || 'field') + (optional ? '?' : ''))}: ${fieldSchema},\n`;
   });
 
-  const requiredBooleans = fields.filter(field => field.type === 'boolean' && field.required);
-  schema += `})`;
-  if (requiredBooleans.length > 0) {
-    schema += `.narrow((data, ctx) => {\n  let valid = true;\n`;
-    for (const field of requiredBooleans) {
-      const key = JSON.stringify(field.named_id || 'field');
-      schema += `  if (!data[${key}]) {\n    ctx.reject({ path: [${key}], expected: 'checked' });\n    valid = false;\n  }\n`;
-    }
-    schema += `  return valid;\n})`;
-  }
-  return `${schema};`;
+  return `${schema}});`;
 }
 
 // Generate schema based on type
@@ -269,21 +263,14 @@ export function generateSchema(fields: InputTypeV2[], schemaType: SchemaType, mo
 // Generate Superforms server code
 export function generateSuperformsServer(schemaType: SchemaType, fields: InputTypeV2[] = []): string {
   const adapter = getServerAdapter(schemaType);
-  const fallbacks: string[] = [];
-  if (schemaType === 'arktype') {
-    if (fields.some(field => field.type === 'file')) {
-      fallbacks.push(`proto: ({ base }) => ({ ...base, type: 'string', format: 'binary' })`);
-    }
-    if (fields.some(field => field.type === 'boolean' && field.required)) {
-      fallbacks.push('default: ({ base }) => base');
-    }
-  }
-  const adapterOptions = fallbacks.length ? `, {
-  config: {
+  const adapterOptions = schemaType === 'arktype' ? `, {
+  defaults: ${JSON.stringify(getArkTypeDefaults(fields), null, 2).replace(/\n/g, '\n  ')},
+  jsonSchema: schema.toJsonSchema({
     fallback: {
-      ${fallbacks.join(',\n      ')}
+      proto: ({ base }) => ({ ...base, type: 'string', format: 'binary' }),
+      default: ({ base }) => base
     }
-  }
+  })
 }` : '';
   const clearPasswords = fields.filter(field => field.type === 'password')
     .map(field => `    form.data.${field.named_id} = '';\n`).join('');
@@ -309,6 +296,29 @@ ${clearPasswords}    if (!form.valid) {
     return message(form, 'Form submitted successfully!');
   }
 };`;
+}
+
+function getArkTypeDefaults(fields: InputTypeV2[]) {
+  const defaults: Record<string, string | number | boolean | []> = {};
+  for (const field of fields) {
+    if (isDisplayElement(field.type)) continue;
+    const name = field.named_id || 'field';
+    if (field.type === 'location-input') {
+      const [country, state] = getLocationKeys(field);
+      defaults[country] = '';
+      defaults[state] = '';
+    } else if (field.type === 'boolean') {
+      defaults[name] = false;
+    } else if (field.type === 'file' || field.type === 'tags-input' ||
+      ((field.type === 'select' || field.type === 'combobox') && field.multiple)) {
+      defaults[name] = [];
+    } else if (field.type === 'number' || field.type === 'slider') {
+      if (field.required || field.type === 'slider') defaults[name] = field.min ?? 0;
+    } else {
+      defaults[name] = '';
+    }
+  }
+  return defaults;
 }
 
 // Generate Superforms client code with Field component
@@ -1029,7 +1039,7 @@ function getShadcnComponents(imports: Set<string>): string[] {
 
 // Generate the setup instructions for the selected export
 export function generateInstallCommand(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType, packageManager: PackageManager = 'npm'): string {
-  const pkg = schemaType === 'zod' ? 'zod@^4' : schemaType;
+  const pkg = schemaType === 'zod' ? 'zod@^4' : schemaType === 'arktype' ? 'arktype@^3' : schemaType;
   const installCmd = getInstallCmd(packageManager);
 
   if (mode === 'remote') {

@@ -7,9 +7,9 @@
 
 ## Phase 2 — Two export options
 
-- [ ] Plain SvelteKit form with native inputs in `+page.svelte` and a `form()` handler in `form.remote.ts` and `schema.ts`.
-- [ ] shadcn-svelte form with Superforms, using `+page.svelte`, `+page.server.ts`, and `schema.ts`.
-- [ ] Include install instructions, field errors, and submit feedback in both exports.
+- [x] Plain SvelteKit form with native inputs, `+page.svelte`, `form.remote.ts`, and `schema.ts`.
+- [x] shadcn-svelte form with Superforms, using `+page.svelte`, `+page.server.ts`, and `schema.ts`.
+- [x] Include install instructions, field errors, and submit feedback in both exports.
 
 ## Phase 3 — Validators and cleanup
 
