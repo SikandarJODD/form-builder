@@ -262,7 +262,7 @@
       case "client":
         return "+page.svelte";
       case "server":
-        return mode === "remote" ? "data.remote.ts" : "+page.server.ts";
+        return mode === "remote" ? "form.remote.ts" : "+page.server.ts";
       case "schema":
         return "schema.ts";
       case "json":
@@ -317,7 +317,7 @@
             class="h-8 rounded-r-none"
             onclick={() => handleModeChange("superforms")}
           >
-            Superforms
+            shadcn-svelte + Superforms
           </Button>
           <Button
             variant={mode === "remote" ? "secondary" : "ghost"}
@@ -325,7 +325,7 @@
             class="h-8 rounded-l-none"
             onclick={() => handleModeChange("remote")}
           >
-            Remote
+            Plain SvelteKit
           </Button>
         </div>
       </div>

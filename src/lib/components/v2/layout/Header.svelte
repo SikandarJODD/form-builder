@@ -157,15 +157,15 @@
           ? 'text-foreground font-medium'
           : ''}"
       >
-        Superforms
+        shadcn-svelte + Superforms
       </span>
-      <Switch checked={isRemoteMode} onCheckedChange={handleModeSwitch} />
+      <Switch aria-label="Use plain SvelteKit export" checked={isRemoteMode} onCheckedChange={handleModeSwitch} />
       <span
         class="text-xs text-muted-foreground {isRemoteMode
           ? 'text-foreground font-medium'
           : ''}"
       >
-        Remote
+        Plain SvelteKit
       </span>
     </div>
 
