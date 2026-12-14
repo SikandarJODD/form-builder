@@ -1,8 +1,8 @@
 <script lang="ts">
-  import * as Popover from "$lib/components/ui/popover";
-  import * as Calendar from "$lib/components/ui/calendar";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Calendar from "#lib/components/ui/calendar/index.ts";
   import { Calendar as CalendarPrimitive } from "bits-ui";
-  import { buttonVariants } from "$lib/components/ui/button";
+  import { buttonVariants } from "#lib/components/ui/button/index.ts";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import {
     CalendarDate,
@@ -10,7 +10,7 @@
     getLocalTimeZone,
     DateFormatter,
   } from "@internationalized/date";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   interface Props {
     value?: DateValue | undefined;

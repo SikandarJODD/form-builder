@@ -1,11 +1,11 @@
 <script>
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
-  import * as Select from "$lib/components/ui/select/index";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
+  import * as Select from "#lib/components/ui/select/index.ts";
   import { codeToHtml } from "shiki";
   import { onMount } from "svelte";
   import { watch } from "runed";
-  import { trackCodeCopied, trackSchemaSelected } from "$lib/analytics";
+  import { trackCodeCopied, trackSchemaSelected } from "#lib/analytics.ts";
 
   let codeContent = $derived(form_generator.zodSchema); // input code
   let valibotContent = $derived(form_generator.valibotSchema); // input code

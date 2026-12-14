@@ -1,7 +1,7 @@
 <script>
-  import FlickeringGrid from "$lib/components/magicui/FlickeringGrid/FlickeringGrid.svelte";
-  import SafariMock from "$lib/components/magicui/SafariMock/SafariMock.svelte";
-  import Img3 from "$lib/images/img3.png";
+  import FlickeringGrid from "#lib/components/magicui/FlickeringGrid/FlickeringGrid.svelte";
+  import SafariMock from "#lib/components/magicui/SafariMock/SafariMock.svelte";
+  import Img3 from "#lib/images/img3.png";
 </script>
 
 <FlickeringGrid

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Heading from "$lib/components/v2/docs/Heading.svelte";
-  import Subheading from "$lib/components/v2/docs/Subheading.svelte";
+  import Heading from "#lib/components/v2/docs/Heading.svelte";
+  import Subheading from "#lib/components/v2/docs/Subheading.svelte";
   import Zap from "@lucide/svelte/icons/zap";
   import Shield from "@lucide/svelte/icons/shield";
   import Code from "@lucide/svelte/icons/code";

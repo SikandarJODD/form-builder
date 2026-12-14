@@ -1,6 +1,6 @@
 <script lang="ts">
-  import DocNavigation from "$lib/components/docs/DocNavigation.svelte";
-  import { PMCommand } from "$lib/components/ui/pm-command";
+  import DocNavigation from "#lib/components/docs/DocNavigation.svelte";
+  import { PMCommand } from "#lib/components/ui/pm-command/index.ts";
   import { AlertCircle } from "@lucide/svelte/icons";
 </script>
 

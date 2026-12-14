@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight } from "@lucide/svelte/icons";
-  import Button from "$lib/components/ui/button/button.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
 
   interface NavItem {
     title: string;

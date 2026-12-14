@@ -1,6 +1,6 @@
 <script>
-  import SafariMock from "$lib/components/magicui/SafariMock/SafariMock.svelte";
-  import Img1 from "$lib/images/img1.png";
+  import SafariMock from "#lib/components/magicui/SafariMock/SafariMock.svelte";
+  import Img1 from "#lib/images/img1.png";
 </script>
 
 <SafariMock

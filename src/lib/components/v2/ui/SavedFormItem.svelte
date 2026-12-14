@@ -1,11 +1,11 @@
 <script lang="ts">
-  import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
-  import * as Dialog from "$lib/components/ui/dialog";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
+  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
+  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
   import { formV2, type SavedFormV2 } from "../state/form-v2.svelte";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
   import FileText from "@lucide/svelte/icons/file-text";
   import MoreVertical from "@lucide/svelte/icons/more-vertical";
   import Pencil from "@lucide/svelte/icons/pencil";

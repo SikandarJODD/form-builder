@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Login from "$lib/components/templates/forms/Login.svelte";
+  import Login from "#lib/components/templates/forms/Login.svelte";
   import type { PageData } from "./$types";
   let { data }: { data: PageData } = $props();
 
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
-  import * as Tabs from "$lib/components/ui/tabs/index";
-  import TemplatesTabs from "$lib/components/templates/comps/TemplatesTabs.svelte";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
+  import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
 
   let spl_comps = [
     {
@@ -50,10 +50,10 @@ export const actions: Actions = {
     `
   <script lang="ts">` +
     `
-  import * as Card from "$lib/components/ui/card/index";
-  import { Button } from "$lib/components/ui/button";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
+  import * as Card from "#lib/components/ui/card/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
   import PasswordInput from "../comps/PasswordInput.svelte";
 
   import { superForm } from "sveltekit-superforms";

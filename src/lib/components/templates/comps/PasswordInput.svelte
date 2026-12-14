@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
 
   import Eye from "@lucide/svelte/icons/eye";
   import EyeOff from "@lucide/svelte/icons/eye-off";

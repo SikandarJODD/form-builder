@@ -1,7 +1,7 @@
 <script lang="ts">
-  import PasswordInput from "$lib/components/templates/comps/PasswordInput.svelte";
-  import PasswordInputCode from "$lib/components/templates/comps/PasswordInput.svelte?raw";
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
+  import PasswordInput from "#lib/components/templates/comps/PasswordInput.svelte";
+  import PasswordInputCode from "#lib/components/templates/comps/PasswordInput.svelte?raw";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
 
   let rawcode = PasswordInputCode;
 
@@ -10,9 +10,9 @@
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-  } from "$lib/components/ui/tooltip/index.js";
-  import { cn } from "$lib/utils.js";
-  import Button from "$lib/components/ui/button/button.svelte";
+  } from "#lib/components/ui/tooltip/index.js";
+  import { cn } from "#lib/utils.js";
+  import Button from "#lib/components/ui/button/button.svelte";
 
   let copied = $state(false);
 

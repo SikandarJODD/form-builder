@@ -1,9 +1,9 @@
 <script lang="ts">
-  import * as Dialog from "$lib/components/ui/dialog";
-  import * as AlertDialog from "$lib/components/ui/alert-dialog";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
+  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
   import { formV2, savedFormsV2 } from "../state/form-v2.svelte";
   import Save from "@lucide/svelte/icons/save";
   import FilePlus from "@lucide/svelte/icons/file-plus";

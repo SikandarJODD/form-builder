@@ -8,13 +8,13 @@
     TabsContent,
     TabsList,
     TabsTrigger,
-  } from "$lib/components/ui/tabs";
+  } from "#lib/components/ui/tabs/index.ts";
   import Box from "@lucide/svelte/icons/box";
   import Dock from "@lucide/svelte/icons/dock";
   import CodeXML from "@lucide/svelte/icons/code-xml";
   import Zap from "@lucide/svelte/icons/zap";
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
-  import { trackTabViewed, trackFormsnapToggled } from "$lib/analytics";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
+  import { trackTabViewed, trackFormsnapToggled } from "#lib/analytics.ts";
 
   let handleTabClick = (tabName: string) => {
     trackTabViewed(tabName);

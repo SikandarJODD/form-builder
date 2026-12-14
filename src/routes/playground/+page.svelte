@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SidebarSide from "$lib/components/web/playground/SidebarSide.svelte";
-  import PreviewSide from "$lib/components/web/playground/PreviewSide.svelte";
+  import SidebarSide from "#lib/components/web/playground/SidebarSide.svelte";
+  import PreviewSide from "#lib/components/web/playground/PreviewSide.svelte";
 </script>
 
 <title>Svelte Form Builder - Playground</title>

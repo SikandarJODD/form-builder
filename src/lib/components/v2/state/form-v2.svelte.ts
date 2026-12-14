@@ -1,5 +1,5 @@
 // V2 Form Builder State Management
-import type { InputType } from '$lib/form-generator/form-gen.svelte';
+import type { InputType } from '#lib/form-generator/form-gen.svelte.ts';
 import { PersistedState } from "runed";
 import { globalFormState } from "./global-state.svelte";
 import * as analyticsV2 from '../utils/analytics-v2';

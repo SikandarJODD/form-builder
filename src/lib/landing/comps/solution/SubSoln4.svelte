@@ -1,7 +1,7 @@
 <script>
-  import RippleEffect from "$lib/components/magicui/Ripple/RippleEffect.svelte";
-  import SafariMock from "$lib/components/magicui/SafariMock/SafariMock.svelte";
-  import Img4 from "$lib/images/img4.png";
+  import RippleEffect from "#lib/components/magicui/Ripple/RippleEffect.svelte";
+  import SafariMock from "#lib/components/magicui/SafariMock/SafariMock.svelte";
+  import Img4 from "#lib/images/img4.png";
 </script>
 
 <RippleEffect class="absolute -bottom-full" />

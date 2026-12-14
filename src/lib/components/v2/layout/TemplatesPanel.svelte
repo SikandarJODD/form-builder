@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formV2 } from "../state/form-v2.svelte";
   import { templates } from "../utils/templates";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
   import { savedFormsV2 } from "../state/form-v2.svelte";
   import FileText from "@lucide/svelte/icons/file-text";
   import Heart from "@lucide/svelte/icons/heart";

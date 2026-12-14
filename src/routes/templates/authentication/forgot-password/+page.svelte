@@ -1,11 +1,11 @@
 <script lang="ts">
   // add your own path
   import type { PageData } from "./$types";
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
-  import ForgotPassword from "$lib/components/templates/forms/ForgotPassword.svelte";
-  import ForgotPasswordCode from "$lib/components/templates/forms/ForgotPassword.svelte?raw";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
+  import ForgotPassword from "#lib/components/templates/forms/ForgotPassword.svelte";
+  import ForgotPasswordCode from "#lib/components/templates/forms/ForgotPassword.svelte?raw";
   import { pageServerCode } from "../../serverCopyCode";
-  import TemplatesTabs from "$lib/components/templates/comps/TemplatesTabs.svelte";
+  import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
 
   let tab_value = $state("preview");
   let {

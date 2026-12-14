@@ -297,67 +297,67 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   import { schema } from './schema';
   import { untrack } from 'svelte';
   // Field Components
-  import * as Field from '$lib/components/ui/field';
+  import * as Field from '#lib/components/ui/field/index.ts';
   // UI Components
-  import { Button } from '$lib/components/ui/button';`;
+  import { Button } from '#lib/components/ui/button/index.ts';`;
 
   // Add component-specific imports
   if (uniqueImports.has('Input')) {
-    code += `\n  import { Input } from '$lib/components/ui/input';`;
+    code += `\n  import { Input } from '#lib/components/ui/input/index.ts';`;
   }
   if (uniqueImports.has('Textarea')) {
-    code += `\n  import { Textarea } from '$lib/components/ui/textarea';`;
+    code += `\n  import { Textarea } from '#lib/components/ui/textarea/index.ts';`;
   }
   if (uniqueImports.has('Switch')) {
-    code += `\n  import { Switch } from '$lib/components/ui/switch';`;
+    code += `\n  import { Switch } from '#lib/components/ui/switch/index.ts';`;
   }
   if (uniqueImports.has('Checkbox')) {
-    code += `\n  import { Checkbox } from '$lib/components/ui/checkbox';`;
+    code += `\n  import { Checkbox } from '#lib/components/ui/checkbox/index.ts';`;
   }
   if (uniqueImports.has('Select')) {
-    code += `\n  import * as Select from '$lib/components/ui/select';`;
+    code += `\n  import * as Select from '#lib/components/ui/select/index.ts';`;
   }
   if (uniqueImports.has('RadioGroup')) {
-    code += `\n  import * as RadioGroup from '$lib/components/ui/radio-group';`;
+    code += `\n  import * as RadioGroup from '#lib/components/ui/radio-group/index.ts';`;
   }
   if (uniqueImports.has('Slider')) {
-    code += `\n  import { Slider } from '$lib/components/ui/slider';`;
+    code += `\n  import { Slider } from '#lib/components/ui/slider/index.ts';`;
   }
   if (uniqueImports.has('DatePicker')) {
-    code += `\n  import * as Popover from '$lib/components/ui/popover';`;
+    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
     code += `\n  import { Calendar as CalendarPrimitive } from 'bits-ui';`;
-    code += `\n  import * as Calendar from '$lib/components/ui/calendar';`;
-    code += `\n  import * as Select from '$lib/components/ui/select';`;
+    code += `\n  import * as Calendar from '#lib/components/ui/calendar/index.ts';`;
+    code += `\n  import * as Select from '#lib/components/ui/select/index.ts';`;
     code += `\n  import CalendarIcon from '@lucide/svelte/icons/calendar';`;
-    code += `\n  import { buttonVariants } from '$lib/components/ui/button';`;
+    code += `\n  import { buttonVariants } from '#lib/components/ui/button/index.ts';`;
     code += `\n  import { CalendarDate, type DateValue, getLocalTimeZone, today, DateFormatter } from '@internationalized/date';`;
   }
   if (uniqueImports.has('InputOTP')) {
-    code += `\n  import * as InputOTP from '$lib/components/ui/input-otp';`;
+    code += `\n  import * as InputOTP from '#lib/components/ui/input-otp/index.ts';`;
     code += `\n  import { REGEXP_ONLY_DIGITS } from 'bits-ui';`;
   }
   if (uniqueImports.has('Combobox')) {
-    code += `\n  import * as Popover from '$lib/components/ui/popover';`;
-    code += `\n  import * as Command from '$lib/components/ui/command';`;
+    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
+    code += `\n  import * as Command from '#lib/components/ui/command/index.ts';`;
     code += `\n  import Check from '@lucide/svelte/icons/check';`;
     code += `\n  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';`;
-    code += `\n  import { cn } from '$lib/utils';`;
+    code += `\n  import { cn } from '#lib/utils.ts';`;
     code += `\n  import { tick } from 'svelte';`;
   }
   if (uniqueImports.has('FileDropZone')) {
     code += `\n  import { toast } from 'svelte-sonner';`;
-    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '$lib/components/ui/file-drop-zone';`;
+    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '#lib/components/ui/file-drop-zone/index.ts';`;
     code += `\n  import { fly, slide } from 'svelte/transition';`;
     code += `\n  import Trash2 from '@lucide/svelte/icons/trash-2';`;
   }
   if (uniqueImports.has('PhoneInput')) {
-    code += `\n  import PhoneInput from '$lib/components/ui/phone-input/phone-input.svelte';`;
+    code += `\n  import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';`;
   }
   if (uniqueImports.has('LocationInput')) {
-    code += `\n  import LocationSelector from '$lib/components/templates/comps/location-input/LocationSelector.svelte';`;
+    code += `\n  import LocationSelector from '#lib/components/templates/comps/location-input/LocationSelector.svelte';`;
   }
   if (uniqueImports.has('TagsInput')) {
-    code += `\n  import TagsInput from '$lib/components/ui/tags-input/tags-input.svelte';`;
+    code += `\n  import TagsInput from '#lib/components/ui/tags-input/tags-input.svelte';`;
   }
 
   code += `
@@ -910,66 +910,66 @@ export function generateRemoteClient(rows: FieldRow[]): string {
   let code = `<script lang="ts">
   import { submitForm } from './data.remote';
   // Field Components
-  import * as Field from '$lib/components/ui/field';
+  import * as Field from '#lib/components/ui/field/index.ts';
   // UI Components
-  import { Button } from '$lib/components/ui/button';`;
+  import { Button } from '#lib/components/ui/button/index.ts';`;
 
   // Add component-specific imports
   if (uniqueImports.has('Input')) {
-    code += `\n  import { Input } from '$lib/components/ui/input';`;
+    code += `\n  import { Input } from '#lib/components/ui/input/index.ts';`;
   }
   if (uniqueImports.has('Textarea')) {
-    code += `\n  import { Textarea } from '$lib/components/ui/textarea';`;
+    code += `\n  import { Textarea } from '#lib/components/ui/textarea/index.ts';`;
   }
   if (uniqueImports.has('Switch')) {
-    code += `\n  import { Switch } from '$lib/components/ui/switch';`;
+    code += `\n  import { Switch } from '#lib/components/ui/switch/index.ts';`;
   }
   if (uniqueImports.has('Checkbox')) {
-    code += `\n  import { Checkbox } from '$lib/components/ui/checkbox';`;
+    code += `\n  import { Checkbox } from '#lib/components/ui/checkbox/index.ts';`;
   }
   if (uniqueImports.has('Select')) {
-    code += `\n  import * as Select from '$lib/components/ui/select';`;
+    code += `\n  import * as Select from '#lib/components/ui/select/index.ts';`;
   }
   if (uniqueImports.has('RadioGroup')) {
-    code += `\n  import * as RadioGroup from '$lib/components/ui/radio-group';`;
+    code += `\n  import * as RadioGroup from '#lib/components/ui/radio-group/index.ts';`;
   }
   if (uniqueImports.has('Slider')) {
-    code += `\n  import { Slider } from '$lib/components/ui/slider';`;
+    code += `\n  import { Slider } from '#lib/components/ui/slider/index.ts';`;
   }
   if (uniqueImports.has('DatePicker')) {
-    code += `\n  import * as Popover from '$lib/components/ui/popover';`;
+    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
     code += `\n  import { Calendar as CalendarPrimitive } from 'bits-ui';`;
-    code += `\n  import * as Calendar from '$lib/components/ui/calendar';`;
+    code += `\n  import * as Calendar from '#lib/components/ui/calendar/index.ts';`;
     code += `\n  import CalendarIcon from '@lucide/svelte/icons/calendar';`;
-    code += `\n  import { buttonVariants } from '$lib/components/ui/button';`;
+    code += `\n  import { buttonVariants } from '#lib/components/ui/button/index.ts';`;
     code += `\n  import { CalendarDate, type DateValue, getLocalTimeZone, today, DateFormatter } from '@internationalized/date';`;
   }
   if (uniqueImports.has('InputOTP')) {
-    code += `\n  import * as InputOTP from '$lib/components/ui/input-otp';`;
+    code += `\n  import * as InputOTP from '#lib/components/ui/input-otp/index.ts';`;
     code += `\n  import { REGEXP_ONLY_DIGITS } from 'bits-ui';`;
   }
   if (uniqueImports.has('Combobox')) {
-    code += `\n  import * as Popover from '$lib/components/ui/popover';`;
-    code += `\n  import * as Command from '$lib/components/ui/command';`;
+    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
+    code += `\n  import * as Command from '#lib/components/ui/command/index.ts';`;
     code += `\n  import Check from '@lucide/svelte/icons/check';`;
     code += `\n  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';`;
-    code += `\n  import { cn } from '$lib/utils';`;
+    code += `\n  import { cn } from '#lib/utils.ts';`;
     code += `\n  import { tick } from 'svelte';`;
   }
   if (uniqueImports.has('FileDropZone')) {
     code += `\n  import { toast } from 'svelte-sonner';`;
-    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '$lib/components/ui/file-drop-zone';`;
+    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '#lib/components/ui/file-drop-zone/index.ts';`;
     code += `\n  import { fly, slide } from 'svelte/transition';`;
     code += `\n  import Trash2 from '@lucide/svelte/icons/trash-2';`;
   }
   if (uniqueImports.has('PhoneInput')) {
-    code += `\n  import PhoneInput from '$lib/components/ui/phone-input/phone-input.svelte';`;
+    code += `\n  import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';`;
   }
   if (uniqueImports.has('LocationInput')) {
-    code += `\n  import LocationSelector from '$lib/components/templates/comps/location-input/LocationSelector.svelte';`;
+    code += `\n  import LocationSelector from '#lib/components/templates/comps/location-input/LocationSelector.svelte';`;
   }
   if (uniqueImports.has('TagsInput')) {
-    code += `\n  import TagsInput from '$lib/components/ui/tags-input/tags-input.svelte';`;
+    code += `\n  import TagsInput from '#lib/components/ui/tags-input/tags-input.svelte';`;
   }
 
   // Add state variables for components that need them

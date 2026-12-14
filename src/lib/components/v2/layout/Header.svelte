@@ -6,11 +6,11 @@
     type TabType,
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import * as Select from "$lib/components/ui/select/index";
-  import { Separator } from "$lib/components/ui/separator";
-  import Switch from "$lib/components/ui/switch/switch.svelte";
-  import * as Tooltip from "$lib/components/ui/tooltip/index";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import Switch from "#lib/components/ui/switch/switch.svelte";
+  import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
   import CodeModal from "../modal/CodeModal.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
   import ImportFormModal from "../modal/ImportFormModal.svelte";

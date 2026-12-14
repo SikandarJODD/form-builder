@@ -1,35 +1,35 @@
 <script lang="ts">
   import { formV2 } from "../state/form-v2.svelte";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
-  import Textarea from "$lib/components/ui/textarea/textarea.svelte";
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";
-  import Switch from "$lib/components/ui/switch/switch.svelte";
-  import * as Select from "$lib/components/ui/select";
-  import * as Popover from "$lib/components/ui/popover";
-  import * as Command from "$lib/components/ui/command";
-  import Slider from "$lib/components/ui/slider/slider.svelte";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
+  import Textarea from "#lib/components/ui/textarea/textarea.svelte";
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
+  import Switch from "#lib/components/ui/switch/switch.svelte";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import Slider from "#lib/components/ui/slider/slider.svelte";
   import Eye from "@lucide/svelte/icons/eye";
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
   import AlertCircle from "@lucide/svelte/icons/alert-circle";
   import { toast } from "svelte-sonner";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
   // New component imports
-  import * as RadioGroup from "$lib/components/ui/radio-group";
-  import * as InputOTP from "$lib/components/ui/input-otp";
-  import PhoneInput from "$lib/components/ui/phone-input/phone-input.svelte";
-  import LocationSelector from "$lib/components/templates/comps/location-input/LocationSelector.svelte";
-  import TagsInput from "$lib/components/ui/tags-input/tags-input.svelte";
+  import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
+  import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
+  import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";
+  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
+  import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";
   import {
     FileDropZone,
     MEGABYTE,
     displaySize,
-  } from "$lib/components/ui/file-drop-zone";
-  import DatePickerSimple from "$lib/components/templates/comps/date-picker/DatePickerSimple.svelte";
+  } from "#lib/components/ui/file-drop-zone/index.ts";
+  import DatePickerSimple from "#lib/components/templates/comps/date-picker/DatePickerSimple.svelte";
 
   // State for validation errors
   let validationErrors: Record<string, string> = $state({});

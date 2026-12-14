@@ -4,7 +4,7 @@
   import SubSoln3 from "./SubSoln3.svelte";
   import SubSoln4 from "./SubSoln4.svelte";
   import Section from "../Section.svelte";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   let features = [
     {

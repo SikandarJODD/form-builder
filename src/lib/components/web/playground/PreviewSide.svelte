@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { form_generator } from "$lib/form-generator/form-gen.svelte";
+	import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
 	import InputsDragCode from "./InputsDragCode.svelte";
 	import PreviewAndCode from "./PreviewAndCode.svelte";
-	import OC_Thinking from "$lib/images/oc-thinking.svg";
+	import OC_Thinking from "#lib/images/oc-thinking.svg";
 	import { fade, fly } from "svelte/transition";
 </script>
 

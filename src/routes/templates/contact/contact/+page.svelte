@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import ContactForm from "$lib/components/templates/forms/ContactForm.svelte";
-  import ContactFormCode from "$lib/components/templates/forms/ContactForm.svelte?raw";
+  import ContactForm from "#lib/components/templates/forms/ContactForm.svelte";
+  import ContactFormCode from "#lib/components/templates/forms/ContactForm.svelte?raw";
 
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
-  import * as Tabs from "$lib/components/ui/tabs/index";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import { pageServerCode } from "../../serverCopyCode";
-  import TemplatesTabs from "$lib/components/templates/comps/TemplatesTabs.svelte";
+  import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
 
   let spl_comps = [
     {

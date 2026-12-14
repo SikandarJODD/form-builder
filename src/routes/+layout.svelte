@@ -1,9 +1,9 @@
 <script lang="ts">
   import "./layout.css";
   import { ModeWatcher } from "mode-watcher";
-  import Navbar from "$lib/components/web/layouts/Navbar.svelte";
+  import Navbar from "#lib/components/web/layouts/Navbar.svelte";
   import { Toaster } from "svelte-sonner";
-  import { initAnalytics } from "$lib/analytics";
+  import { initAnalytics } from "#lib/analytics.ts";
   import { onMount } from "svelte";
 
   let { children } = $props();

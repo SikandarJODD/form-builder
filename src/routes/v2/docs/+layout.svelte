@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import * as Sidebar from "$lib/components/ui/sidebar";
+  import * as Sidebar from "#lib/components/ui/sidebar/index.ts";
   import { page } from "$app/state";
   // import { Rocket, House, Download, BookOpen, Sparkles } from "@lucide/svelte";
   import Rocket from "@lucide/svelte/icons/rocket";

@@ -1,11 +1,11 @@
 <script>
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
 
-  import * as Select from "$lib/components/ui/select/index";
-  import Label from "$lib/components/ui/label/label.svelte";
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";
-  import { trackFieldAdded, trackSchemaSelected } from "$lib/analytics";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import Label from "#lib/components/ui/label/label.svelte";
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
+  import { trackFieldAdded, trackSchemaSelected } from "#lib/analytics.ts";
 
   let all_schema = [
     { value: "zod", label: "Zod" },

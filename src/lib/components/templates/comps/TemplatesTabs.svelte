@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Tabs, TabsList, TabsTrigger } from "$lib/components/ui/tabs";
+  import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.ts";
   import Database from "@lucide/svelte/icons/database";
   import { type Icon as IconType } from "@lucide/svelte";
   import type { Component } from "svelte";

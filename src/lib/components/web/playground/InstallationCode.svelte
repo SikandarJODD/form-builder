@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { pm_command } from "$lib/pm-command.svelte";
+  import { pm_command } from "#lib/pm-command.svelte.ts";
   import CopyCode from "./code/CopyCode.svelte";
-  import * as Popover from "$lib/components/ui/popover/index";
-  import * as Select from "$lib/components/ui/select/index";
-  import Button from "$lib/components/ui/button/button.svelte";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
   import type { Agent } from "package-manager-detector";
 
   let { blurbg = $bindable() } = $props();

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { formV2 } from "../state/form-v2.svelte";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import * as Accordion from "$lib/components/ui/accordion";
-  import * as Popover from "$lib/components/ui/popover";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import * as Accordion from "#lib/components/ui/accordion/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
   import { flip } from "svelte/animate";
   import { dragHandleZone, dragHandle } from "svelte-dnd-action";
   import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -17,7 +17,7 @@
   import Pencil from "@lucide/svelte/icons/pencil";
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
-  import type { InputType } from "$lib/form-generator/form-gen.svelte";
+  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
   // Field Icons
   import TextCursorInput from "@lucide/svelte/icons/text-cursor-input";
   import Mail from "@lucide/svelte/icons/mail";

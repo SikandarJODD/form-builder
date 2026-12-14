@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   let id = crypto.randomUUID().toString().slice(0, 8);
 

@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
-  import * as Tabs from "$lib/components/ui/tabs/index";
-  import ResetPassword from "$lib/components/templates/forms/ResetPassword.svelte";
-  import ResetPasswordCode from "$lib/components/templates/forms/ResetPassword.svelte?raw";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
+  import ResetPassword from "#lib/components/templates/forms/ResetPassword.svelte";
+  import ResetPasswordCode from "#lib/components/templates/forms/ResetPassword.svelte?raw";
   import { pageServerCode } from "../../serverCopyCode";
-  import TemplatesTabs from "$lib/components/templates/comps/TemplatesTabs.svelte";
+  import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
 
   let spl_comps = [
     {

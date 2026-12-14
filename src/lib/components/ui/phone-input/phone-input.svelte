@@ -3,7 +3,7 @@
   import { defaultOptions, type Props } from ".";
   import { TelInput, normalizedCountries } from "svelte-tel-input";
   import "svelte-tel-input/styles/flags.css";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   const countries = normalizedCountries;
 

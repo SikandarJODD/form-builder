@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MainLayout } from "$lib/components/v2";
+  import { MainLayout } from "#lib/components/v2/index.ts";
 </script>
 
 <svelte:head>

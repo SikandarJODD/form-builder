@@ -3,9 +3,9 @@
   import { schema } from "./schema";
   import type { PageData } from "./$types";
   import { superForm } from "sveltekit-superforms";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Slider from "$lib/components/ui/slider/slider.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Slider from "#lib/components/ui/slider/slider.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
 
   let {
     data,

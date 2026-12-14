@@ -708,43 +708,43 @@ export const actions: Actions = {
   } } from 'sveltekit-superforms';
     // add your own path
   import type { PageData } from './$types';
-  import Label from '$lib/components/ui/label/label.svelte';
-  import Button from '$lib/components/ui/button/button.svelte';`;
+  import Label from '#lib/components/ui/label/label.svelte';
+  import Button from '#lib/components/ui/button/button.svelte';`;
 
     this.unique_imports.map((input) => {
       if (input === "text") {
         clientrawCode += `
-  import Input from '$lib/components/ui/input/input.svelte';`;
+  import Input from '#lib/components/ui/input/input.svelte';`;
       } else if (input === "email") {
         if (!this.unique_imports.includes("text")) {
           clientrawCode += `
-  import Input from '$lib/components/ui/input/input.svelte';`;
+  import Input from '#lib/components/ui/input/input.svelte';`;
         }
       } else if (input === "password") {
         clientrawCode += `
-  import PasswordInput from "$lib/components/templates/comps/PasswordInput.svelte";`;
+  import PasswordInput from "#lib/components/templates/comps/PasswordInput.svelte";`;
       } else if (input === "switch") {
         clientrawCode += `
-  import Switch from "$lib/components/ui/switch/switch.svelte";`;
+  import Switch from "#lib/components/ui/switch/switch.svelte";`;
       } else if (input === "checkbox") {
         clientrawCode += `
-  import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';`;
+  import Checkbox from '#lib/components/ui/checkbox/checkbox.svelte';`;
       } else if (input === "textarea") {
         clientrawCode += `
-  import Textarea from "$lib/components/ui/textarea/textarea.svelte";`;
+  import Textarea from "#lib/components/ui/textarea/textarea.svelte";`;
       } else if (input === "select") {
         clientrawCode += `
-  import * as Select from "$lib/components/ui/select/index";`;
+  import * as Select from "#lib/components/ui/select/index.ts";`;
       } else if (input === "input-otp") {
         clientrawCode += `
-  import * as InputOTP from "$lib/components/ui/input-otp/index";
+  import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
   import { REGEXP_ONLY_DIGITS } from "bits-ui";`;
       } else if (input === "date-picker") {
         clientrawCode += `import CalendarIcon from "@lucide/svelte/icons/calendar";
 
-  import * as Popover from "$lib/components/ui/popover";
-  import * as Select from "$lib/components/ui/select";
-  import * as Calendar from "$lib/components/ui/calendar/index";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import * as Calendar from "#lib/components/ui/calendar/index.ts";
   import { Calendar as CalendarPrimitive } from "bits-ui";
   import {
     CalendarDate,
@@ -754,7 +754,7 @@ export const actions: Actions = {
     DateFormatter,
   } from "@internationalized/date";
   // Components
-  import { buttonVariants } from "$lib/components/ui/button/button.svelte";
+  import { buttonVariants } from "#lib/components/ui/button/button.svelte";
    // Month formatter
   const monthFmt = new DateFormatter("en-US", {
     month: "long",
@@ -785,18 +785,18 @@ export const actions: Actions = {
 `;
       } else if (input === "tags-input") {
         clientrawCode += `
-  import { TagsInput } from "$lib/components/ui/tags-input";`;
+  import { TagsInput } from "#lib/components/ui/tags-input/index.ts";`;
       } else if (input === "phone") {
         clientrawCode += `
-  import PhoneInput from "$lib/components/ui/phone-input/phone-input.svelte";`;
+  import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";`;
       } else if (input === "combobox") {
         clientrawCode += `
   import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-  import * as Popover from "$lib/components/ui/popover/index";
-  import * as Command from "$lib/components/ui/command/index";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
   import { tick } from "svelte";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
     // Combobox
     let frameworks = [
       {
@@ -829,7 +829,7 @@ export const actions: Actions = {
     FileDropZone,
     MEGABYTE,
     type FileDropZoneProps,
-  } from "$lib/components/ui/file-drop-zone";
+  } from "#lib/components/ui/file-drop-zone/index.ts";
   import { fly, slide } from "svelte/transition";
   import Trash2 from "@lucide/svelte/icons/trash-2";
   const onFileRejected: FileDropZoneProps["onFileRejected"] = async ({
@@ -841,15 +841,15 @@ export const actions: Actions = {
   `;
       } else if (input === "location-input") {
         clientrawCode += `
-  import LocationSelector from "$lib/components/ui/location-input/LocationSelector.svelte";
+  import LocationSelector from "#lib/components/ui/location-input/LocationSelector.svelte";
         `;
       } else if (input === "radio") {
         clientrawCode += `
-  import * as RadioGroup from "$lib/components/ui/radio-group/index";
+  import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
         `;
       } else if (input === "slider") {
         clientrawCode += `
-  import Slider from "$lib/components/ui/slider/slider.svelte";`;
+  import Slider from "#lib/components/ui/slider/slider.svelte";`;
       }
     });
 
@@ -1554,33 +1554,33 @@ export const actions: Actions = {
   // FormSnap
   import { Field, Control, Label, Description, FieldErrors } from "formsnap";
   // Components
-  import Button from "$lib/components/ui/button/button.svelte";`;
+  import Button from "#lib/components/ui/button/button.svelte";`;
     this.unique_inputs_imports.map((input) => {
       if (input === "text") {
         formsnapCode += `
-  import Input from "$lib/components/ui/input/input.svelte";`;
+  import Input from "#lib/components/ui/input/input.svelte";`;
       } else if (input === "textarea") {
         formsnapCode += `
-  import Textarea from "$lib/components/ui/textarea/textarea.svelte";`;
+  import Textarea from "#lib/components/ui/textarea/textarea.svelte";`;
       } else if (input === "switch") {
         formsnapCode += `
-  import Switch from "$lib/components/ui/switch/switch.svelte";`;
+  import Switch from "#lib/components/ui/switch/switch.svelte";`;
       } else if (input === "checkbox") {
         formsnapCode += `
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";`;
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";`;
       } else if (input === "select") {
         formsnapCode += `
-  import * as Select from "$lib/components/ui/select/index";`;
+  import * as Select from "#lib/components/ui/select/index.ts";`;
       } else if (input === "input-otp") {
         formsnapCode += `
-  import * as InputOTP from "$lib/components/ui/input-otp/index";
+  import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
   import { REGEXP_ONLY_DIGITS } from "bits-ui";`;
       } else if (input === "date-picker") {
         formsnapCode += `
   import CalendarIcon from "@lucide/svelte/icons/calendar";
-  import * as Popover from "$lib/components/ui/popover";
-  import * as Select from "$lib/components/ui/select";
-  import * as Calendar from "$lib/components/ui/calendar/index";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import * as Calendar from "#lib/components/ui/calendar/index.ts";
   import { Calendar as CalendarPrimitive } from "bits-ui";
   import {
     CalendarDate,
@@ -1590,7 +1590,7 @@ export const actions: Actions = {
     DateFormatter,
   } from "@internationalized/date";
   // Components
-  import { buttonVariants } from "$lib/components/ui/button/button.svelte";
+  import { buttonVariants } from "#lib/components/ui/button/button.svelte";
  // Month formatter
   const monthFmt = new DateFormatter("en-US", {
     month: "long",
@@ -1621,19 +1621,19 @@ export const actions: Actions = {
   `;
       } else if (input === "tags-input") {
         formsnapCode += `
-  import TagsInput from "$lib/components/ui/tags-input/tags-input.svelte";`;
+  import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";`;
       } else if (input === "phone") {
         formsnapCode += `
-  import PhoneInput from "$lib/components/ui/phone-input/phone-input.svelte";`;
+  import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";`;
       } else if (input === "combobox") {
         formsnapCode += `
   // Combobox
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
   import Check from "@lucide/svelte/icons/check";
-  import * as Popover from "$lib/components/ui/popover/index";
-  import * as Command from "$lib/components/ui/command/index";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
   import { tick } from "svelte";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
   let frameworks = [
     {
       value: "sveltekit",
@@ -1664,7 +1664,7 @@ export const actions: Actions = {
     FileDropZone,
     MEGABYTE,
     type FileDropZoneProps,
-  } from "$lib/components/ui/file-drop-zone";
+  } from "#lib/components/ui/file-drop-zone/index.ts";
   import { fly, slide } from "svelte/transition";
   import Trash2 from "@lucide/svelte/icons/trash-2";
 
@@ -1676,14 +1676,14 @@ export const actions: Actions = {
   };`;
       } else if (input === "location-input") {
         formsnapCode += `
-  import LocationSelector from "$lib/components/ui/location-input/LocationSelector.svelte";
+  import LocationSelector from "#lib/components/ui/location-input/LocationSelector.svelte";
         `;
       } else if (input === "radio") {
         formsnapCode += `
-  import * as RadioGroup from "$lib/components/ui/radio-group/index";`;
+  import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";`;
       } else if (input === "slider") {
         formsnapCode += `
-  import Slider from "$lib/components/ui/slider/slider.svelte";`;
+  import Slider from "#lib/components/ui/slider/slider.svelte";`;
       }
     });
 

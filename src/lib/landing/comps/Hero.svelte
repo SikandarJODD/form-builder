@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Button from "$lib/components/ui/button/button.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
   import HeartIcon from "@lucide/svelte/icons/heart";
   import Zap from "@lucide/svelte/icons/zap";
   import { onMount } from "svelte";
   import { Motion } from "motion-start";
-  import NumberTicker from "$lib/components/magicui/NumberTicker/NumberTicker.svelte";
-  import GridPattern from "$lib/components/magicui/GridPattern/GridPattern.svelte";
+  import NumberTicker from "#lib/components/magicui/NumberTicker/NumberTicker.svelte";
+  import GridPattern from "#lib/components/magicui/GridPattern/GridPattern.svelte";
 
   const ease = [0.16, 1, 0.3, 1];
   let stats = $state({

@@ -1,5 +1,5 @@
 <script>
-  import TemplatesSidebar from "$lib/components/templates/TemplatesSidebar.svelte";
+  import TemplatesSidebar from "#lib/components/templates/TemplatesSidebar.svelte";
 
   let { children } = $props();
 </script>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Resizable from "$lib/components/ui/resizable";
+  import * as Resizable from "#lib/components/ui/resizable/index.ts";
   import { formV2 } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
   import { onMount } from "svelte";

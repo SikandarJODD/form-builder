@@ -19,7 +19,7 @@
     //   url: "/playground",
     // },
   ];
-  import Button from "$lib/components/ui/button/button.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
 
   // Mobile and user profile state
   let isMobileMenu = $state(false);

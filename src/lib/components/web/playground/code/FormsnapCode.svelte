@@ -1,12 +1,12 @@
 <script lang="ts">
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
   import { watch } from "runed";
   import { codeToHtml } from "shiki";
   import { onMount } from "svelte";
   import InstallationCode from "../InstallationCode.svelte";
   import ZoomCode from "../zoom-code/ZoomCode.svelte";
-  import { trackCodeCopied, trackCodeTabSwitched } from "$lib/analytics";
+  import { trackCodeCopied, trackCodeTabSwitched } from "#lib/analytics.ts";
 
   type CodeType = "client" | "server";
   let codeType: CodeType = $state("client");

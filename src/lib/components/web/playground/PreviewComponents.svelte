@@ -1,22 +1,22 @@
 <script lang="ts">
   import Button, {
     buttonVariants,
-  } from "$lib/components/ui/button/button.svelte";
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";
-  import * as RadioGroup from "$lib/components/ui/radio-group/index";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
-  import Switch from "$lib/components/ui/switch/switch.svelte";
-  import Textarea from "$lib/components/ui/textarea/textarea.svelte";
-  import * as Select from "$lib/components/ui/select/index";
-  import * as Popover from "$lib/components/ui/popover/index";
-  import * as Command from "$lib/components/ui/command/index";
-  import * as InputOTP from "$lib/components/ui/input-otp/index";
+  } from "#lib/components/ui/button/button.svelte";
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
+  import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
+  import Switch from "#lib/components/ui/switch/switch.svelte";
+  import Textarea from "#lib/components/ui/textarea/textarea.svelte";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
   import { REGEXP_ONLY_DIGITS } from "bits-ui";
-  import * as Calendar from "$lib/components/ui/calendar/index";
+  import * as Calendar from "#lib/components/ui/calendar/index.ts";
 
   // Main Form Generator Code
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
 
   import { flip } from "svelte/animate";
   import { tick } from "svelte";
@@ -25,11 +25,11 @@
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
   // Shadcn Extra Components : https://www.shadcn-svelte-extras.com
-  import TagsInput from "$lib/components/ui/tags-input/tags-input.svelte";
-  import PhoneInput from "$lib/components/ui/phone-input/phone-input.svelte";
-  import PasswordInput from "$lib/components/templates/comps/PasswordInput.svelte";
+  import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";
+  import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";
+  import PasswordInput from "#lib/components/templates/comps/PasswordInput.svelte";
 
   // Tags Input
   let tagsvalue = $state([]);
@@ -164,19 +164,19 @@
     FileDropZone,
     MEGABYTE,
     type FileDropZoneProps,
-  } from "$lib/components/ui/file-drop-zone";
+  } from "#lib/components/ui/file-drop-zone/index.ts";
   import { enhance } from "$app/forms";
 
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import { onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
   import { fly, slide } from "svelte/transition";
-  import LocationSelector from "$lib/components/templates/comps/location-input/LocationSelector.svelte";
+  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
   import type {
     CountryProps,
     StateProps,
-  } from "$lib/components/templates/comps/location-input/types";
-  import Slider from "$lib/components/ui/slider/slider.svelte";
+  } from "#lib/components/templates/comps/location-input/types.ts";
+  import Slider from "#lib/components/ui/slider/slider.svelte";
   const onUpload: FileDropZoneProps["onUpload"] = async (files) => {
     await Promise.allSettled(files.map((file) => uploadFile(file)));
   };

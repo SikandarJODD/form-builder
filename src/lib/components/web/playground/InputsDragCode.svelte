@@ -1,12 +1,12 @@
 <script lang="ts">
-  import Button from "$lib/components/ui/button/button.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
   import { flip } from "svelte/animate";
   import { dragHandleZone, dragHandle } from "svelte-dnd-action";
-  import { form_generator } from "$lib/form-generator/form-gen.svelte";
-  import EditSelectedInputs from "$lib/form-generator/comps/EditSelectedInputs.svelte";
+  import { form_generator } from "#lib/form-generator/form-gen.svelte.ts";
+  import EditSelectedInputs from "#lib/form-generator/comps/EditSelectedInputs.svelte";
   import { fly } from "svelte/transition";
   import GripVertical from "@lucide/svelte/icons/grip-vertical";
-  import { trackFieldRemoved, trackFieldReordered } from "$lib/analytics";
+  import { trackFieldRemoved, trackFieldReordered } from "#lib/analytics.ts";
 
   let flipDurationMs = 300;
 

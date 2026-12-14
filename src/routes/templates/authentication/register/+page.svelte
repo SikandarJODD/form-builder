@@ -3,11 +3,11 @@
   // add your own path
   import type { PageData } from "./$types";
   import { zod } from "sveltekit-superforms/adapters";
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
   import { schema } from "./schema";
-  import Register from "$lib/components/templates/forms/Register.svelte";
-  import RegisterCode from "$lib/components/templates/forms/Register.svelte?raw";
-  import TemplatesTabs from "$lib/components/templates/comps/TemplatesTabs.svelte";
+  import Register from "#lib/components/templates/forms/Register.svelte";
+  import RegisterCode from "#lib/components/templates/forms/Register.svelte?raw";
+  import TemplatesTabs from "#lib/components/templates/comps/TemplatesTabs.svelte";
 
   let {
     data,

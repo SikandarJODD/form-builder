@@ -1,10 +1,10 @@
 <script lang="ts">
-  import * as Dialog from "$lib/components/ui/dialog";
-  import * as Tabs from "$lib/components/ui/tabs";
-  import * as Select from "$lib/components/ui/select";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
-  import { Separator } from "$lib/components/ui/separator";
+  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
+  import * as Select from "#lib/components/ui/select/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
   import {
     formV2,
     type SchemaType,

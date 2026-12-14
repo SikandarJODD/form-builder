@@ -1,6 +1,6 @@
 <script lang="ts">
-  import DocNavigation from "$lib/components/docs/DocNavigation.svelte";
-  import CodeBlock from "$lib/components/docs/CodeBlock.svelte";
+  import DocNavigation from "#lib/components/docs/DocNavigation.svelte";
+  import CodeBlock from "#lib/components/docs/CodeBlock.svelte";
   import { Info } from "@lucide/svelte/icons";
 </script>
 

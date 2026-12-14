@@ -1,12 +1,12 @@
 <script lang="ts">
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Checkbox from "$lib/components/ui/checkbox/checkbox.svelte";
-  import * as Dialog from "$lib/components/ui/dialog/index";
-  import Input from "$lib/components/ui/input/input.svelte";
-  import Label from "$lib/components/ui/label/label.svelte";
-  import * as Select from "$lib/components/ui/select/index";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
+  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import Input from "#lib/components/ui/input/input.svelte";
+  import Label from "#lib/components/ui/label/label.svelte";
+  import * as Select from "#lib/components/ui/select/index.ts";
   import { type InputType } from "../form-gen.svelte";
-  import { trackFieldEdited } from "$lib/analytics";
+  import { trackFieldEdited } from "#lib/analytics.ts";
 
   let {
     item,

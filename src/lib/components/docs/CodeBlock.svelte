@@ -1,7 +1,7 @@
 <script lang="ts">
   import { codeToHtml } from "shiki";
   import { Copy, Check } from "@lucide/svelte/icons";
-  import Button from "$lib/components/ui/button/button.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
 
   interface Props {
     code: string;

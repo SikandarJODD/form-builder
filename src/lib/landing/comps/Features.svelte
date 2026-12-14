@@ -1,10 +1,10 @@
 <script>
   import Section from "./Section.svelte";
-  import Card from "$lib/components/ui/card/card.svelte";
-  import CardContent from "$lib/components/ui/card/card-content.svelte";
-  import Edit from "$lib/images/edit.svelte";
-  import Code from "$lib/images/code.svelte";
-  import Schema from "$lib/images/schema.svelte";
+  import Card from "#lib/components/ui/card/card.svelte";
+  import CardContent from "#lib/components/ui/card/card-content.svelte";
+  import Edit from "#lib/images/edit.svelte";
+  import Code from "#lib/images/code.svelte";
+  import Schema from "#lib/images/schema.svelte";
   import FileText from "@lucide/svelte/icons/file-text";
   import Save from "@lucide/svelte/icons/save";
   import Layout from "@lucide/svelte/icons/layout";

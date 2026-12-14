@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
 
-  import Button from "$lib/components/ui/button/button.svelte";
-  import * as Popover from "$lib/components/ui/popover/index";
-  import * as Command from "$lib/components/ui/command/index";
-  import { ScrollArea, Scrollbar } from "$lib/components/ui/scroll-area/index";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import { ScrollArea, Scrollbar } from "#lib/components/ui/scroll-area/index.ts";
 
-  import countries from "$lib/data/countries.json";
-  import states from "$lib/data/states.json";
+  import countries from "#lib/data/countries.json";
+  import states from "#lib/data/states.json";
   import type { CountryProps, Props, StateProps } from "./types";
 
   let {

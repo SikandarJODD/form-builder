@@ -1,6 +1,6 @@
 <script lang="ts">
-  import DocNavigation from "$lib/components/docs/DocNavigation.svelte";
-  import CodeBlock from "$lib/components/docs/CodeBlock.svelte";
+  import DocNavigation from "#lib/components/docs/DocNavigation.svelte";
+  import CodeBlock from "#lib/components/docs/CodeBlock.svelte";
   import { MousePointerClick, Settings, Eye, Code } from "@lucide/svelte/icons";
 </script>
 

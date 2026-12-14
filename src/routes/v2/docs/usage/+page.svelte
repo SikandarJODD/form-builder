@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Heading from "$lib/components/v2/docs/Heading.svelte";
-  import Subheading from "$lib/components/v2/docs/Subheading.svelte";
+  import Heading from "#lib/components/v2/docs/Heading.svelte";
+  import Subheading from "#lib/components/v2/docs/Subheading.svelte";
 </script>
 
 <svelte:head>

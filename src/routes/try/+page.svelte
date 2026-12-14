@@ -6,8 +6,8 @@
   // FormSnap
   import { Field, Control, Label, Description, FieldErrors } from "formsnap";
   // Components
-  import Button from "$lib/components/ui/button/button.svelte";
-  import Slider from "$lib/components/ui/slider/slider.svelte";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import Slider from "#lib/components/ui/slider/slider.svelte";
 	let {
 		data
 	}: {

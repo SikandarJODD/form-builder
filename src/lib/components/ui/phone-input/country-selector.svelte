@@ -1,13 +1,13 @@
 <script lang="ts">
-  import * as Popover from "$lib/components/ui/popover";
-  import { Button } from "$lib/components/ui/button";
-  import * as Command from "$lib/components/ui/command";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { Button } from "#lib/components/ui/button/index.ts";
+  import * as Command from "#lib/components/ui/command/index.ts";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
   import Check from "@lucide/svelte/icons/check";
   import Flag from "./flag.svelte";
   import type { Country, CountryCode } from "svelte-tel-input/types";
-  import { cn } from "$lib/utils";
+  import { cn } from "#lib/utils.ts";
 
   interface Props {
     /** List of countries */

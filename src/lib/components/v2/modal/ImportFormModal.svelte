@@ -1,10 +1,10 @@
 <script lang="ts">
-  import * as Dialog from "$lib/components/ui/dialog";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
-  import { Separator } from "$lib/components/ui/separator";
-  import * as HoverCard from "$lib/components/ui/hover-card";
-  import * as Popover from "$lib/components/ui/popover";
+  import * as Dialog from "#lib/components/ui/dialog/index.ts";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
+  import { Separator } from "#lib/components/ui/separator/index.ts";
+  import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
+  import * as Popover from "#lib/components/ui/popover/index.ts";
   import { codeToHtml } from "shiki";
   import { formV2 } from "../state/form-v2.svelte";
   import Upload from "@lucide/svelte/icons/upload";

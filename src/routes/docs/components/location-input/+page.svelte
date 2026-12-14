@@ -1,8 +1,8 @@
 <script lang="ts">
-  import LocationSelector from "$lib/components/templates/comps/location-input/LocationSelector.svelte";
-  import LocationTypesCode from "$lib/components/templates/comps/location-input/types.ts?raw";
-  import LocationSelectorCode from "$lib/components/templates/comps/location-input/LocationSelector.svelte?raw";
-  import CopyCode from "$lib/components/web/playground/code/CopyCode.svelte";
+  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
+  import LocationTypesCode from "#lib/components/templates/comps/location-input/types.ts?raw";
+  import LocationSelectorCode from "#lib/components/templates/comps/location-input/LocationSelector.svelte?raw";
+  import CopyCode from "#lib/components/web/playground/code/CopyCode.svelte";
 
   let rawcode = LocationSelectorCode;
 
@@ -11,9 +11,9 @@
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-  } from "$lib/components/ui/tooltip/index.js";
-  import { cn } from "$lib/utils.js";
-  import Button from "$lib/components/ui/button/button.svelte";
+  } from "#lib/components/ui/tooltip/index.js";
+  import { cn } from "#lib/utils.js";
+  import Button from "#lib/components/ui/button/button.svelte";
 
   let copied = $state(false);
 

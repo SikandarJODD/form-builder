@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Heading from "$lib/components/v2/docs/Heading.svelte";
-  import Subheading from "$lib/components/v2/docs/Subheading.svelte";
-  import { PMCommand } from "$lib/components/ui/pm-command";
+  import Heading from "#lib/components/v2/docs/Heading.svelte";
+  import Subheading from "#lib/components/v2/docs/Subheading.svelte";
+  import { PMCommand } from "#lib/components/ui/pm-command/index.ts";
   import AlertCircle from "@lucide/svelte/icons/alert-circle";
 </script>
 

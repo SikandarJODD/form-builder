@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formV2 } from "../state/form-v2.svelte";
-  import Button from "$lib/components/ui/button/button.svelte";
-  import { ScrollArea } from "$lib/components/ui/scroll-area";
+  import Button from "#lib/components/ui/button/button.svelte";
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
 
   // Field Icons
   import TextCursorInput from "@lucide/svelte/icons/text-cursor-input";
@@ -28,7 +28,7 @@
   import Text from "@lucide/svelte/icons/text";
   import Minus from "@lucide/svelte/icons/minus";
 
-  import type { InputType } from "$lib/form-generator/form-gen.svelte";
+  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
 
   // Map field types to icons
   const getFieldIcon = (category: string) => {

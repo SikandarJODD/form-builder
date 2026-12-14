@@ -3,11 +3,11 @@
   import Code from "@lucide/svelte/icons/code";
   import ArrowUpDown from "@lucide/svelte/icons/arrow-up-down";
   import Section from "./Section.svelte";
-  import Features from "$lib/components/magicui/Features/Features.svelte";
+  import Features from "#lib/components/magicui/Features/Features.svelte";
 
-  import ChooseComponents from "$lib/images/choose_components.png";
-  import EditComponents from "$lib/images/edit_field.png";
-  import FinalCode from "$lib/images/final_code.png";
+  import ChooseComponents from "#lib/images/choose_components.png";
+  import EditComponents from "#lib/images/edit_field.png";
+  import FinalCode from "#lib/images/final_code.png";
   const data = [
     {
       id: 1,

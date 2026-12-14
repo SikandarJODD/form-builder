@@ -1,5 +1,5 @@
 <script>
-  import * as Accordion from "$lib/components/ui/accordion/index";
+  import * as Accordion from "#lib/components/ui/accordion/index.ts";
   import Section from "./Section.svelte";
   let faqs = [
     {

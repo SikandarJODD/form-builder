@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DocNavigation from "$lib/components/docs/DocNavigation.svelte";
+  import DocNavigation from "#lib/components/docs/DocNavigation.svelte";
   import {
     Zap,
     Shield,
