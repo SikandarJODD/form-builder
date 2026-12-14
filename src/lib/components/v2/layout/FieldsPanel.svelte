@@ -28,7 +28,7 @@
   import Text from "@lucide/svelte/icons/text";
   import Minus from "@lucide/svelte/icons/minus";
 
-  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
+  import type { InputType } from "#lib/form-field.ts";
 
   // Map field types to icons
   const getFieldIcon = (category: string) => {

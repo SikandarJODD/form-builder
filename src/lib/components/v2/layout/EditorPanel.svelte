@@ -17,7 +17,7 @@
   import Pencil from "@lucide/svelte/icons/pencil";
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
-  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
+  import type { InputType } from "#lib/form-field.ts";
   // Field Icons
   import TextCursorInput from "@lucide/svelte/icons/text-cursor-input";
   import Mail from "@lucide/svelte/icons/mail";
