@@ -1,6 +1,5 @@
 import Root, {
 	type ButtonProps,
-	type ButtonElementProps,
 	type ButtonSize,
 	type ButtonVariant,
 	buttonVariants,
@@ -13,7 +12,6 @@ export {
 	Root as Button,
 	buttonVariants,
 	type ButtonProps,
-	type ButtonElementProps,
 	type ButtonSize,
 	type ButtonVariant,
 };

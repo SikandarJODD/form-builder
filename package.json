@@ -30,7 +30,7 @@
 		"package-manager-detector": "^1.10.0",
 		"paneforge": "1.0.2",
 		"shadcn-svelte": "^1.8.2",
-		"shiki": "^4.6.1",
+		"shiki": "^3.23.0",
 		"svelte": "^5.61.0",
 		"svelte-check": "^4.8.0",
 		"svelte-dnd-action": "^0.9.81",
