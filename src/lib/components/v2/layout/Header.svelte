@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import {
     formV2,
     type SchemaType,
@@ -6,6 +7,7 @@
     type TabType,
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { schemaOptions } from "../utils/schema-options";
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Select from "#lib/components/ui/select/index.ts";
   import { Separator } from "#lib/components/ui/separator/index.ts";
@@ -24,12 +26,6 @@
   import Share2 from "@lucide/svelte/icons/share-2";
   import FileDown from "@lucide/svelte/icons/file-down";
   import { toast } from "svelte-sonner";
-
-  const schemas: { value: SchemaType; label: string }[] = [
-    { value: "valibot", label: "Valibot" },
-    { value: "zod", label: "Zod" },
-    { value: "arktype", label: "ArkType" },
-  ];
 
   const tabs: { id: TabType; label: string; icon: typeof LayoutGrid }[] = [
     { id: "fields", label: "Fields", icon: LayoutGrid },
@@ -86,13 +82,15 @@
 
       // Encode to base64
       const jsonString = JSON.stringify(formData);
-      const encoded = btoa(unescape(encodeURIComponent(jsonString)));
+      const bytes = new TextEncoder().encode(jsonString);
+      const encoded = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
 
       // Create shareable URL
-      const shareUrl = `${window.location.origin}/v2?share=${encoded}`;
+      const shareUrl = new URL(resolve("/playground"), window.location.href);
+      shareUrl.searchParams.set("share", encoded);
 
       // Copy to clipboard
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(shareUrl.href);
 
       toast.success("Link copied!", {
         description:
@@ -112,7 +110,7 @@
 >
   <!-- Left side: Tabs -->
   <div class="flex items-center gap-1">
-    {#each tabs as tab}
+    {#each tabs as tab (tab.id)}
       <Button
         variant={formV2.activeTab === tab.id ? "secondary" : "ghost"}
         size="sm"
@@ -141,10 +139,10 @@
       onValueChange={handleSchemaChange}
     >
       <Select.Trigger class="w-25 h-8">
-        {schemas.find((s) => s.value === schemaValue)?.label ?? "Schema"}
+        {schemaOptions.find((s) => s.value === schemaValue)?.label ?? "Schema"}
       </Select.Trigger>
       <Select.Content>
-        {#each schemas as schema}
+        {#each schemaOptions as schema (schema.value)}
           <Select.Item value={schema.value} label={schema.label} />
         {/each}
       </Select.Content>

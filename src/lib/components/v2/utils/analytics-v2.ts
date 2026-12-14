@@ -7,12 +7,14 @@
  */
 
 import { event } from "onedollarstats";
+import type { SchemaType } from './schema-options';
+
+export type { SchemaType } from './schema-options';
 
 // ============================================
 // TYPE DEFINITIONS
 // ============================================
 
-export type SchemaType = 'zod' | 'valibot' | 'arktype';
 export type FieldType = 'text' | 'email' | 'password' | 'number' | 'textarea' |
   'switch' | 'checkbox' | 'select' | 'radio' | 'date-picker' | 'slider' |
   'input-otp' | 'phone' | 'combobox' | 'tags-input' | 'file' | 'location-input';

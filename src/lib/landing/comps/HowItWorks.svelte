@@ -36,6 +36,6 @@
   ];
 </script>
 
-<Section title="How it works" subtitle="Just 3 steps with V2 power">
+<Section title="How it works">
   <Features {data} />
 </Section>

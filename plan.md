@@ -13,5 +13,5 @@
 
 ## Phase 3 — Validators and cleanup
 
-- [ ] Offer Zod 3, Zod 4, Valibot, and ArkType with consistent validation rules.
-- [ ] Update the docs and navigation for `/playground`, and preserve existing saved forms and share links when retiring the old editor.
+- [x] Offer Zod 3, Zod 4, Valibot, and ArkType with consistent validation rules.
+- [x] Update the docs and navigation for `/playground`, and preserve existing saved forms and share links when retiring the old editor.

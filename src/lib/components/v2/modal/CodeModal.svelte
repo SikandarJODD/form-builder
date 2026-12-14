@@ -11,6 +11,7 @@
     type ModeType,
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { schemaOptions } from "../utils/schema-options";
   import {
     generateAllCode,
     type CodeTab,
@@ -57,12 +58,6 @@
     install: "",
     structure: "",
   });
-
-  const schemas: { value: SchemaType; label: string }[] = [
-    { value: "valibot", label: "Valibot" },
-    { value: "zod", label: "Zod" },
-    { value: "arktype", label: "ArkType" },
-  ];
 
   const packageManagers: { value: PackageManager; label: string }[] = [
     { value: "npm", label: "npm" },
@@ -295,10 +290,10 @@
           onValueChange={handleSchemaChange}
         >
           <Select.Trigger class="w-25 h-8">
-            {schemas.find((s) => s.value === schema)?.label ?? "Schema"}
+            {schemaOptions.find((s) => s.value === schema)?.label ?? "Schema"}
           </Select.Trigger>
           <Select.Content>
-            {#each schemas as s}
+            {#each schemaOptions as s (s.value)}
               <Select.Item value={s.value} label={s.label} />
             {/each}
           </Select.Content>

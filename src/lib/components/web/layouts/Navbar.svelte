@@ -6,18 +6,7 @@
       name: "Templates",
       url: "/templates",
     },
-    // {
-    //   name: "Docs",
-    //   url: "/docs",
-    // },
-    // {
-    //   name: "New Docs",
-    //   url: "/v2/docs",
-    // },
-    // {
-    //   name: "Playground",
-    //   url: "/playground",
-    // },
+    { name: "Docs", url: "/playground/docs" },
   ];
   import Button from "#lib/components/ui/button/button.svelte";
 
@@ -55,11 +44,6 @@
               d="M10 17l-4 4"
             /></svg
           >
-          <span
-            class="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
-          >
-            v2
-          </span>
         </a>
         <div class="hidden sm:ml-6 sm:flex justify-between w-full items-center">
           <div class="flex space-x-4">
@@ -76,7 +60,7 @@
             <Button
               data-umami-event="Smart Playground"
               class="font-normal rounded-full flex items-center gap-1"
-              href="/v2"
+              href="/playground"
               variant="default"
             >
               <span>
@@ -144,16 +128,8 @@
                   ></path>
                 </svg>
               </span>
-              Try V2 Playground
+              Open Playground
             </Button>
-            <!-- <Button
-              data-umami-event="Navbar Playground"
-              class="font-normal rounded-full"
-              href="/playground"
-              variant="secondary"
-            >
-              Playground
-            </Button> -->
           </div>
         </div>
       </div>
@@ -220,9 +196,9 @@
         {/each}
         <a
           onclick={() => (isMobileMenu = false)}
-          href="/v2"
+          href="/playground"
           class="block rounded-md px-3 py-2 text-base font-medium text-primary"
-          >Try V2 Playground</a
+          >Open Playground</a
         >
       </div>
       <div class="flex justify-end pb-2 pr-4">

@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { afterNavigate, replaceState } from "$app/navigation";
+  import { page } from "$app/state";
   import * as Resizable from "#lib/components/ui/resizable/index.ts";
   import { formV2 } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { schemaOptions } from "../utils/schema-options";
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import Header from "./Header.svelte";
@@ -13,54 +16,44 @@
   import SaveFormModal from "../modal/SaveFormModal.svelte";
 
   // Handle shared forms from URL
-  onMount(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const shareData = urlParams.get("share");
+  afterNavigate(() => {
+    const url = new URL(page.url);
+    const shareData = url.searchParams.get("share");
+    if (shareData === null) return;
 
-    if (shareData) {
-      try {
-        // Decode base64
-        const decoded = decodeURIComponent(escape(atob(shareData)));
-        const formData = JSON.parse(decoded);
-
-        // Check expiration (24 hours)
-        const timestamp = formData.timestamp || 0;
-        const hoursSinceCreation = (Date.now() - timestamp) / (1000 * 60 * 60);
-
-        if (hoursSinceCreation > 24) {
-          toast.error("Share link expired", {
-            description:
-              "This link is older than 24 hours and is no longer valid.",
-          });
-          // Clean URL
-          window.history.replaceState({}, "", "/v2");
-          return;
-        }
-
-        // Load the shared form
-        if (formData.rows && Array.isArray(formData.rows)) {
-          formV2.rows = formData.rows;
-          if (formData.schema) {
-            globalFormState.setSchema(formData.schema);
-          }
-          if (formData.mode) {
-            globalFormState.setMode(formData.mode);
-          }
-
-          toast.success("Form loaded from shared link", {
-            description: "You can now edit and save this form.",
-          });
-
-          // Clean URL
-          window.history.replaceState({}, "", "/v2");
-        }
-      } catch (error) {
-        toast.error("Invalid share link", {
-          description: "The link appears to be corrupted or invalid.",
-        });
-        // Clean URL
-        window.history.replaceState({}, "", "/v2");
+    try {
+      // Older links used raw Base64, so URLSearchParams reads '+' as a space.
+      const bytes = Uint8Array.from(atob(shareData.replaceAll(" ", "+")), char => char.charCodeAt(0));
+      const formData = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Number.isFinite(formData.timestamp) || !Array.isArray(formData.rows)) {
+        throw new Error("Invalid shared form");
       }
+      if (Date.now() - formData.timestamp > 24 * 60 * 60 * 1000) {
+        toast.error("Share link expired", {
+          description: "This link is older than 24 hours and is no longer valid.",
+        });
+        return;
+      }
+
+      formV2.reset();
+      formV2.rows = formData.rows;
+      const schema = schemaOptions.find(option => option.value === formData.schema);
+      if (schema) {
+        globalFormState.setSchema(schema.value);
+      }
+      if (formData.mode === "remote" || formData.mode === "superforms") {
+        globalFormState.setMode(formData.mode);
+      }
+      toast.success("Form loaded from shared link", {
+        description: "You can now edit and save this form.",
+      });
+    } catch {
+      toast.error("Invalid share link", {
+        description: "The link appears to be corrupted or invalid.",
+      });
+    } finally {
+      url.searchParams.delete("share");
+      replaceState(url, page.state);
     }
   });
 

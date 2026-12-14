@@ -1,6 +1,7 @@
 // V2 Code Generator Utility
 
 import type { InputTypeV2, SchemaType, ModeType, FieldRow } from '../state/form-v2.svelte';
+import { schemaOptions } from './schema-options.ts';
 
 export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'structure';
 export type ClientServerVariant = 'client' | 'server';
@@ -24,6 +25,7 @@ const isDisplayElement = (type: string): boolean => DISPLAY_TYPES.includes(type)
 // Get adapter names for superforms
 const getServerAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4';
+  if (schema === 'zod3') return 'zod';
   if (schema === 'valibot') return 'valibot';
   if (schema === 'arktype') return 'standard';
   return 'zod4';
@@ -31,6 +33,7 @@ const getServerAdapter = (schema: SchemaType): string => {
 
 const getClientAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4Client';
+  if (schema === 'zod3') return 'zodClient';
   if (schema === 'valibot') return 'valibotClient';
   if (schema === 'arktype') return 'standardClient';
   return 'zod4Client';
@@ -88,9 +91,11 @@ function getUniqueImports(fields: InputTypeV2[]): Set<string> {
   return imports;
 }
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Generate Zod schema
-function generateZodSchema(fields: InputTypeV2[], mode: ModeType): string {
-  let schema = `import { z } from 'zod';\n\nexport const schema = z.object({\n`;
+function generateZodSchema(fields: InputTypeV2[], mode: ModeType, zod3 = false): string {
+  let schema = `import { z } from '${zod3 ? 'zod/v3' : 'zod'}';\n\nexport const schema = z.object({\n`;
 
   fields.forEach(field => {
     if (field.type === 'h1' || field.type === 'h2' || field.type === 'h3' || field.type === 'desc' || field.type === 'separator') {
@@ -99,28 +104,32 @@ function generateZodSchema(fields: InputTypeV2[], mode: ModeType): string {
 
     const requiredMessage = JSON.stringify(`Please enter your ${field.label?.toLowerCase() || 'value'}.`);
     const isMultiChoice = (field.type === 'select' || field.type === 'combobox') && Boolean(field.multiple);
-    let fieldSchema = `z.string({ error: ${requiredMessage} })`;
+    const string = (message: string) => zod3
+      ? `z.string({ required_error: ${message} })`
+      : `z.string({ error: ${message} })`;
+    let fieldSchema = string(requiredMessage);
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = `z.number({ error: "Please enter a valid number." })`;
+      fieldSchema = 'z.number().finite("Please enter a valid number.")';
+      if (field.type === 'slider') fieldSchema += `.min(${field.min ?? 0}).max(${field.max ?? 100})`;
     } else if (field.type === 'boolean') {
       fieldSchema = `z.boolean().default(false)${field.required ? '.refine(Boolean, "This field is required.")' : ''}`;
     } else if (field.type === 'email') {
-      fieldSchema = `z.email({ error: "Please enter a valid email." })`;
+      fieldSchema = `z.string().regex(${emailPattern}, "Please enter a valid email.")`;
     } else if (field.type === 'date-picker') {
-      fieldSchema = `z.string({ error: "Please select a date." })`;
+      fieldSchema = string('"Please select a date."');
     } else if (field.type === 'input-otp') {
       fieldSchema = `z.string().regex(/^\\d{6}$/, "OTP must be 6 digits.")`;
     } else if (field.type === 'phone') {
-      fieldSchema = `z.string({ error: "Please enter a valid phone number." })`;
+      fieldSchema = string('"Please enter a valid phone number."');
     } else if (field.type === 'tags-input') {
       fieldSchema = mode === 'remote'
-        ? `z.string()${field.required ? '' : '.prefault("")'}.transform(${parseTags}).pipe(z.array(z.string())${field.required ? '.min(1, "Please add at least one tag.")' : ''})`
+        ? `z.string()${field.required ? '' : '.optional()'}.transform(${parseTags}).pipe(z.array(z.string())${field.required ? '.min(1, "Please add at least one tag.")' : ''})`
         : `z.array(z.string())${field.required ? '.min(1, "Please add at least one tag.")' : '.default([])'}`;
     } else if (isMultiChoice) {
       fieldSchema = field.required ? `z.array(z.string()).min(1, "This field is required.")` : `z.array(z.string()).default([])`;
     } else if (field.type === 'file') {
-      fieldSchema = `z.array(z.file())${field.required ? '.min(1, "Please select a file.")' : '.default([])'}`;
+      fieldSchema = `z.array(${zod3 ? 'z.instanceof(File)' : 'z.file()'})${field.required ? '.min(1, "Please select a file.")' : '.default([])'}`;
     } else if (field.type === 'location-input') {
       const [country, state] = getLocationKeys(field);
       schema += `  ${country}: ${field.required ? 'z.string().min(1, "Please select a country.")' : 'z.string().optional()'},\n`;
@@ -129,7 +138,7 @@ function generateZodSchema(fields: InputTypeV2[], mode: ModeType): string {
     }
 
     if (field.required && !isMultiChoice && !['boolean', 'tags-input', 'file', 'number', 'slider', 'input-otp'].includes(field.type)) {
-      fieldSchema += `.min(1, { error: "This field is required." })`;
+      fieldSchema += `.min(1, "This field is required.")`;
     } else if (!field.required && ['email', 'input-otp'].includes(field.type)) {
       fieldSchema = `${fieldSchema}.or(z.literal("")).optional()`;
     } else if (!field.required && !isMultiChoice && !['boolean', 'tags-input', 'file'].includes(field.type)) {
@@ -157,11 +166,13 @@ function generateValibotSchema(fields: InputTypeV2[], mode: ModeType): string {
     let fieldSchema = field.required ? `v.pipe(v.string(), v.nonEmpty(${requiredMessage}))` : `v.optional(v.string())`;
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = field.required ? `v.number()` : `v.optional(v.number())`;
+      const bounds = field.type === 'slider' ? `, v.minValue(${field.min ?? 0}), v.maxValue(${field.max ?? 100})` : '';
+      fieldSchema = `v.pipe(v.number(), v.finite()${bounds})`;
+      if (!field.required) fieldSchema = `v.optional(${fieldSchema})`;
     } else if (field.type === 'boolean') {
       fieldSchema = field.required ? `v.pipe(v.optional(v.boolean(), false), v.check((value: boolean) => value, 'This field is required.'))` : `v.optional(v.boolean(), false)`;
     } else if (field.type === 'email') {
-      fieldSchema = `v.pipe(v.string(), v.email('Please enter a valid email.'))`;
+      fieldSchema = `v.pipe(v.string(), v.regex(${emailPattern}, 'Please enter a valid email.'))`;
       if (!field.required) fieldSchema = `v.optional(v.union([${fieldSchema}, v.literal('')]))`;
     } else if (field.type === 'date-picker') {
       fieldSchema = field.required ? `v.pipe(v.string(), v.nonEmpty('Please select a date.'))` : `v.optional(v.string())`;
@@ -197,9 +208,7 @@ function generateValibotSchema(fields: InputTypeV2[], mode: ModeType): string {
 
 // Generate ArkType schema
 function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
-  let schema = mode === 'superforms'
-    ? `import { scope } from 'arktype';\n\nconst formScope = scope({}, { exactOptionalPropertyTypes: false });\n\nexport const schema = formScope.type({\n`
-    : `import { type } from 'arktype';\n\nexport const schema = type({\n`;
+  let schema = `import { scope } from 'arktype';\n\nconst formScope = scope({}, { exactOptionalPropertyTypes: false });\n\nexport const schema = formScope.type({\n`;
 
   fields.forEach(field => {
     if (field.type === 'h1' || field.type === 'h2' || field.type === 'h3' || field.type === 'desc' || field.type === 'separator') {
@@ -207,16 +216,17 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
     }
 
     const isMultiChoice = (field.type === 'select' || field.type === 'combobox') && Boolean(field.multiple);
+    let optional = !field.required && field.type !== 'boolean';
     let fieldSchema = field.required ? `"string >= 1"` : `"string"`;
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = `"number"`;
+      fieldSchema = field.type === 'slider' ? `"${field.min ?? 0} <= number <= ${field.max ?? 100}"` : `"number"`;
     } else if (field.type === 'boolean') {
       fieldSchema = !field.required ? `"boolean = false"` : mode === 'remote'
         ? `"true"`
         : `formScope.type("boolean").narrow((value): boolean => value)`;
     } else if (field.type === 'email') {
-      fieldSchema = field.required ? `"string.email"` : `"string.email | ''"`;
+      fieldSchema = field.required ? `${emailPattern}` : `[${emailPattern}, '|', "''"]`;
     } else if (field.type === 'date-picker') {
       fieldSchema = field.required ? `"string >= 1"` : `"string"`;
     } else if (field.type === 'input-otp') {
@@ -225,11 +235,16 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
       fieldSchema = field.required ? `"string >= 1"` : `"string"`;
     } else if (field.type === 'tags-input') {
       const tags = field.required ? `"string[] >= 1"` : `"string[]"`;
-      fieldSchema = mode === 'remote' ? `type("string").pipe(${parseTags}, type(${tags}))` : tags;
+      fieldSchema = mode === 'remote'
+        ? `formScope.type("string").pipe(${parseTags}, formScope.type(${tags}))${field.required ? '' : '.default("")'}`
+        : field.required ? tags : `formScope.type(${tags}).default(() => [])`;
+      optional = false;
     } else if (isMultiChoice) {
-      fieldSchema = field.required ? `"string[] >= 1"` : `"string[]"`;
+      fieldSchema = field.required ? `"string[] >= 1"` : `formScope.type("string[]").default(() => [])`;
+      optional = false;
     } else if (field.type === 'file') {
-      fieldSchema = field.required ? `"File[] >= 1"` : `"File[]"`;
+      fieldSchema = field.required ? `"File[] >= 1"` : `formScope.type("File[]").default(() => [])`;
+      optional = false;
     } else if (field.type === 'location-input') {
       const [country, state] = getLocationKeys(field);
       schema += field.required ? `  ${country}: "string >= 1",\n` : `  "${country}?": "string",\n`;
@@ -237,7 +252,6 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
       return;
     }
 
-    const optional = !field.required && field.type !== 'boolean';
     schema += `  ${JSON.stringify((field.named_id || 'field') + (optional ? '?' : ''))}: ${fieldSchema},\n`;
   });
 
@@ -245,12 +259,14 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
 }
 
 // Generate schema based on type
-const parseTags = `(value) => value.split(',').map((tag) => tag.trim()).filter(Boolean)`;
+const parseTags = `(value) => (value ?? '').split(',').map((tag) => tag.trim()).filter(Boolean)`;
 
 export function generateSchema(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType = 'superforms'): string {
   switch (schemaType) {
     case 'zod':
       return generateZodSchema(fields, mode);
+    case 'zod3':
+      return generateZodSchema(fields, mode, true);
     case 'valibot':
       return generateValibotSchema(fields, mode);
     case 'arktype':
@@ -1039,7 +1055,7 @@ function getShadcnComponents(imports: Set<string>): string[] {
 
 // Generate the setup instructions for the selected export
 export function generateInstallCommand(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType, packageManager: PackageManager = 'npm'): string {
-  const pkg = schemaType === 'zod' ? 'zod@^4' : schemaType === 'arktype' ? 'arktype@^3' : schemaType;
+  const pkg = schemaOptions.find(option => option.value === schemaType)?.dependency ?? 'zod@^4';
   const installCmd = getInstallCmd(packageManager);
 
   if (mode === 'remote') {

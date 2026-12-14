@@ -150,7 +150,7 @@
           Installation Guide
         </a>
         <a
-          href="/v2"
+          href="/playground"
           class="inline-flex items-center justify-center rounded-md border border-input bg-background px-6 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
         >
           Open Builder

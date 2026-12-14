@@ -4,16 +4,16 @@
 </script>
 
 <svelte:head>
-  <title>Usage - Form Builder V2</title>
+  <title>Usage - Form Builder</title>
   <meta
     name="description"
-    content="How to use Form Builder V2 to create SvelteKit forms."
+    content="How to use Form Builder to create SvelteKit forms."
   />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-6 py-8 pb-16">
   <Heading>Usage</Heading>
-  <Subheading>How to build forms with Form Builder V2.</Subheading>
+  <Subheading>How to build forms with Form Builder.</Subheading>
 
   <div class="mt-12">
     <h2 class="text-xl font-semibold mb-6">Quick Start</h2>
@@ -104,18 +104,6 @@
         <span class="text-primary">•</span><span>Required/optional field</span>
       </li>
       <li class="flex gap-3">
-        <span class="text-primary">•</span><span>Min/max length validation</span
-        >
-      </li>
-      <li class="flex gap-3">
-        <span class="text-primary">•</span><span
-          >Pattern validation (regex)</span
-        >
-      </li>
-      <li class="flex gap-3">
-        <span class="text-primary">•</span><span>Custom error messages</span>
-      </li>
-      <li class="flex gap-3">
         <span class="text-primary">•</span><span>Side-by-side layouts</span>
       </li>
     </ul>
@@ -155,36 +143,33 @@
       </li>
       <li class="flex gap-3">
         <span class="text-primary font-semibold">2.</span>
-        <span>Choose your validation library (Zod, Valibot, or ArkType)</span>
+        <span>Choose Plain SvelteKit or shadcn-svelte + Superforms, then select Zod 3, Zod 4, Valibot, or ArkType 3.</span>
       </li>
       <li class="flex gap-3">
         <span class="text-primary font-semibold">3.</span>
-        <span>Copy the client code (+page.svelte)</span>
+        <span>Follow the generated instructions in the Install tab.</span>
       </li>
       <li class="flex gap-3">
         <span class="text-primary font-semibold">4.</span>
-        <span>Copy the server code (+page.server.ts)</span>
-      </li>
-      <li class="flex gap-3">
-        <span class="text-primary font-semibold">5.</span>
-        <span>Copy the schema (schema.ts)</span>
-      </li>
-      <li class="flex gap-3">
-        <span class="text-primary font-semibold">6.</span>
-        <span>Paste into your SvelteKit project</span>
+        <span>Copy <code>+page.svelte</code>, <code>schema.ts</code>, and either <code>form.remote.ts</code> or <code>+page.server.ts</code> into the same route directory.</span>
       </li>
     </ol>
+  </div>
+
+  <div class="mt-16 space-y-3 text-muted-foreground">
+    <h2 class="text-xl font-semibold text-foreground">Saving and Sharing</h2>
+    <p>Reopen saved forms from the Templates tab in the same browser. Forms saved before the move are already available there.</p>
+    <p>Share links open in the playground and expire after 24 hours. Opening a shared form starts a separate draft.</p>
   </div>
 
   <div class="mt-16 rounded-lg border bg-muted/30 p-6">
     <h2 class="text-lg font-semibold mb-3">Need Help?</h2>
     <p class="text-muted-foreground leading-relaxed">
-      Check the <a href="/v2/docs/features" class="text-primary hover:underline"
+      Check the <a href="/playground/docs/features" class="text-primary hover:underline"
         >features page</a
       >
       for a complete list of capabilities, or visit the
-      <a href="/docs" class="text-primary hover:underline">main docs</a> for detailed
-      guides.
+      <a href="/playground/docs/installation" class="text-primary hover:underline">installation guide</a> for setup.
     </p>
   </div>
 </div>

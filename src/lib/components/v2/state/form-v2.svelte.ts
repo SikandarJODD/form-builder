@@ -3,6 +3,9 @@ import type { InputType } from '#lib/form-field.ts';
 import { PersistedState } from "runed";
 import { globalFormState } from "./global-state.svelte";
 import * as analyticsV2 from '../utils/analytics-v2';
+import type { SchemaType } from '../utils/schema-options';
+
+export type { SchemaType } from '../utils/schema-options';
 
 // Option type for select, combobox, and radio fields
 export type FieldOption = {
@@ -56,7 +59,6 @@ export const savedFormsV2 = new PersistedState<SavedFormV2[]>(
   }
 );
 
-export type SchemaType = 'zod' | 'valibot' | 'arktype';
 export type ModeType = 'superforms' | 'remote';
 export type TabType = 'fields' | 'template' | 'settings';
 

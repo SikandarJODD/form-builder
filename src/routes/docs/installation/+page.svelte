@@ -64,12 +64,12 @@
   <ol class="mt-4 space-y-3">
     <li>
       Visit <a
-        href="https://svelte-form-builder.vercel.app/v2"
+        href="https://svelte-form-builder.vercel.app/playground"
         target="_blank"
         rel="noopener noreferrer"
         class="text-primary hover:underline"
       >
-        the V2 Builder
+        the Playground
       </a>
     </li>
     <li>Design your form using the visual interface</li>
@@ -150,7 +150,7 @@
   <h2 class="mt-12 text-3xl font-bold">Next Steps</h2>
   <p>
     After installing dependencies, visit the <a
-      href="/v2"
+      href="/playground"
       class="text-primary hover:underline"
     >
       Form Builder

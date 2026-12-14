@@ -4,16 +4,16 @@
 </script>
 
 <svelte:head>
-  <title>Features - Form Builder V2</title>
+  <title>Features - Form Builder</title>
   <meta
     name="description"
-    content="Key features and improvements in Form Builder V2."
+    content="Key features and improvements in Form Builder."
   />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-6 py-8 pb-16">
   <Heading>Features</Heading>
-  <Subheading>New features and improvements in V2.</Subheading>
+  <Subheading>New features and options available in the playground.</Subheading>
 
   <div class="mt-12">
     <h2 class="text-xl font-semibold mb-6">What's New</h2>

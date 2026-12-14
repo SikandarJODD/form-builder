@@ -4,7 +4,7 @@
   let faqs = [
     {
       question: "What is this tool for?",
-      answer: `This tool simplifies the form-building process for developers, particularly those using Sveltekit and Superforms.`,
+      answer: `Build a SvelteKit form visually, then export a plain form or a shadcn-svelte form with Superforms.`,
     },
     {
       question: "Is this tool free?",
@@ -15,20 +15,12 @@
       answer: `I strive to update it weekly based on user feedback, but I guarantee at least a monthly update.`,
     },
     {
-      question: "What are the new V2 features?",
-      answer: `V2 introduces advanced features like 6 pre-built templates, save/load/edit/duplicate forms, 3-panel resizable layout, side-by-side field customization, keyboard shortcuts, share forms via link, and JSON import with AI prompts.`,
+      question: "How do I use templates?",
+      answer: `In the playground, open the Templates tab and pick a starting form. You can customize its fields in the editor.`,
     },
     {
-      question: "What's the difference between V2 and Playground?",
-      answer: `Playground is the original version with basic form building. V2 is the enhanced version with templates, form management, advanced layout, and more productivity features.`,
-    },
-    {
-      question: "How do I use templates in V2?",
-      answer: `In V2, click the "Templates" tab to browse and load pre-built form templates. You can then customize them further in the editor.`,
-    },
-    {
-      question: "Can I save my forms in V2?",
-      answer: `Yes! V2 allows you to save forms with custom names, load them later, edit, duplicate, or delete them. Your forms are stored locally in your browser.`,
+      question: "Can I save my forms?",
+      answer: `Yes. Save a form by name and reopen it under Templates in the same browser.`,
     },
     {
       question: "I encountered a bug; what should I do?",
@@ -43,7 +35,7 @@
       type="single"
       class="flex w-full flex-col items-center justify-center space-y-2"
     >
-      {#each faqs as faq, idx}
+      {#each faqs as faq (faq.question)}
         <Accordion.Item
           value={faq.question}
           class="w-full border rounded-lg overflow-hidden"

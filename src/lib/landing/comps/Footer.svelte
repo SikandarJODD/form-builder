@@ -6,6 +6,10 @@
       name: "Playground",
       slug: "/playground",
     },
+    {
+      name: "Docs",
+      slug: "/playground/docs",
+    },
   ];
 </script>
 

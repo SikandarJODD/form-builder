@@ -10,24 +10,23 @@
 </script>
 
 <svelte:head>
-  <title>Form Builder V2 Documentation</title>
+  <title>Form Builder Documentation</title>
   <meta
     name="description"
-    content="Form Builder V2 documentation - Learn how to create validated SvelteKit forms with the enhanced interface."
+    content="Form Builder documentation - Learn how to create validated SvelteKit forms with the enhanced interface."
   />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-6 py-8 pb-16">
-  <Heading>Form Builder V2 Documentation</Heading>
+  <Heading>Form Builder Documentation</Heading>
   <Subheading>
-    Everything you need to know about building forms with the enhanced V2
-    interface.
+    Build a form in the playground and export it to your SvelteKit project.
   </Subheading>
 
   <!-- Quick Links -->
   <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     <a
-      href="/v2/docs/introduction"
+      href="/playground/docs/introduction"
       class="group rounded-lg border bg-card p-6 transition-all hover:shadow-md hover:border-primary"
     >
       <div
@@ -37,13 +36,12 @@
       </div>
       <h3 class="text-lg font-semibold mb-2">Introduction</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Learn about V2 features, improvements, and what makes it powerful for
-        form creation.
+        See how the editor and export options work.
       </p>
     </a>
 
     <a
-      href="/v2/docs/features"
+      href="/playground/docs/features"
       class="group rounded-lg border bg-card p-6 transition-all hover:shadow-md hover:border-primary"
     >
       <div
@@ -53,12 +51,12 @@
       </div>
       <h3 class="text-lg font-semibold mb-2">Features</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Explore all the new features and enhancements in Form Builder V2.
+        Explore fields, templates, and saved forms.
       </p>
     </a>
 
     <a
-      href="/v2/docs/installation"
+      href="/playground/docs/installation"
       class="group rounded-lg border bg-card p-6 transition-all hover:shadow-md hover:border-primary"
     >
       <div
@@ -68,13 +66,13 @@
       </div>
       <h3 class="text-lg font-semibold mb-2">Installation</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Set up dependencies and get started with Form Builder V2 in your
+        Set up dependencies and get started with Form Builder in your
         project.
       </p>
     </a>
 
     <a
-      href="/v2/docs/usage"
+      href="/playground/docs/usage"
       class="group rounded-lg border bg-card p-6 transition-all hover:shadow-md hover:border-primary"
     >
       <div
@@ -89,7 +87,7 @@
     </a>
 
     <a
-      href="/v2"
+      href="/playground"
       class="group rounded-lg border bg-card p-6 transition-all hover:shadow-md hover:border-primary"
     >
       <div
@@ -129,9 +127,9 @@
         <h3 class="font-semibold mb-2">1. Check the Introduction</h3>
         <p class="text-sm text-muted-foreground leading-relaxed">
           Start by reading the <a
-            href="/v2/docs/introduction"
+            href="/playground/docs/introduction"
             class="text-primary hover:underline">introduction</a
-          > to understand what V2 offers and the key features available.
+          > to understand what the playground offers and the key features available.
         </p>
       </div>
 
@@ -139,16 +137,16 @@
         <h3 class="font-semibold mb-2">2. Install Dependencies</h3>
         <p class="text-sm text-muted-foreground leading-relaxed">
           Follow the <a
-            href="/v2/docs/installation"
+            href="/playground/docs/installation"
             class="text-primary hover:underline">installation guide</a
-          > to set up SvelteKit Superforms, validation libraries, and UI components.
+          > for the dependencies and setup steps for each export option.
         </p>
       </div>
 
       <div class="rounded-lg border-l-4 border-primary bg-card/50 p-5">
         <h3 class="font-semibold mb-2">3. Learn the Interface</h3>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          Read the <a href="/v2/docs/usage" class="text-primary hover:underline"
+          Read the <a href="/playground/docs/usage" class="text-primary hover:underline"
             >usage guide</a
           > to learn about the 3-panel workspace, keyboard shortcuts, and best practices.
         </p>
@@ -157,7 +155,7 @@
       <div class="rounded-lg border-l-4 border-primary bg-card/50 p-5">
         <h3 class="font-semibold mb-2">4. Start Building</h3>
         <p class="text-sm text-muted-foreground leading-relaxed">
-          Open the <a href="/v2" class="text-primary hover:underline"
+          Open the <a href="/playground" class="text-primary hover:underline"
             >Form Builder</a
           > and start creating your forms with the enhanced interface.
         </p>

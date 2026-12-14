@@ -185,23 +185,21 @@
         ease,
       }}
     >
-      Create forms with{" "}
+      Generate plain SvelteKit forms or use{" "}
       <a
         href="https://next.shadcn-svelte.com"
         target="_blank"
         class="underline underline-offset-2 text-primary/90"
       >
-        Shadcn Svelte
-      </a>,{" "}
+        shadcn-svelte
+      </a> with{" "}
       <a
         href="https://superforms.rocks"
         target="_blank"
         class="underline underline-offset-2 text-primary/90"
       >
         Superforms
-      </a>{" "}
-      and schema within minutes. Now with V2: templates, save/load forms, 3-panel
-      layout, and more advanced features.
+      </a>.
     </Motion.p>
   </div>
 {/snippet}
@@ -214,18 +212,18 @@
     transition={{ delay: 0.8, duration: 0.8, ease }}
   >
     <Button
-      data-umami-event="Hero V2"
-      variant="default"
-      href="/v2"
-      class="rounded-full sm:rounded-lg w-full sm:w-fit"
-      >Try V2 Playground
-    </Button>
-    <Button
       data-umami-event="Hero Playground"
-      variant="secondary"
+      variant="default"
       href="/playground"
       class="rounded-full sm:rounded-lg w-full sm:w-fit"
-      >Go to Playground</Button
+      >Open Playground
+    </Button>
+    <Button
+      data-umami-event="Hero Docs"
+      variant="secondary"
+      href="/playground/docs"
+      class="rounded-full sm:rounded-lg w-full sm:w-fit"
+      >Read the Docs</Button
     >
   </Motion.div>
 {/snippet}

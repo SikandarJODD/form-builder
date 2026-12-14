@@ -21,7 +21,7 @@
 
   <h2 class="mt-12 text-3xl font-bold">Understanding the Interface</h2>
   <p>
-    Svelte Form Builder V2 features a modern 3-panel layout designed for maximum
+    Svelte Form Builder features a modern 3-panel layout designed for maximum
     efficiency:
   </p>
 
@@ -404,8 +404,8 @@ export const schema = type({
       </a> for inspiration
     </li>
     <li>
-      Try the <a href="/v2" class="text-primary hover:underline">
-        V2 Builder
+      Try the <a href="/playground" class="text-primary hover:underline">
+        Playground
       </a> to create your first form
     </li>
     <li>

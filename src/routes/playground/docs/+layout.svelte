@@ -12,23 +12,22 @@
 
   let { children }: { children: Snippet } = $props();
 
-  // V2 Documentation navigation structure
   const docNav = [
     {
       title: "Getting Started",
       items: [
-        { title: "Documentation", url: "/v2/docs", icon: House },
-        { title: "Introduction", url: "/v2/docs/introduction", icon: BookOpen },
-        { title: "Features", url: "/v2/docs/features", icon: Sparkles },
-        { title: "Installation", url: "/v2/docs/installation", icon: Download },
-        { title: "Usage Guide", url: "/v2/docs/usage", icon: Code2 },
+        { title: "Documentation", url: "/playground/docs", icon: House },
+        { title: "Introduction", url: "/playground/docs/introduction", icon: BookOpen },
+        { title: "Features", url: "/playground/docs/features", icon: Sparkles },
+        { title: "Installation", url: "/playground/docs/installation", icon: Download },
+        { title: "Usage Guide", url: "/playground/docs/usage", icon: Code2 },
       ],
     },
     {
       title: "Resources",
       items: [
-        { title: "Open Builder", url: "/v2", icon: Rocket },
-        { title: "Main Docs", url: "/docs", icon: BookOpen },
+        { title: "Open Builder", url: "/playground", icon: Rocket },
+        { title: "Component Docs", url: "/docs/components/password-input", icon: BookOpen },
       ],
     },
   ];
@@ -44,15 +43,8 @@
     <!-- Sidebar -->
     <Sidebar.Root class="border-r">
       <Sidebar.Content class='mt-16'>
-        <!-- <Sidebar.Header class="border-b px-6 py-4">
-          <a href="/v2/docs" class="flex items-center gap-2">
-            <Rocket class="h-6 w-6" />
-            <span class="text-lg font-semibold">V2 Docs</span>
-          </a>
-        </Sidebar.Header> -->
-
         <div class="px-3 py-4">
-          {#each docNav as section}
+          {#each docNav as section (section.title)}
             <Sidebar.Group>
               <Sidebar.GroupLabel
                 class="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
@@ -61,7 +53,7 @@
               </Sidebar.GroupLabel>
               <Sidebar.GroupContent>
                 <Sidebar.Menu>
-                  {#each section.items as item}
+                  {#each section.items as item (item.url)}
                     {@const Icon = item.icon}
                     <Sidebar.MenuItem>
                       <a
@@ -86,8 +78,7 @@
 
       <Sidebar.Footer class="border-t p-4">
         <div class="text-xs text-muted-foreground">
-          <p>Form Builder V2</p>
-          <p class="mt-1">Enhanced Documentation</p>
+          <p>Form Builder</p>
         </div>
       </Sidebar.Footer>
     </Sidebar.Root>
@@ -97,7 +88,7 @@
       <div class="flex h-14 items-center border-b px-6">
         <Sidebar.Trigger />
         <div class="ml-4">
-          <h1 class="text-lg font-semibold">V2 Documentation</h1>
+          <h1 class="text-lg font-semibold">Playground Documentation</h1>
         </div>
       </div>
 

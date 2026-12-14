@@ -10,10 +10,10 @@
 </script>
 
 <svelte:head>
-  <title>Introduction - Form Builder V2</title>
+  <title>Introduction - Form Builder</title>
   <meta
     name="description"
-    content="Introducing Form Builder V2 - Enhanced interface, improved workflow, and powerful features for building SvelteKit forms."
+    content="Introducing Form Builder - Enhanced interface, improved workflow, and powerful features for building SvelteKit forms."
   />
 </svelte:head>
 
@@ -48,7 +48,7 @@
       </div>
       <h3 class="mb-2 text-lg font-semibold">Type-Safe</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Zod, Valibot, and ArkType support with TypeScript.
+        Zod 3, Zod 4, Valibot, and ArkType 3 support with TypeScript.
       </p>
     </div>
 
@@ -62,7 +62,7 @@
       </div>
       <h3 class="mb-2 text-lg font-semibold">Code Generation</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Generate client, server, and schema code with Superforms.
+        Export a plain form with SvelteKit remote functions or a shadcn-svelte form with Superforms.
       </p>
     </div>
 
@@ -146,13 +146,13 @@
     </p>
     <div class="flex flex-wrap gap-4">
       <a
-        href="/v2/docs/installation"
+        href="/playground/docs/installation"
         class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
       >
         Installation
       </a>
       <a
-        href="/v2"
+        href="/playground"
         class="inline-flex items-center justify-center rounded-md border border-input bg-background px-6 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
       >
         Open Builder

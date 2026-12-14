@@ -11,7 +11,7 @@
     {
       title: "Getting Started",
       items: [
-        { title: "Introduction", url: "/docs", icon: House },
+        { title: "Playground Docs", url: "/playground/docs", icon: House },
         { title: "Installation", url: "/docs/installation", icon: Download },
         { title: "Usage", url: "/docs/usage", icon: Code },
       ],
