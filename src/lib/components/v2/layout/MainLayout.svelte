@@ -17,7 +17,7 @@
 
   // Handle shared forms from URL
   afterNavigate(() => {
-    const url = new URL(page.url);
+    const url = new URL(page.url.href);
     const shareData = url.searchParams.get("share");
     if (shareData === null) return;
 
