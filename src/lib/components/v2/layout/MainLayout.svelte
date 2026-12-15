@@ -23,21 +23,30 @@
 
     try {
       // Older links used raw Base64, so URLSearchParams reads '+' as a space.
-      const bytes = Uint8Array.from(atob(shareData.replaceAll(" ", "+")), char => char.charCodeAt(0));
+      const bytes = Uint8Array.from(
+        atob(shareData.replaceAll(" ", "+")),
+        (char) => char.charCodeAt(0),
+      );
       const formData = JSON.parse(new TextDecoder().decode(bytes));
-      if (!Number.isFinite(formData.timestamp) || !Array.isArray(formData.rows)) {
+      if (
+        !Number.isFinite(formData.timestamp) ||
+        !Array.isArray(formData.rows)
+      ) {
         throw new Error("Invalid shared form");
       }
       if (Date.now() - formData.timestamp > 24 * 60 * 60 * 1000) {
         toast.error("Share link expired", {
-          description: "This link is older than 24 hours and is no longer valid.",
+          description:
+            "This link is older than 24 hours and is no longer valid.",
         });
         return;
       }
 
       formV2.reset();
       formV2.rows = formData.rows;
-      const schema = schemaOptions.find(option => option.value === formData.schema);
+      const schema = schemaOptions.find(
+        (option) => option.value === formData.schema,
+      );
       if (schema) {
         globalFormState.setSchema(schema.value);
       }
@@ -107,14 +116,14 @@
   }
 </script>
 
-<div class="flex h-screen flex-col bg-background">
+<div class="flex min-h-[calc(100vh-4rem)] flex-col bg-background">
   <!-- Header -->
   <Header />
 
   <!-- Main Content: 3-Panel Resizable Layout -->
   <Resizable.PaneGroup direction="horizontal" class="flex-1">
     <!-- Left Panel - Conditionally render FieldsPanel or TemplatesPanel -->
-    <Resizable.Pane defaultSize={20} minSize={15} maxSize={25}>
+    <Resizable.Pane defaultSize={23} minSize={15} maxSize={25}>
       {#if formV2.activeTab === "template"}
         <TemplatesPanel />
       {:else if formV2.activeTab === "settings"}
@@ -138,7 +147,7 @@
     <Resizable.Handle withHandle />
 
     <!-- Preview Panel (Right) - Always shows live preview -->
-    <Resizable.Pane defaultSize={40} minSize={25} maxSize={55}>
+    <Resizable.Pane defaultSize={35} minSize={25} maxSize={55}>
       <PreviewPanel />
     </Resizable.Pane>
   </Resizable.PaneGroup>
