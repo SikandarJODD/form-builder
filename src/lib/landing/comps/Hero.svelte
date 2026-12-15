@@ -1,7 +1,6 @@
 <script lang="ts">
   import Button from "#lib/components/ui/button/button.svelte";
   import HeartIcon from "@lucide/svelte/icons/heart";
-  import Zap from "@lucide/svelte/icons/zap";
   import { onMount } from "svelte";
   import { Motion } from "motion-start";
   import NumberTicker from "#lib/components/magicui/NumberTicker/NumberTicker.svelte";
@@ -44,7 +43,7 @@
   const fetchGitHubData = async () => {
     try {
       let repoResponse = await fetch(
-        "https://api.github.com/repos/sikandarjodd/form-builder"
+        "https://api.github.com/repos/sikandarjodd/form-builder",
       );
       const repoData = await repoResponse.json();
 
@@ -65,12 +64,12 @@
 <div class="bg-background">
   <div class="relative isolate px-6 pt-0 md:pt-3 lg:px-8">
     <GridPattern
-      width={30}
-      height={30}
+      width={40}
+      height={40}
       strokeDashArray="4 2"
-      class="mask-[radial-gradient(300px_circle_at_center,white,transparent)]"
+      class="mask-[radial-gradient(400px_circle_at_center,white,transparent)]"
     />
-    <div class="mx-auto md:max-w-2xl py-24 sm:py-48 lg:py-32">
+    <div class="mx-auto md:max-w-2xl py-24 sm:py-48 lg:py-50">
       <div class="mb-4 sm:mb-8 sm:flex sm:justify-center">
         <div class="z-10 flex items-center justify-center">
           {@render heropill()}
@@ -116,7 +115,7 @@
           <a
             href="https://github.com/SikandarJODD/form-builder"
             target="_blank"
-            class="h-9 sm:h-10 cursor-pointer flex w-auto items-center space-x-1 rounded-full bg-muted px-3 group border-2 border-white whitespace-pre z-50 shadow-xs hover:shadow-lg"
+            class="h-9 sm:h-10 cursor-pointer flex w-auto items-center space-x-1 rounded-full bg-muted px-3 group border border-primary whitespace-pre z-50 shadow-xs hover:shadow-lg"
           >
             <p class="hidden md:flex font-medium text-primary text-sm">
               Star Project on GitHub
@@ -139,7 +138,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <NumberTicker class="ml-1" value={stats.stars} />
+              <NumberTicker class="ml-1 tabular-nums" value={stats.stars} />
             </div>
           </a>
         </div>
@@ -192,7 +191,8 @@
         class="underline underline-offset-2 text-primary/90"
       >
         shadcn-svelte
-      </a> with{" "}
+      </a>
+      with{" "}
       <a
         href="https://superforms.rocks"
         target="_blank"
@@ -206,24 +206,62 @@
 
 {#snippet heroCTA()}
   <Motion.div
-    class="mx-auto mt-3 flex w-full sm:max-w-2xl flex-col items-center justify-center space-y-4 sm:mt-6 sm:flex-row sm:space-x-4 sm:space-y-0"
+    class="mx-auto mt-3 flex w-full sm:max-w-2xl flex-col items-center justify-center space-y-4 sm:mt-6 sm:flex-row sm:space-x-2 sm:space-y-0"
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay: 0.8, duration: 0.8, ease }}
   >
     <Button
-      data-umami-event="Hero Playground"
       variant="default"
       href="/playground"
-      class="rounded-full sm:rounded-lg w-full sm:w-fit"
-      >Open Playground
+      class="rounded-full w-full sm:w-fit  md:px-4"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+      >
+        <g fill="currentColor">
+          <circle
+            cx="14.5"
+            cy="8.5"
+            r="2.5"
+            fill="currentColor"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          ></circle><rect
+            x="5"
+            y="12"
+            width="5"
+            height="5"
+            rx="1"
+            ry="1"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            fill="currentColor"
+          ></rect><path
+            d="m5.1889,3.7146l-2.1169,3.5282c-.2.3333.0401.7572.4287.7572h4.2338c.3886,0,.6287-.424.4287-.7572l-2.1169-3.5282c-.1942-.3237-.6633-.3237-.8575,0Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            fill="currentColor"
+          ></path>
+        </g>
+      </svg>
+      Open Playground
     </Button>
     <Button
-      data-umami-event="Hero Docs"
       variant="secondary"
       href="/playground/docs"
-      class="rounded-full sm:rounded-lg w-full sm:w-fit"
-      >Read the Docs</Button
+      class="rounded-full w-full sm:w-fit md:px-4"
     >
+      Read the Docs
+    </Button>
   </Motion.div>
 {/snippet}

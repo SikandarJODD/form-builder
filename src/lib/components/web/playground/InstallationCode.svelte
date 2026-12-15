@@ -29,13 +29,7 @@
 <Popover.Root bind:open>
   <Popover.Trigger>
     {#snippet child({ props })}
-      <Button
-        variant="secondary"
-        data-umami-event="Install Command Button"
-        class="z-50"
-        size="icon"
-        {...props}
-      >
+      <Button variant="secondary" class="z-50" size="icon" {...props}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"
@@ -47,10 +41,11 @@
           stroke-linecap="round"
           stroke-linejoin="round"
           class="lucide lucide-download"
-          ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
-            points="7 10 12 15 17 10"
-          /><line x1="12" x2="12" y1="15" y2="3" /></svg
         >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
+            points="7 10 12 15 17 10"
+          /><line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
       </Button>
     {/snippet}
   </Popover.Trigger>
@@ -81,13 +76,17 @@
       Visit <a
         href="https://next.shadcn-svelte.com"
         class="underline text-primary/80 underline-offset-2"
-        target="_blank">Shadcn Svelte</a
-      >,
+        target="_blank"
+      >
+        Shadcn Svelte
+      </a>,
       <a
         href="https://www.shadcn-svelte-extras.com"
         class="underline text-primary/80 underline-offset-2"
-        target="_blank">Shadcn Extra</a
-      > for more details.
+        target="_blank"
+      >
+        Shadcn Extra
+      </a> for more details.
     </p>
     <CopyCode code={pm_command.installCommand} lang="shellscript" />
   </Popover.Content>
