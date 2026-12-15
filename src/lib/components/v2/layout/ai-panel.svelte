@@ -8,12 +8,16 @@
   } from "#lib/ai/key-storage.ts";
   import * as Bubble from "#lib/components/ui/bubble/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
+  import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
   import * as Empty from "#lib/components/ui/empty/index.js";
   import { Input } from "#lib/components/ui/input/index.js";
   import * as Item from "#lib/components/ui/item/index.js";
   import * as Message from "#lib/components/ui/message/index.js";
   import * as MessageScroller from "#lib/components/ui/message-scroller/index.js";
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
+  import * as Trace from "#lib/components/ui/trace/index.js";
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
+  import LayoutList from "@lucide/svelte/icons/layout-list";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import { formV2 } from "../state/form-v2.svelte";
   import { cn } from "cn";
@@ -26,7 +30,9 @@
 
   let prompt = $state("");
   let pending = $state(false);
-  let requestError = $state("");
+  let requestError = $state<{ message: string; canRetry: boolean } | null>(
+    null,
+  );
   let messages = $state<{ text: string; role: "user" | "assistant" }[]>([]);
   // let messages = $state<{ text: string; role: "user" | "assistant" }[]>([
   //   { role: "user", text: "Make a signup form for a pottery workshop." },
@@ -70,7 +76,7 @@
       }
       passphrase = "";
       keyInput = "";
-      requestError = "";
+      requestError = null;
     } catch {
       keyError = saved
         ? "couldn’t use the saved key. check your passphrase."
@@ -85,29 +91,66 @@
     apiKey = "";
     passphrase = "";
     keyError = "";
-    requestError = "";
+    requestError = null;
   }
 
-  async function send(text: string) {
+  function trackEvent(name: string, props: Record<string, string>) {
+    const { stonks } = window as Window & {
+      stonks?: { event: (name: string, props: Record<string, string>) => void };
+    };
+    try {
+      stonks?.event(name, props);
+    } catch {
+      // Analytics should never interrupt form generation.
+    }
+  }
+
+  function promptTopic(text: string) {
+    if (/\b(feedback|survey|review|evaluation)\b/i.test(text)) return "feedback";
+    if (/\b(sign[ -]?ups?|register|registration|rsvp|enroll?(?:ment)?)\b/i.test(text)) return "signup";
+    if (/\b(contact|inquiry|enquiry|support)\b/i.test(text)) return "contact";
+    return "other";
+  }
+
+  async function send(text: string, fromRetryButton = false) {
     if (!apiKey || pending) return;
 
+    const lastMessage = messages.at(-1);
+    const isRetry =
+      requestError && lastMessage?.role === "user" && lastMessage.text === text;
     pending = true;
-    requestError = "";
-    messages.push({ text, role: "user" });
+    requestError = null;
+    if (!isRetry) messages.push({ text, role: "user" });
+    if (!fromRetryButton) {
+      trackEvent("ai:prompt-sent", { prompt_topic: promptTopic(text) });
+    }
     try {
       const result = await generateForm({ apiKey, prompt: text, draft });
       if (!result.output) {
-        requestError = result.error;
+        requestError = {
+          message: result.error,
+          canRetry: result.canRetry ?? true,
+        };
+        trackEvent("ai:generation-failed", { reason: result.reason });
         return;
       }
-      messages.push({ text: result.output.message, role: "assistant" });
       if (result.output.rows.length) {
-        formV2.rows = toBuilderRows(result.output.rows);
+        const rows = toBuilderRows(result.output.rows);
+        formV2.rows = rows;
         draft = result.output.rows;
+        const fieldCount = rows
+          .flatMap((row) => row.fields)
+          .filter((field) => field.category !== "display").length;
+        trackEvent("ai:generation-succeeded", { field_count: String(fieldCount) });
       }
-      prompt = "";
+      messages.push({ text: result.output.message, role: "assistant" });
+      if (prompt.trim() === text) prompt = "";
     } catch {
-      requestError = "couldn’t reach the generator. try again.";
+      requestError = {
+        message: "couldn’t reach the generator.",
+        canRetry: true,
+      };
+      trackEvent("ai:generation-failed", { reason: "request_error" });
     } finally {
       pending = false;
     }
@@ -161,6 +204,39 @@
               </Message.Root>
             </MessageScroller.Item>
           {/each}
+
+          {#if pending || requestError}
+            <MessageScroller.Item messageId="generation-status" class="pr-2">
+              <Trace.Root class="gap-1">
+                {#if pending}
+                  <Trace.Line status="running" role="status">
+                    <Trace.Icon><CoolSpinner /></Trace.Icon>
+                    <Trace.Title class="text-xs">generating form…</Trace.Title>
+                  </Trace.Line>
+                {:else if requestError}
+                  <Trace.Line status="error" role="alert" class="items-start">
+                    <Trace.Icon><CircleAlert strokeWidth={1.5} /></Trace.Icon>
+                    <Trace.Title class="whitespace-normal text-xs">
+                      {requestError.message}
+                    </Trace.Title>
+                  </Trace.Line>
+                  {@const lastMessage = messages.at(-1)}
+                  {#if requestError.canRetry && lastMessage?.role === "user"}
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      class="self-start"
+                      data-s-event="ai:retry-clicked"
+                      onclick={() => send(lastMessage.text, true)}
+                    >
+                      retry
+                    </Button>
+                  {/if}
+                {/if}
+              </Trace.Root>
+            </MessageScroller.Item>
+          {/if}
         </MessageScroller.Content>
       </MessageScroller.Viewport>
     </MessageScroller.Root>
@@ -269,14 +345,6 @@
         </form>
       {/if}
     </Item.Root>
-
-    {#if requestError}
-      <p role="alert" class="text-xs text-destructive">{requestError}</p>
-      <!-- {:else if pending}
-      <p role="status" class="text-xs text-muted-foreground">
-        generating form…
-      </p> -->
-    {/if}
 
     <PromptInput
       bind:value={prompt}

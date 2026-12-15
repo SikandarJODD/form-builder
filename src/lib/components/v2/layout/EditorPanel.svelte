@@ -118,7 +118,7 @@
   </div>
 
   <!-- Scrollable Editor Content -->
-  <ScrollArea class="min-h-0 flex-1">
+  <ScrollArea class="min-h-0 flex-1 no-scrollbar" scrollbarYClasses="hidden">
     {#if formV2.rows.length === 0}
       <!-- Empty State -->
       <div
@@ -135,7 +135,7 @@
     {:else}
       <!-- Field Rows - Drag & Drop Zone -->
       <div
-        class="p-3 space-y-2"
+        class="p-3 space-y-2 no-scrollbar scroll-fade"
         use:dragHandleZone={{
           items: formV2.rows,
           flipDurationMs,
@@ -195,7 +195,9 @@
             <div class={["gap-2", row.fields.length > 1 && "grid grid-cols-2"]}>
               {#each row.fields as field (field.id)}
                 {@const isDisplay = field.category === "display"}
-                {@const FieldIcon = getFieldIcon(isDisplay ? field.type : field.category)}
+                {@const FieldIcon = getFieldIcon(
+                  isDisplay ? field.type : field.category,
+                )}
                 <div
                   class={[
                     "",
@@ -535,8 +537,10 @@
                                                         field.id!,
                                                         option.id,
                                                         {
-                                                          label: editOptionLabel,
-                                                          value: editOptionValue,
+                                                          label:
+                                                            editOptionLabel,
+                                                          value:
+                                                            editOptionValue,
                                                         },
                                                       );
                                                       editingOption = null;
@@ -636,7 +640,10 @@
                                       checked,
                                     )}
                                 />
-                                <Label class="cursor-pointer text-xs" for={`multiple-${field.id}`}>
+                                <Label
+                                  class="cursor-pointer text-xs"
+                                  for={`multiple-${field.id}`}
+                                >
                                   Multiple
                                 </Label>
                               </div>
@@ -656,7 +663,10 @@
                                         checked,
                                       )}
                                   />
-                                  <Label class="cursor-pointer text-xs" for={`required-${field.id}`}>
+                                  <Label
+                                    class="cursor-pointer text-xs"
+                                    for={`required-${field.id}`}
+                                  >
                                     Required
                                   </Label>
                                 </div>
@@ -673,7 +683,10 @@
                                           checked,
                                         )}
                                     />
-                                    <Label class="cursor-pointer text-xs" for={`disabled-${field.id}`}>
+                                    <Label
+                                      class="cursor-pointer text-xs"
+                                      for={`disabled-${field.id}`}
+                                    >
                                       Disabled
                                     </Label>
                                   </div>

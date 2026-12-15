@@ -5,6 +5,7 @@
   import { Motion } from "motion-start";
   import NumberTicker from "#lib/components/magicui/NumberTicker/NumberTicker.svelte";
   import GridPattern from "#lib/components/magicui/GridPattern/GridPattern.svelte";
+  import Sponsor from "#lib/components/icons/sponsor.svelte";
 
   const ease = [0.16, 1, 0.3, 1];
   let stats = $state({
@@ -214,7 +215,7 @@
     <Button
       variant="default"
       href="/playground"
-      class="rounded-full w-full sm:w-fit  md:px-4"
+      class="rounded-full w-full sm:w-fit md:px-4"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -255,6 +256,16 @@
         </g>
       </svg>
       Open Playground
+    </Button>
+    <Button
+      class="font-normal rounded-full border border-secondary md:px-4"
+      href="https://github.com/sponsors/SikandarJODD"
+      variant="secondary"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Sponsor />
+      Support my work
     </Button>
   </Motion.div>
 {/snippet}

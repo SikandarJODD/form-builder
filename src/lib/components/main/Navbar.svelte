@@ -13,6 +13,7 @@
   let isMobileMenu = $state(false);
   // Dark & Light Mode
   import { toggleMode, mode } from "mode-watcher";
+  import Sponsor from "../icons/sponsor.svelte";
 </script>
 
 <nav class="bg-background/70 backdrop-blur-xs border-b sticky top-0 z-50">
@@ -57,7 +58,8 @@
               </a>
             {/each}
           </div>
-          <div>
+          <div class="flex items-center gap-2">
+            {@render sponsorButton()}
             <Button
               class="font-normal rounded-full flex items-center gap-1"
               href="/playground"
@@ -195,13 +197,16 @@
             {nav.name}
           </a>
         {/each}
-        <a
-          onclick={() => (isMobileMenu = false)}
-          href="/playground"
-          class="block rounded-md px-3 py-2 text-base font-medium text-primary"
-        >
-          Open Playground
-        </a>
+        <div class="flex items-center gap-2">
+          <a
+            onclick={() => (isMobileMenu = false)}
+            href="/playground"
+            class="block rounded-md px-3 py-2 text-base font-medium text-primary"
+          >
+            Open Playground
+          </a>
+          {@render sponsorButton()}
+        </div>
       </div>
       <div class="flex justify-end pb-2 pr-4">
         {@render socials()}
@@ -209,6 +214,19 @@
     </div>
   {/if}
 </nav>
+
+{#snippet sponsorButton()}
+  <Button
+    class="font-normal rounded-full"
+    href="https://github.com/sponsors/SikandarJODD"
+    variant="secondary"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Sponsor />
+    Sponsor
+  </Button>
+{/snippet}
 
 {#snippet ThemeToggle()}
   <Button

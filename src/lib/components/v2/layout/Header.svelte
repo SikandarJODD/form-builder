@@ -125,8 +125,9 @@
         size="sm"
         aria-label={tab.label}
         aria-pressed={formV2.activeTab === tab.id}
+        data-s-event={`builder:${tab.id === "ai" ? "ai-form-generation" : tab.id}`}
         onclick={() => handleTabClick(tab.id)}
-        class="gap-2"
+        class="gap-2 rounded-full px-3 [&_svg:not([class*='size-'])]:size-3.5"
       >
         <tab.icon class="h-4 w-4" strokeWidth={1.6} />
         <span class="hidden sm:inline">{tab.label}</span>

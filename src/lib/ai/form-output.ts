@@ -9,6 +9,7 @@ const fields = new Map<string, InputType>([
 
 const fieldSchema = z.object({
   kind: z.enum([...fields.keys()]),
+  id: z.string().trim().max(80).nullish().describe("Short field name in snake_case, such as full_name."),
   label: z.string().trim().max(80).describe("Visible label or heading. Empty for a separator."),
   description: z.string().trim().max(200).nullish().describe("Optional help text."),
   placeholder: z.string().trim().max(100).nullish(),
@@ -30,8 +31,18 @@ export const formOutput = z.object({
 
 export type FormDraft = z.infer<typeof draftRows>;
 
+function fieldSlug(value: string) {
+  return value
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/\p{Mark}/gu, "")
+    .replace(/[^a-z0-9]+/g, "_")
+    .slice(0, 48)
+    .replace(/^_|_$/g, "");
+}
+
 export function toBuilderRows(draft: FormDraft): FieldRow[] {
-  let fieldIndex = 0;
+  const usedNames = new Set<string>();
   return draft.map((row) => {
     const id = crypto.randomUUID();
 
@@ -40,11 +51,18 @@ export function toBuilderRows(draft: FormDraft): FieldRow[] {
       fields: row.fields.map((field, index) => {
         const base = fields.get(field.kind)!;
         const label = field.label || base.label;
-        const slug = (label || field.kind)
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "_")
-          .replace(/^_|_$/g, "")
-          .slice(0, 48);
+        const kindSlug = fieldSlug(field.kind);
+        const slug = base.category === "display"
+          ? kindSlug
+          : fieldSlug(field.id ?? "") || fieldSlug(label ?? "") || kindSlug;
+        const baseName = /^[a-z]/.test(slug) && !(slug in Object.prototype)
+          ? slug
+          : `field_${slug}`;
+        let name = baseName;
+        for (let suffix = 2; usedNames.has(name); suffix++) {
+          name = `${baseName}_${suffix}`;
+        }
+        usedNames.add(name);
         const hasChoices = ["select", "radio", "combobox"].includes(field.kind);
         const hasRange = field.kind === "number" || field.kind === "slider";
         const min = (hasRange ? field.min : null) ?? base.min;
@@ -55,7 +73,7 @@ export function toBuilderRows(draft: FormDraft): FieldRow[] {
           ...base,
           id: crypto.randomUUID(),
           rowId: id,
-          named_id: `field_${++fieldIndex}_${slug || "value"}`,
+          named_id: name,
           position: row.fields.length === 1 ? "full" : index === 0 ? "left" : "right",
           expanded: false,
           label,

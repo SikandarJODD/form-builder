@@ -129,7 +129,7 @@
   }
   html {
     scroll-behavior: smooth;
-    @apply font-sans scrollbar-gutter-stable;
+    @apply font-sans;
   }
   @media (pointer: fine) {
     html {
