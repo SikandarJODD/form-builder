@@ -3,6 +3,7 @@ import type { InputType } from '#lib/form-field.ts';
 import { PersistedState } from "runed";
 import { globalFormState } from "./global-state.svelte";
 import * as analyticsV2 from '../utils/analytics-v2';
+import { defaultExportMode, type ModeType } from '../utils/export-modes';
 import type { SchemaType } from '../utils/schema-options';
 
 export type { SchemaType } from '../utils/schema-options';
@@ -59,14 +60,13 @@ export const savedFormsV2 = new PersistedState<SavedFormV2[]>(
   }
 );
 
-export type ModeType = 'superforms' | 'remote';
 export type TabType = 'fields' | 'template' | 'settings';
 
 // V2 Form Generator State
 class FormGeneratorV2 {
   // Schema and mode settings
   schema: SchemaType = $state('zod');
-  mode: ModeType = $state('superforms');
+  mode: ModeType = $state(defaultExportMode);
 
   // Current active tab
   activeTab: TabType = $state('fields');

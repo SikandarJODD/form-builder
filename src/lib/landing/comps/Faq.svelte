@@ -4,7 +4,7 @@
   let faqs = [
     {
       question: "What is this tool for?",
-      answer: `Build a SvelteKit form visually, then export a plain form or a shadcn-svelte form with Superforms.`,
+      answer: `Build a SvelteKit form visually, then export a shadcn-svelte form with remote functions or Superforms, or a plain SvelteKit remote form.`,
     },
     {
       question: "Is this tool free?",

@@ -3,10 +3,10 @@
   import {
     formV2,
     type SchemaType,
-    type ModeType,
     type TabType,
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { isExportMode } from "../utils/export-modes";
   import { schemaOptions } from "../utils/schema-options";
   import ArkTypeIcon from "#lib/components/icons/arktype.svelte";
   import EditorIcon from "#lib/components/icons/editor.svelte";
@@ -62,7 +62,7 @@
   };
 
   const handleModeChange = (value: string) => {
-    globalFormState.setMode(value as ModeType);
+    if (isExportMode(value)) globalFormState.setMode(value);
   };
 
   const handleReset = () => {
@@ -118,7 +118,7 @@
   };
 </script>
 
-<header class="flex h-14 items-center justify-between border-b px-4">
+<header class="flex min-h-14 flex-wrap items-center justify-between gap-y-2 border-b px-4 py-2">
   <!-- Left side: Tabs -->
   <div class="flex items-center gap-1">
     {#each tabs as tab (tab.id)}
@@ -134,7 +134,7 @@
     {/each}
   </div>
   <!-- Center Side: Main Code -->
-  <div class="flex items-center gap-2">
+  <div class="order-last flex w-full flex-wrap items-center justify-center gap-2 lg:order-none lg:w-auto">
     <!-- Code and Editor switch -->
     <Button
       variant="secondary"
@@ -229,8 +229,14 @@
     <Tabs.Root value={globalFormState.mode} onValueChange={handleModeChange}>
       <Tabs.List
         aria-label="Export mode"
-        class="rounded-full group-data-horizontal/tabs:h-8"
+        class="flex-wrap rounded-full group-data-horizontal/tabs:h-auto"
       >
+        <Tabs.Trigger
+          value="shadcn-remote"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Shadcn + Remote Functions
+        </Tabs.Trigger>
         <Tabs.Trigger
           value="superforms"
           class="rounded-full text-xs cursor-pointer"

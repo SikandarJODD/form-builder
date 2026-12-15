@@ -7,6 +7,7 @@
  */
 
 import { event } from "onedollarstats";
+import type { ModeType } from './export-modes';
 import type { SchemaType } from './schema-options';
 
 export type { SchemaType } from './schema-options';
@@ -223,8 +224,13 @@ export function trackV2CodeGeneratedSuperforms(schemaType: SchemaType, fieldCoun
  * Track when code is generated for remote function
  * Event: v2:code_generated_remote_function
  */
-export function trackV2CodeGeneratedRemoteFunction(schemaType: SchemaType, fieldCount: number) {
+export function trackV2CodeGeneratedRemoteFunction(
+  schemaType: SchemaType,
+  fieldCount: number,
+  mode: Exclude<ModeType, 'superforms'>
+) {
   event('v2:code_generated_remote_function', {
+    mode,
     schema_type: schemaType,
     field_count: String(fieldCount)
   });
@@ -237,7 +243,7 @@ export function trackV2CodeGeneratedRemoteFunction(schemaType: SchemaType, field
 export function trackV2CodeCopied(
   codeType: 'schema' | 'client' | 'server' | 'component',
   schemaType: SchemaType,
-  mode: 'superforms' | 'remote'
+  mode: ModeType
 ) {
   event(`v2:code_copied:${codeType}`, {
     schema_type: schemaType,
@@ -283,10 +289,10 @@ export function trackV2TabSwitched(fromTab: string, toTab: string) {
 }
 
 /**
- * Track when mode is changed (superforms vs remote)
+ * Track when the export mode is changed
  * Event: v2:mode_changed
  */
-export function trackV2ModeChanged(fromMode: 'superforms' | 'remote', toMode: 'superforms' | 'remote') {
+export function trackV2ModeChanged(fromMode: ModeType, toMode: ModeType) {
   event('v2:mode_changed', {
     from: fromMode,
     to: toMode

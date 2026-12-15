@@ -143,7 +143,7 @@
       </li>
       <li class="flex gap-3">
         <span class="text-primary font-semibold">2.</span>
-        <span>Choose Plain SvelteKit or shadcn-svelte + Superforms, then select Zod 3, Zod 4, Valibot, or ArkType 3.</span>
+        <span>Choose Shadcn + Remote Functions, Shadcn + Superforms, or Plain SvelteKit, then select Zod 3, Zod 4, Valibot, or ArkType 3.</span>
       </li>
       <li class="flex gap-3">
         <span class="text-primary font-semibold">3.</span>

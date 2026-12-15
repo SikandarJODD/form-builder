@@ -136,7 +136,7 @@
       </li>
       <li class="flex gap-3">
         <span class="text-primary">•</span><span
-          >Server actions (+page.server.ts)</span
+          >Remote functions (form.remote.ts) or server actions (+page.server.ts)</span
         >
       </li>
       <li class="flex gap-3">
@@ -146,7 +146,7 @@
       </li>
       <li class="flex gap-3">
         <span class="text-primary">•</span><span
-          >SvelteKit Superforms integration</span
+          >Shadcn components with Remote Functions or Superforms</span
         >
       </li>
     </ul>

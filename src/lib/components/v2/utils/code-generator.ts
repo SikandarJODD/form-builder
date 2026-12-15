@@ -1,7 +1,10 @@
 // V2 Code Generator Utility
 
-import type { InputTypeV2, SchemaType, ModeType, FieldRow } from '../state/form-v2.svelte';
+import type { InputTypeV2, SchemaType, FieldRow } from '../state/form-v2.svelte';
+import type { ModeType } from './export-modes.ts';
 import { schemaOptions } from './schema-options.ts';
+import { escapeMarkup, getLocationKeys, getOptions } from './field-code-utils.ts';
+import { generateShadcnRemoteClient } from './shadcn-remote-client.ts';
 
 export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'structure';
 export type ClientServerVariant = 'client' | 'server';
@@ -222,7 +225,7 @@ function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
     if (field.type === 'number' || field.type === 'slider') {
       fieldSchema = field.type === 'slider' ? `"${field.min ?? 0} <= number <= ${field.max ?? 100}"` : `"number"`;
     } else if (field.type === 'boolean') {
-      fieldSchema = !field.required ? `"boolean = false"` : mode === 'remote'
+      fieldSchema = !field.required ? `"boolean = false"` : mode !== 'superforms'
         ? `"true"`
         : `formScope.type("boolean").narrow((value): boolean => value)`;
     } else if (field.type === 'email') {
@@ -868,26 +871,6 @@ ${markup}
 {/if}${layout}`;
 }
 
-function escapeMarkup(value = ''): string {
-  return value.replace(/[&<>"'{}]/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '{': '&#123;', '}': '&#125;'
-  })[char] ?? char);
-}
-
-function getOptions(field: InputTypeV2) {
-  return field.options?.length ? field.options : [
-    { value: 'option1', label: 'Option 1' },
-    { value: 'option2', label: 'Option 2' },
-    { value: 'option3', label: 'Option 3' }
-  ];
-}
-
-function getLocationKeys(field: InputTypeV2) {
-  const name = field.named_id || 'location';
-  if (name === 'locationinput') return ['country', 'state'];
-  return [`${name}Country`, `${name}State`];
-}
-
 function generateRemoteFieldCode(field: InputTypeV2): string {
   const name = field.named_id || 'field';
   const label = escapeMarkup(field.label);
@@ -1058,19 +1041,18 @@ export function generateInstallCommand(fields: InputTypeV2[], schemaType: Schema
   const pkg = schemaOptions.find(option => option.value === schemaType)?.dependency ?? 'zod@^4';
   const installCmd = getInstallCmd(packageManager);
 
-  if (mode === 'remote') {
-    return `${installCmd} ${pkg}
-
+  const remoteSetup = `
 # In SvelteKit 3, add these options to the existing sveltekit(...) call in vite.config.ts:
 # experimental: { remoteFunctions: true },
 # compilerOptions: { experimental: { async: true } },
 # https://svelte.dev/docs/kit/remote-functions`;
-  }
+
+  if (mode === 'remote') return `${installCmd} ${pkg}\n${remoteSetup}`;
 
   const runnerCmd = getRunnerCmd(packageManager);
   const imports = getUniqueImports(fields);
   const shadcnComponents = getShadcnComponents(imports);
-  const deps = ['sveltekit-superforms', pkg];
+  const deps = mode === 'superforms' ? ['sveltekit-superforms', pkg] : [pkg];
   if (imports.has('Combobox')) deps.push('@lucide/svelte');
   if (imports.has('InputOTP')) deps.push('bits-ui');
 
@@ -1087,7 +1069,7 @@ ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
     command += `${runnerCmd} jsrepo@latest add @ieedan/shadcn-svelte-extras/tags-input\n`;
   }
 
-  return command.trim();
+  return mode === 'shadcn-remote' ? `${command.trim()}\n${remoteSetup}` : command.trim();
 }
 
 // Generate file structure ASCII diagram
@@ -1121,7 +1103,7 @@ export function generateAllCode(
 
       let base = (field.named_id || 'field').replace(/[^a-zA-Z0-9_]/g, '_');
       if (!/^[a-zA-Z_]/.test(base) || base in Object.prototype) base = `field_${base}`;
-      if (mode === 'remote' && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
+      if (mode !== 'superforms' && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
       let name = base;
       let keys = field.type === 'location-input' ? getLocationKeys({ ...field, named_id: name }) : [name];
       for (let suffix = 2; usedNames.has(name) || keys.some(key => usedNames.has(key)); suffix++) {
@@ -1140,7 +1122,9 @@ export function generateAllCode(
     schema: generateSchema(exportFields, schemaType, mode),
     client: mode === 'superforms'
       ? generateSuperformsClient(exportRows, schemaType)
-      : generateRemoteClient(exportRows),
+      : mode === 'shadcn-remote'
+        ? generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields))
+        : generateRemoteClient(exportRows),
     server: mode === 'superforms'
       ? generateSuperformsServer(schemaType, exportFields)
       : generateRemoteServer(),

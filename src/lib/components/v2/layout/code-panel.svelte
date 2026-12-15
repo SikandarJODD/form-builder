@@ -12,6 +12,7 @@
   import * as Select from "#lib/components/ui/select/index.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import { useHighlightedCode } from "#lib/hooks/use-highlighted-code.svelte.ts";
+  import { watch } from "runed";
   import { formV2 } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
   import {
@@ -36,7 +37,7 @@
   const schema = $derived(globalFormState.schema);
   const mode = $derived(globalFormState.mode);
   const serverFile = $derived(
-    mode === "remote" ? "form.remote.ts" : "+page.server.ts",
+    mode === "superforms" ? "+page.server.ts" : "form.remote.ts",
   );
   const tabs = $derived([
     {
@@ -81,13 +82,16 @@
     () => tabs.find((tab) => tab.id === activeTab)?.language ?? "text",
   );
 
-  $effect(() => {
-    const trackGenerated =
-      mode === "superforms"
-        ? trackV2CodeGeneratedSuperforms
-        : trackV2CodeGeneratedRemoteFunction;
-    trackGenerated(schema, formV2.allFields.length);
-  });
+  watch(
+    [() => mode, () => schema, () => formV2.allFields.length],
+    ([selectedMode, selectedSchema, fieldCount]) => {
+      if (selectedMode === "superforms") {
+        trackV2CodeGeneratedSuperforms(selectedSchema, fieldCount);
+      } else {
+        trackV2CodeGeneratedRemoteFunction(selectedSchema, fieldCount, selectedMode);
+      }
+    },
+  );
 </script>
 
 <Tabs.Root bind:value={activeTab} class="absolute inset-0 min-w-0 gap-1 p-2">

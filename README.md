@@ -1,6 +1,6 @@
 # Svelte Form Builder
 
-Build forms visually and export them to a SvelteKit project. Choose a plain SvelteKit form or a shadcn-svelte form with Superforms. Both exports support Zod 3, Zod 4, Valibot, and ArkType 3.
+Build forms visually and export them to a SvelteKit project. Choose a shadcn-svelte form with remote functions or Superforms, or export a plain SvelteKit remote form. All exports support Zod 3, Zod 4, Valibot, and ArkType 3.
 
 ## Features
 

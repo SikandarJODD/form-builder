@@ -19,9 +19,13 @@
   </p>
 
   <section class="mt-10 space-y-3 text-muted-foreground">
-    <h2 class="text-xl font-semibold text-foreground">Plain SvelteKit</h2>
+    <h2 class="text-xl font-semibold text-foreground">Remote Functions</h2>
     <p>
-      Install the validator you selected in the playground. Both exports support Zod 3.25+, Zod 4, Valibot, and ArkType 3. In SvelteKit 3,
+      Shadcn + Remote Functions is the default. Both remote exports use the selected validator.
+      The shadcn export also includes commands to install the components used by your form.
+    </p>
+    <p>
+      In SvelteKit 3,
       enable remote functions and experimental async in the SvelteKit plugin options in
       <code>vite.config.ts</code>. The Install tab shows the settings to add.
     </p>

@@ -4,6 +4,7 @@
   import * as Resizable from "#lib/components/ui/resizable/index.ts";
   import { formV2 } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { isExportMode } from "../utils/export-modes";
   import { schemaOptions } from "../utils/schema-options";
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
@@ -50,7 +51,7 @@
       if (schema) {
         globalFormState.setSchema(schema.value);
       }
-      if (formData.mode === "remote" || formData.mode === "superforms") {
+      if (isExportMode(formData.mode)) {
         globalFormState.setMode(formData.mode);
       }
       toast.success("Form loaded from shared link", {

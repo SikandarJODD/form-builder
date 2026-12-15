@@ -62,7 +62,7 @@
       </div>
       <h3 class="mb-2 text-lg font-semibold">Code Generation</h3>
       <p class="text-sm text-muted-foreground leading-relaxed">
-        Export a plain form with SvelteKit remote functions or a shadcn-svelte form with Superforms.
+        Export a shadcn-svelte form with SvelteKit remote functions or Superforms, or choose a plain SvelteKit remote form.
       </p>
     </div>
 
