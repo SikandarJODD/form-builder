@@ -4,6 +4,9 @@
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/inter";
 
+/* The root layout imports this stylesheet and delegates styled markup to child components. */
+@source not "./+layout.svelte";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

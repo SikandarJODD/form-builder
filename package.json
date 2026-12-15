@@ -52,6 +52,7 @@
 		"motion-start": "^0.1.21",
 		"prettier": "^3.10.3",
 		"runed": "^0.38.0",
+		"shiki": "^4.6.1",
 		"typescript": "6.0.2"
 	},
 	"imports": {
