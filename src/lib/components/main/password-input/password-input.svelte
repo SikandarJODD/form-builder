@@ -47,7 +47,7 @@
       onclick={toggleVisibility}
       aria-label={isVisible ? "Hide password" : "Show password"}
       aria-pressed={isVisible}
-      aria-controls="password"
+      aria-controls={id}
     >
       {#if isVisible}
         <Eye size={16} stroke-width={2} aria-hidden="true" />

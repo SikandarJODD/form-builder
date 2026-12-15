@@ -29,7 +29,7 @@
   // Shadcn Extra Components : https://www.shadcn-svelte-extras.com
   import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";
   import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";
-  import PasswordInput from "#lib/components/templates/comps/PasswordInput.svelte";
+  import { PasswordInput } from "#lib/components/main/password-input/index.ts";
 
   // Tags Input
   let tagsvalue = $state([]);
@@ -171,11 +171,11 @@
   import { onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
   import { fly, slide } from "svelte/transition";
-  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
-  import type {
-    CountryProps,
-    StateProps,
-  } from "#lib/components/templates/comps/location-input/types.ts";
+  import {
+    LocationSelector,
+    type CountryProps,
+    type StateProps,
+  } from "#lib/components/main/location-selector/index.ts";
   import Slider from "#lib/components/ui/slider/slider.svelte";
   const onUpload: FileDropZoneProps["onUpload"] = async (files) => {
     await Promise.allSettled(files.map((file) => uploadFile(file)));
@@ -301,6 +301,7 @@
                   name={comp.named_id}
                   desc={comp.description}
                   id={comp.named_id}
+                  placeholder={comp.placeholder}
                 />
               </div>
             {/if}

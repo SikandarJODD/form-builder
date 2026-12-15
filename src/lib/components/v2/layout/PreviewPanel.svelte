@@ -22,14 +22,14 @@
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
   import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";
-  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
+  import { LocationSelector } from "#lib/components/main/location-selector/index.ts";
   import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";
   import {
     FileDropZone,
     MEGABYTE,
     displaySize,
   } from "#lib/components/ui/file-drop-zone/index.ts";
-  import DatePickerSimple from "#lib/components/templates/comps/date-picker/DatePickerSimple.svelte";
+  import { DatePicker } from "#lib/components/main/date-picker/index.ts";
 
   // State for validation errors
   let validationErrors: Record<string, string> = $state({});
@@ -42,10 +42,6 @@
   // State for combobox (keyed by field id)
   let comboboxOpen: Record<string, boolean> = $state({});
   let comboboxValues: Record<string, string> = $state({});
-
-  // State for location selector (keyed by field id)
-  let locationCountry: Record<string, any> = $state({});
-  let locationState: Record<string, any> = $state({});
 
   // Sample options for combobox preview
   const comboboxOptions = [
@@ -567,14 +563,24 @@
                     {/if}
                   </div>
                 {:else if field.type === "date-picker"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
                       {#if field.required}<span class="text-destructive">*</span
                         >{/if}
                     </Label>
-                    <DatePickerSimple />
-                    {#if field.description}
+                    <DatePicker
+                      placeholder={field.placeholder}
+                      disabled={field.disabled}
+                      onValueChange={(date) =>
+                        handleFieldChange(fieldId, date?.toString(), field)}
+                    />
+                    {#if validationErrors[fieldId]}
+                      <p class="text-xs text-destructive">
+                        {validationErrors[fieldId]}
+                      </p>
+                    {:else if field.description}
                       <p class="text-xs text-muted-foreground">
                         {field.description}
                       </p>
@@ -634,10 +640,15 @@
                         >{/if}
                     </Label>
                     <LocationSelector
-                      bind:selectedCountry={locationCountry[fieldId]}
-                      bind:selectedState={locationState[fieldId]}
+                      disabled={field.disabled}
+                      onCountryChange={(country) =>
+                        handleFieldChange(fieldId, country?.name, field)}
                     />
-                    {#if field.description}
+                    {#if validationErrors[fieldId]}
+                      <p class="text-xs text-destructive">
+                        {validationErrors[fieldId]}
+                      </p>
+                    {:else if field.description}
                       <p class="text-xs text-muted-foreground">
                         {field.description}
                       </p>

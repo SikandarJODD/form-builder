@@ -5,7 +5,6 @@
   import { buttonVariants } from "#lib/components/ui/button/index.ts";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import {
-    CalendarDate,
     type DateValue,
     getLocalTimeZone,
     DateFormatter,
@@ -41,7 +40,7 @@
     class={cn(
       buttonVariants({ variant: "outline" }),
       "w-full justify-start pl-4 text-left font-normal",
-      !value && "text-muted-foreground"
+      !value && "text-muted-foreground",
     )}
     {disabled}
   >
@@ -91,4 +90,3 @@
     </CalendarPrimitive.Root>
   </Popover.Content>
 </Popover.Root>
-

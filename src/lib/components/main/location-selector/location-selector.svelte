@@ -7,7 +7,10 @@
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Popover from "#lib/components/ui/popover/index.ts";
   import * as Command from "#lib/components/ui/command/index.ts";
-  import { ScrollArea, Scrollbar } from "#lib/components/ui/scroll-area/index.ts";
+  import {
+    ScrollArea,
+    Scrollbar,
+  } from "#lib/components/ui/scroll-area/index.ts";
 
   import countries from "#lib/data/countries.json";
   import states from "#lib/data/states.json";
@@ -45,7 +48,7 @@
   let availableStates: StateProps[] | [] = $derived.by(() => {
     if (!selectedCountry) return [];
     return statesData.filter(
-      (state) => state.country_id === selectedCountry?.id
+      (state) => state.country_id === selectedCountry?.id,
     );
   });
 </script>
@@ -106,7 +109,7 @@
                       "h-4 w-4",
                       selectedCountry?.id === country.id
                         ? "opacity-100"
-                        : "opacity-0"
+                        : "opacity-0",
                     )}
                   />
                 </Command.Item>
@@ -132,7 +135,7 @@
             variant="outline"
             role="combobox"
             aria-expanded={openStateDropdown}
-            disabled={!selectedCountry}
+            {disabled}
             class="w-full justify-between"
           >
             {#if selectedState}
@@ -166,7 +169,7 @@
                         "h-4 w-4",
                         selectedState?.id === state.id
                           ? "opacity-100"
-                          : "opacity-0"
+                          : "opacity-0",
                       )}
                     />
                   </Command.Item>
