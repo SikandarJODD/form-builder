@@ -256,12 +256,5 @@
       </svg>
       Open Playground
     </Button>
-    <Button
-      variant="secondary"
-      href="/playground/docs"
-      class="rounded-full w-full sm:w-fit md:px-4"
-    >
-      Read the Docs
-    </Button>
   </Motion.div>
 {/snippet}

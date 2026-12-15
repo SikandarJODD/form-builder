@@ -10,7 +10,7 @@ Build forms visually and export them to a SvelteKit project. Choose a shadcn-sve
 
 ### Live Demo
 
-Open the [Playground](https://svelte-form-builder.vercel.app/playground) or read the [docs](https://svelte-form-builder.vercel.app/playground/docs).
+Open the [Playground](https://svelte-form-builder.vercel.app/playground).
 
 ### Usage
 
@@ -21,7 +21,7 @@ Open the [Playground](https://svelte-form-builder.vercel.app/playground) or read
 ### Components
 
 1. Password Input : [Visit](https://github.com/SikandarJODD/form-builder/blob/master/src/lib/components/templates/comps/PasswordInput.svelte)
-2. Location Input : [Visit](https://svelte-form-builder.vercel.app/docs/components/location-input)
+2. Location Input
 
 Here are some of the features that are in the pipeline. you can also suggest features by creating an [issue](https://github.com/SikandarJODD/form-builder/issues).
 

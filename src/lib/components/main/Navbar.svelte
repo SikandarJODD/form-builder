@@ -6,7 +6,6 @@
     //   name: "Templates",
     //   url: "/templates",
     // },
-    { name: "Docs", url: "/playground/docs" },
   ];
   import Button from "#lib/components/ui/button/button.svelte";
 

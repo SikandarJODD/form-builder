@@ -60,11 +60,6 @@
           "@type": "ViewAction",
           "target": "https://svelte-form-builder.vercel.app/templates",
           "name": "Templates"
-        },
-        {
-          "@type": "ViewAction",
-          "target": "https://svelte-form-builder.vercel.app/playground/docs",
-          "name": "Docs"
         }
       ]
     }
