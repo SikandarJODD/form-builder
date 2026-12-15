@@ -11,7 +11,7 @@
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Select from "#lib/components/ui/select/index.ts";
   import { Separator } from "#lib/components/ui/separator/index.ts";
-  import Switch from "#lib/components/ui/switch/switch.svelte";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
   import CodeModal from "../modal/CodeModal.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
@@ -39,15 +39,13 @@
 
   // Use global state
   let schemaValue = $derived(globalFormState.schema);
-  let isRemoteMode = $derived(globalFormState.mode === "remote");
 
   const handleSchemaChange = (value: string) => {
     globalFormState.setSchema(value as SchemaType);
   };
 
-  const handleModeSwitch = (checked: boolean) => {
-    const newMode: ModeType = checked ? "remote" : "superforms";
-    globalFormState.setMode(newMode);
+  const handleModeChange = (value: string) => {
+    globalFormState.setMode(value as ModeType);
   };
 
   const handleReset = () => {
@@ -194,28 +192,25 @@
       </Select.Content>
     </Select.Root>
 
-    <!-- Mode Toggle: Superforms <-> Remote -->
-    <div class="flex items-center gap-2">
-      <span
-        class="text-xs text-muted-foreground {!isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
+    <Tabs.Root value={globalFormState.mode} onValueChange={handleModeChange}>
+      <Tabs.List
+        aria-label="Export mode"
+        class="rounded-full group-data-horizontal/tabs:h-8"
       >
-        shadcn-svelte + Superforms
-      </span>
-      <Switch
-        aria-label="Use plain SvelteKit export"
-        checked={isRemoteMode}
-        onCheckedChange={handleModeSwitch}
-      />
-      <span
-        class="text-xs text-muted-foreground {isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
-      >
-        Plain SvelteKit
-      </span>
-    </div>
+        <Tabs.Trigger
+          value="superforms"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Shadcn + Superforms
+        </Tabs.Trigger>
+        <Tabs.Trigger
+          value="remote"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Plain SvelteKit
+        </Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>
   </div>
 
   <!-- Right side: Controls -->
