@@ -14,7 +14,7 @@
     const template = templates[templateIndex];
     const fieldCount = template.rows.reduce(
       (count, row) => count + row.fields.length,
-      0
+      0,
     );
 
     // Load template with name for tracking
@@ -62,11 +62,10 @@
     {/if}
 
     <!-- Templates Section -->
-    <div class={["px-4 pb-2", savedFormsV2.current.length > 0 ? "" : "pt-4"]}>
+    <div class={["px-4 pb-1", savedFormsV2.current.length > 0 ? "" : "pt-3"]}>
       <h3
-        class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+        class="flex items-center gap-2 ml-0.5 text-[13px] font-mono text-muted-foreground"
       >
-        <FileText class="h-3.5 w-3.5" strokeWidth={1.6} />
         Templates
         <span class="ml-auto text-xs font-normal tabular-nums">
           {templates.length}
@@ -78,7 +77,7 @@
         <button
           onclick={() => handleTemplateClick(index)}
           in:fade={{ duration: 200, delay: Math.min(index * 30, 300) }}
-          class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent"
+          class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent/50 cursor-pointer"
         >
           <!-- Template Icon -->
           <div class="shrink-0 rounded-md bg-muted p-1.5">
@@ -91,7 +90,7 @@
             <p class="text-xs text-muted-foreground mt-0.5">
               {template.rows.reduce(
                 (count, row) => count + row.fields.length,
-                0
+                0,
               )} fields
             </p>
           </div>

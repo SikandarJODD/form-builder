@@ -21,6 +21,7 @@
     trackV2CodeGeneratedSuperforms,
   } from "../utils/analytics-v2";
   import { generateAllCode, type CodeTab } from "../utils/code-generator";
+  import { formatSchema } from "../utils/format-schema";
 
   const packageManagers = [
     { value: "npm", icon: NpmIcon },
@@ -76,11 +77,37 @@
   const generated = $derived(
     generateAllCode(formV2.rows, schema, mode, packageManager.value),
   );
-  const code = $derived(generated[activeTab]);
+  let formattedSchema = $state.raw<{ source: string; code: string }>();
+  const schemaSource = $derived(
+    activeTab === "schema" ? generated.schema : undefined,
+  );
+  const formattingSchema = $derived(
+    schemaSource !== undefined && formattedSchema?.source !== schemaSource,
+  );
+  const code = $derived(
+    activeTab === "schema"
+      ? (formattingSchema ? "" : formattedSchema?.code ?? "")
+      : generated[activeTab],
+  );
   const lines = useHighlightedCode(
     () => code,
     () => tabs.find((tab) => tab.id === activeTab)?.language ?? "text",
   );
+
+  watch(() => schemaSource, (source) => {
+    if (source === undefined || formattedSchema?.source === source) return;
+
+    let cancelled = false;
+    void formatSchema(source)
+      .catch(() => source)
+      .then((code) => {
+        if (!cancelled) formattedSchema = { source, code };
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  });
 
   watch(
     [() => mode, () => schema, () => formV2.allFields.length],
@@ -158,6 +185,7 @@
               <CodeBlock.CopyButton
                 size="icon-sm"
                 value={code}
+                disabled={formattingSchema}
                 onCopy={() => {
                   const file = tab.id;
                   if (
@@ -172,15 +200,19 @@
             </CodeBlock.Actions>
           </CodeBlock.Header>
 
-          <CodeBlock.Content
-            wrap
-            lineNumbers={tab.id !== "structure"}
-            class="flex-1 scrollbar-none group-data-[size=sm]/code-block:pb-1.5 group-data-[size=sm]/code-block:px-1"
-          >
-            {#each lines.current as line, index (index)}
-              <CodeBlock.Line code={line} />
-            {/each}
-          </CodeBlock.Content>
+          {#if formattingSchema}
+            <p role="status" class="px-2 py-1 text-muted-foreground">Formatting schema…</p>
+          {:else}
+            <CodeBlock.Content
+              wrap
+              lineNumbers={tab.id !== "structure"}
+              class="flex-1 scrollbar-none group-data-[size=sm]/code-block:pb-1.5 group-data-[size=sm]/code-block:px-1"
+            >
+              {#each lines.current as line, index (index)}
+                <CodeBlock.Line code={line} />
+              {/each}
+            </CodeBlock.Content>
+          {/if}
         </CodeBlock.Root>
       {/if}
     </Tabs.Content>
