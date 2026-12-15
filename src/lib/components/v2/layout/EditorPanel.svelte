@@ -344,21 +344,23 @@
                             </div>
 
                             {#if !isDisplay}
-                              <!-- Placeholder -->
-                              <div class="space-y-1.5">
-                                <Label class="text-xs">Placeholder</Label>
-                                <Input
-                                  value={field.placeholder}
-                                  oninput={(e) =>
-                                    handleUpdateField(
-                                      field.id!,
-                                      "placeholder",
-                                      e.currentTarget.value,
-                                    )}
-                                  placeholder="Enter placeholder"
-                                  class="h-8 text-sm"
-                                />
-                              </div>
+                              {#if field.category !== "switch" && field.category !== "checkbox"}
+                                <!-- Placeholder -->
+                                <div class="space-y-1.5">
+                                  <Label class="text-xs">Placeholder</Label>
+                                  <Input
+                                    value={field.placeholder}
+                                    oninput={(e) =>
+                                      handleUpdateField(
+                                        field.id!,
+                                        "placeholder",
+                                        e.currentTarget.value,
+                                      )}
+                                    placeholder="Enter placeholder"
+                                    class="h-8 text-sm"
+                                  />
+                                </div>
+                              {/if}
 
                               <!-- Description -->
                               <div class="space-y-1.5">
@@ -643,6 +645,7 @@
                                 <div class="flex items-center gap-2">
                                   <Checkbox
                                     id={`required-${field.id}`}
+                                    class="cursor-pointer"
                                     checked={field.required ?? false}
                                     onCheckedChange={(checked) =>
                                       handleUpdateField(
@@ -651,13 +654,14 @@
                                         checked,
                                       )}
                                   />
-                                  <Label class="text-xs" for={`required-${field.id}`}>
+                                  <Label class="cursor-pointer text-xs" for={`required-${field.id}`}>
                                     Required
                                   </Label>
                                 </div>
                                 <div class="flex items-center gap-2">
                                   <Checkbox
                                     id={`disabled-${field.id}`}
+                                    class="cursor-pointer"
                                     checked={field.disabled ?? false}
                                     onCheckedChange={(checked) =>
                                       handleUpdateField(
@@ -666,7 +670,7 @@
                                         checked,
                                       )}
                                   />
-                                  <Label class="text-xs" for={`disabled-${field.id}`}>
+                                  <Label class="cursor-pointer text-xs" for={`disabled-${field.id}`}>
                                     Disabled
                                   </Label>
                                 </div>

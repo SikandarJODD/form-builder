@@ -356,12 +356,13 @@
               </div>
             {/if}
             {#if comp.category === "checkbox" && comp.type === "boolean"}
+              {@const checkboxId = `playground-checkbox-${comp.id}`}
               <div
                 class="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4"
               >
-                <Checkbox name={comp.named_id} id={comp.named_id} />
+                <Checkbox name={comp.named_id} id={checkboxId} />
                 <div class="space-y-1 leading-none">
-                  <Label for={comp.named_id}>
+                  <Label for={checkboxId}>
                     {comp.label}
                   </Label>
                   <p class="text-sm text-muted-foreground">

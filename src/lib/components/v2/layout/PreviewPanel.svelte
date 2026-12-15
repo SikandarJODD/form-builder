@@ -343,8 +343,10 @@
                     {/if}
                   </div>
                 {:else if field.category === "checkbox"}
+                  {@const checkboxId = `preview-checkbox-${field.id}`}
                   <div class="flex items-start gap-2 p-4 border rounded-lg">
                     <Checkbox
+                      id={checkboxId}
                       disabled={field.disabled}
                       checked={field.id
                         ? fieldValues[field.id] || false
@@ -353,7 +355,7 @@
                         field.id && handleFieldChange(field.id, checked, field)}
                     />
                     <div class="flex-1">
-                      <Label>{field.label}</Label>
+                      <Label for={checkboxId}>{field.label}</Label>
                       {#if field.id && validationErrors[field.id]}
                         <p
                           class="text-xs text-destructive flex items-center gap-1 mt-1"
