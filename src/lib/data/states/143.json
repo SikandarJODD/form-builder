@@ -1,0 +1,6 @@
+[
+  {"id": 2580, "name": "Chuuk State", "country_id": 143, "country_code": "FM", "country_name": "Micronesia", "state_code": "TRK", "type": null, "latitude": "7.13867590", "longitude": "151.55930650"},
+  {"id": 2583, "name": "Kosrae State", "country_id": 143, "country_code": "FM", "country_name": "Micronesia", "state_code": "KSA", "type": null, "latitude": "5.30956180", "longitude": "162.98148770"},
+  {"id": 2581, "name": "Pohnpei State", "country_id": 143, "country_code": "FM", "country_name": "Micronesia", "state_code": "PNI", "type": null, "latitude": "6.85412540", "longitude": "158.26238220"},
+  {"id": 2582, "name": "Yap State", "country_id": 143, "country_code": "FM", "country_name": "Micronesia", "state_code": "YAP", "type": null, "latitude": "8.67164900", "longitude": "142.84393350"}
+]

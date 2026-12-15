@@ -3,10 +3,8 @@
   import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
   import Button from "#lib/components/ui/button/button.svelte";
   import Input from "#lib/components/ui/input/input.svelte";
-  import Label from "#lib/components/ui/label/label.svelte";
   import { formV2, savedFormsV2 } from "../state/form-v2.svelte";
   import Save from "@lucide/svelte/icons/save";
-  import FilePlus from "@lucide/svelte/icons/file-plus";
   import { toast } from "svelte-sonner";
   import { watch } from "runed";
 
@@ -28,7 +26,7 @@
     () => {
       if (open && formV2.currentFormId) {
         const currentForm = savedFormsV2.current.find(
-          (f) => f.id === formV2.currentFormId
+          (f) => f.id === formV2.currentFormId,
         );
         if (currentForm) {
           formName = currentForm.name;
@@ -36,14 +34,14 @@
       } else if (open) {
         formName = "";
       }
-    }
+    },
   );
 
   function checkDuplicateName(name: string): boolean {
     return savedFormsV2.current.some(
       (f) =>
         f.name.toLowerCase() === name.toLowerCase() &&
-        f.id !== formV2.currentFormId
+        f.id !== formV2.currentFormId,
     );
   }
 
@@ -105,7 +103,7 @@
     if (duplicateAction === "replace") {
       // Find and replace the existing form
       const existingForm = savedFormsV2.current.find(
-        (f) => f.name.toLowerCase() === trimmedName.toLowerCase()
+        (f) => f.name.toLowerCase() === trimmedName.toLowerCase(),
       );
       if (existingForm) {
         formV2.deleteForm(existingForm.id);
@@ -144,17 +142,16 @@
 </script>
 
 <Dialog.Root bind:open {onOpenChange}>
-  <Dialog.Content class="sm:max-w-[425px]">
-    <Dialog.Header>
+  <Dialog.Content class="sm:max-w-[425px] p-4 gap-4" showCloseButton={false}>
+    <Dialog.Header class="pb-0">
       <Dialog.Title>Save Form</Dialog.Title>
       <Dialog.Description>
         Enter a name to save your form configuration for later use.
       </Dialog.Description>
     </Dialog.Header>
 
-    <div class="grid gap-4 py-4">
+    <div class="grid gap-2">
       <div class="grid gap-2">
-        <Label for="form-name">Form Name</Label>
         <Input
           id="form-name"
           bind:value={formName}
@@ -170,10 +167,10 @@
       <div class="text-xs text-muted-foreground">
         {#if formV2.currentFormId}
           <p>
-            Currently editing: <span class="font-medium"
-              >{savedFormsV2.current.find((f) => f.id === formV2.currentFormId)
-                ?.name}</span
-            >
+            Currently editing: <span class="font-medium">
+              {savedFormsV2.current.find((f) => f.id === formV2.currentFormId)
+                ?.name}
+            </span>
           </p>
         {:else}
           <p>This will create a new saved form.</p>
@@ -182,9 +179,16 @@
     </div>
 
     <Dialog.Footer class="flex gap-2">
-      <Button variant="outline" onclick={closeModal}>Cancel</Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onclick={closeModal}
+        class="rounded-full"
+      >
+        Cancel
+      </Button>
       {#if formV2.currentFormId}
-        <Button onclick={handleSave}>
+        <Button onclick={handleSave} size="sm" class="rounded-full">
           <Save class="w-4 h-4 mr-2" strokeWidth={1.6} />
           Save
         </Button>
@@ -192,8 +196,9 @@
       <Button
         onclick={handleSaveAs}
         variant={formV2.currentFormId ? "secondary" : "default"}
+        class="rounded-full"
+        size="sm"
       >
-        <FilePlus class="w-4 h-4 mr-2" strokeWidth={1.6} />
         Save As
       </Button>
     </Dialog.Footer>

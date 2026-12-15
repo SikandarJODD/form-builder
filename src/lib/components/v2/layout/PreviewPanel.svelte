@@ -22,14 +22,14 @@
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
   import PhoneInput from "#lib/components/ui/phone-input/phone-input.svelte";
-  import LocationSelector from "#lib/components/templates/comps/location-input/LocationSelector.svelte";
+  import { LocationSelector } from "#lib/components/main/location-selector/index.ts";
   import TagsInput from "#lib/components/ui/tags-input/tags-input.svelte";
   import {
     FileDropZone,
     MEGABYTE,
     displaySize,
   } from "#lib/components/ui/file-drop-zone/index.ts";
-  import DatePickerSimple from "#lib/components/templates/comps/date-picker/DatePickerSimple.svelte";
+  import { DatePicker } from "#lib/components/main/date-picker/index.ts";
 
   // State for validation errors
   let validationErrors: Record<string, string> = $state({});
@@ -42,10 +42,6 @@
   // State for combobox (keyed by field id)
   let comboboxOpen: Record<string, boolean> = $state({});
   let comboboxValues: Record<string, string> = $state({});
-
-  // State for location selector (keyed by field id)
-  let locationCountry: Record<string, any> = $state({});
-  let locationState: Record<string, any> = $state({});
 
   // Sample options for combobox preview
   const comboboxOptions = [
@@ -214,7 +210,7 @@
 
   function removeFile(fieldId: string, index: number) {
     uploadedFiles[fieldId] = uploadedFiles[fieldId].filter(
-      (_, i) => i !== index
+      (_, i) => i !== index,
     );
   }
 </script>
@@ -232,9 +228,9 @@
           variant="outline"
           size="sm"
           onclick={testValidation}
-          class="gap-2"
+          class="gap-1.5 rounded-full"
         >
-          <AlertCircle class="h-3.5 w-3.5" />
+          <AlertCircle class="h-3.5 w-3.5" stroke-width="1.5" />
           <span>Test Validation</span>
         </Button>
       {/if}
@@ -242,7 +238,7 @@
   </div>
 
   <!-- Scrollable Preview Content -->
-  <ScrollArea class="flex-1">
+  <ScrollArea class="min-h-0 flex-1">
     {#if formV2.allFields.length === 0}
       <!-- Empty State -->
       <div
@@ -277,8 +273,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Input
                       type={field.type}
@@ -290,7 +287,7 @@
                         handleFieldChange(
                           field.id,
                           e.currentTarget.value,
-                          field
+                          field,
                         )}
                       class={field.id && validationErrors[field.id]
                         ? "border-destructive"
@@ -313,8 +310,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Textarea
                       placeholder={field.placeholder}
@@ -325,7 +323,7 @@
                         handleFieldChange(
                           field.id,
                           e.currentTarget.value,
-                          field
+                          field,
                         )}
                       class={field.id && validationErrors[field.id]
                         ? "border-destructive"
@@ -345,8 +343,10 @@
                     {/if}
                   </div>
                 {:else if field.category === "checkbox"}
+                  {@const checkboxId = `preview-checkbox-${field.id}`}
                   <div class="flex items-start gap-2 p-4 border rounded-lg">
                     <Checkbox
+                      id={checkboxId}
                       disabled={field.disabled}
                       checked={field.id
                         ? fieldValues[field.id] || false
@@ -355,7 +355,7 @@
                         field.id && handleFieldChange(field.id, checked, field)}
                     />
                     <div class="flex-1">
-                      <Label>{field.label}</Label>
+                      <Label for={checkboxId}>{field.label}</Label>
                       {#if field.id && validationErrors[field.id]}
                         <p
                           class="text-xs text-destructive flex items-center gap-1 mt-1"
@@ -402,8 +402,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Select.Root type="single">
                       <Select.Trigger disabled={field.disabled}>
@@ -439,8 +440,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Popover.Root
                       open={comboboxOpen[fieldId] ?? false}
@@ -459,7 +461,8 @@
                           >
                             {comboboxValues[fieldId]
                               ? options.find(
-                                  (opt) => opt.value === comboboxValues[fieldId]
+                                  (opt) =>
+                                    opt.value === comboboxValues[fieldId],
                                 )?.label
                               : field.placeholder || "Select..."}
                             <ChevronsUpDown
@@ -487,7 +490,7 @@
                                       "mr-2 h-4 w-4",
                                       comboboxValues[fieldId] === option.value
                                         ? "opacity-100"
-                                        : "opacity-0"
+                                        : "opacity-0",
                                     )}
                                   />
                                   {option.label}
@@ -508,11 +511,13 @@
                   <div class="space-y-3">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Slider
                       type="single"
+                      disabled={field.disabled}
                       value={50}
                       min={field.min || 0}
                       max={field.max || 100}
@@ -527,8 +532,9 @@
                   <div class="space-y-2">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <RadioGroup.Root
                       value={field.options?.[0]?.value || "option1"}
@@ -540,9 +546,9 @@
                               value={option.value}
                               id={`${field.id}-${option.id}`}
                             />
-                            <Label for={`${field.id}-${option.id}`}
-                              >{option.label}</Label
-                            >
+                            <Label for={`${field.id}-${option.id}`}>
+                              {option.label}
+                            </Label>
                           </div>
                         {/each}
                       {:else}
@@ -567,14 +573,25 @@
                     {/if}
                   </div>
                 {:else if field.type === "date-picker"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
-                    <DatePickerSimple />
-                    {#if field.description}
+                    <DatePicker
+                      placeholder={field.placeholder}
+                      disabled={field.disabled}
+                      onValueChange={(date) =>
+                        handleFieldChange(fieldId, date?.toString(), field)}
+                    />
+                    {#if validationErrors[fieldId]}
+                      <p class="text-xs text-destructive">
+                        {validationErrors[fieldId]}
+                      </p>
+                    {:else if field.description}
                       <p class="text-xs text-muted-foreground">
                         {field.description}
                       </p>
@@ -584,10 +601,11 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
-                    <InputOTP.Root maxlength={6}>
+                    <InputOTP.Root maxlength={6} disabled={field.disabled}>
                       {#snippet children({ cells })}
                         <InputOTP.Group>
                           {#each cells.slice(0, 3) as cell}
@@ -612,8 +630,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <PhoneInput
                       country="IN"
@@ -630,14 +649,20 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <LocationSelector
-                      bind:selectedCountry={locationCountry[fieldId]}
-                      bind:selectedState={locationState[fieldId]}
+                      disabled={field.disabled}
+                      onCountryChange={(country) =>
+                        handleFieldChange(fieldId, country?.name, field)}
                     />
-                    {#if field.description}
+                    {#if validationErrors[fieldId]}
+                      <p class="text-xs text-destructive">
+                        {validationErrors[fieldId]}
+                      </p>
+                    {:else if field.description}
                       <p class="text-xs text-muted-foreground">
                         {field.description}
                       </p>
@@ -647,8 +672,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <TagsInput
                       placeholder={field.placeholder || "Add tag..."}
@@ -664,8 +690,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <FileDropZone
                       onUpload={handleFileUpload(fieldId)}
@@ -683,9 +710,9 @@
                             class="flex items-center justify-between p-2 bg-muted rounded-md text-sm"
                           >
                             <span class="truncate flex-1">{file.name}</span>
-                            <span class="text-muted-foreground mx-2"
-                              >{displaySize(file.size)}</span
-                            >
+                            <span class="text-muted-foreground mx-2">
+                              {displaySize(file.size)}
+                            </span>
                             <button
                               type="button"
                               onclick={() => removeFile(fieldId, i)}
@@ -708,8 +735,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Input
                       placeholder={field.placeholder}

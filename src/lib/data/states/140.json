@@ -1,0 +1,14 @@
+[
+  {"id": 3248, "name": "Agalega Islands", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "AG", "type": "dependency", "latitude": "-10.40000000", "longitude": "56.61666670"},
+  {"id": 3259, "name": "Black River", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "BL", "type": "district", "latitude": "-20.37084920", "longitude": "57.39486490"},
+  {"id": 3254, "name": "Flacq", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "FL", "type": "district", "latitude": "-20.22578360", "longitude": "57.71192740"},
+  {"id": 3264, "name": "Grand Port", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "GP", "type": "district", "latitude": "-20.38515460", "longitude": "57.66657420"},
+  {"id": 3253, "name": "Moka", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "MO", "type": "district", "latitude": "-20.23997820", "longitude": "57.57592600"},
+  {"id": 3250, "name": "Pamplemousses", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "PA", "type": "district", "latitude": "-20.11360080", "longitude": "57.57592600"},
+  {"id": 3263, "name": "Plaines Wilhems", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "PW", "type": "district", "latitude": "-20.30548720", "longitude": "57.48535610"},
+  {"id": 3260, "name": "Port Louis", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "PL", "type": "district", "latitude": "-20.16089120", "longitude": "57.50122220"},
+  {"id": 3261, "name": "Rivière du Rempart", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "RR", "type": "district", "latitude": "-20.05609830", "longitude": "57.65523890"},
+  {"id": 3249, "name": "Rodrigues Island", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "RO", "type": "dependency", "latitude": "-19.72453850", "longitude": "63.42721850"},
+  {"id": 3251, "name": "Saint Brandon Islands", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "CC", "type": "dependency", "latitude": "-16.58333300", "longitude": "59.61666700"},
+  {"id": 3257, "name": "Savanne", "country_id": 140, "country_code": "MU", "country_name": "Mauritius", "state_code": "SA", "type": "district", "latitude": "-20.47395300", "longitude": "57.48535610"}
+]

@@ -1,0 +1,18 @@
+[
+  {"id": 283, "name": "Artemisa Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "15", "type": null, "latitude": "22.75229030", "longitude": "-82.99316070"},
+  {"id": 286, "name": "Camagüey Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "09", "type": null, "latitude": "21.21672470", "longitude": "-77.74520810"},
+  {"id": 282, "name": "Ciego de Ávila Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "08", "type": null, "latitude": "21.93295150", "longitude": "-78.56608520"},
+  {"id": 287, "name": "Cienfuegos Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "06", "type": null, "latitude": "22.23797830", "longitude": "-80.36586500"},
+  {"id": 275, "name": "Granma Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "12", "type": null, "latitude": "20.38449020", "longitude": "-76.64127120"},
+  {"id": 285, "name": "Guantánamo Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "14", "type": null, "latitude": "20.14559170", "longitude": "-74.87410450"},
+  {"id": 272, "name": "Havana Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "03", "type": null, "latitude": "23.05406980", "longitude": "-82.34518900"},
+  {"id": 279, "name": "Holguín Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "11", "type": null, "latitude": "20.78378930", "longitude": "-75.80690820"},
+  {"id": 278, "name": "Isla de la Juventud", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "99", "type": null, "latitude": "21.70847370", "longitude": "-82.82202320"},
+  {"id": 281, "name": "Las Tunas Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "10", "type": null, "latitude": "21.06051620", "longitude": "-76.91820970"},
+  {"id": 284, "name": "Matanzas Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "04", "type": null, "latitude": "22.57671230", "longitude": "-81.33994140"},
+  {"id": 276, "name": "Mayabeque Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "16", "type": null, "latitude": "22.89265290", "longitude": "-81.95348150"},
+  {"id": 277, "name": "Pinar del Río Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "01", "type": null, "latitude": "22.40762560", "longitude": "-83.84730150"},
+  {"id": 274, "name": "Sancti Spíritus Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "07", "type": null, "latitude": "21.99382140", "longitude": "-79.47038850"},
+  {"id": 273, "name": "Santiago de Cuba Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "13", "type": null, "latitude": "20.23976820", "longitude": "-75.99276520"},
+  {"id": 280, "name": "Villa Clara Province", "country_id": 56, "country_code": "CU", "country_name": "Cuba", "state_code": "05", "type": null, "latitude": "22.49372040", "longitude": "-79.91927020"}
+]

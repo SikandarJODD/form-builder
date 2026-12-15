@@ -1,29 +1,27 @@
 # Svelte Form Builder
 
-A dynamic form-building tool that allows users to create, customize, and validate forms seamlessly within web applications. Built with Sveltekit, [ZOD](https://zod.dev), [Valibot](https://valibot.dev) [Sveltekit-Superform](https://superforms.rocks), Form Builder provides an intuitive interface for developers and users alike.
+Build forms visually and export them to a SvelteKit project. Choose a shadcn-svelte form with remote functions or Superforms, or export a plain SvelteKit remote form. All exports support Zod 3, Zod 4, Valibot, and ArkType 3.
 
 ## Features
 
-- Dynamic Form Creation: Easily create forms with various input types including text, checkbox, radio buttons, and more.
-- Form validations using [**Sveltekit Superforms**](https://superforms.rocks)
-- Client & Server side validaitons.
-- Real-Time Validation: Validate user inputs using the Zod library, ensuring data integrity and user-friendly feedback.
-- Customizable Components: Leverage ShadCN-Svelte components for a consistent and modern UI experience.
+- Add and reorder fields, preview layouts, and start from templates.
+- Save forms locally in your browser or share them by link.
+- Export a page, server handler, validation schema, and setup instructions.
 
 ### Live Demo
 
-Check out the live demo of the Form Builder [here](https://svelte-form-builder.vercel.app).
+Open the [Playground](https://svelte-form-builder.vercel.app/playground).
 
 ### Usage
 
-1. Simply select inputs from the list, can reorder them by dragging.
-2. Copy `Schema` and paste it in your Sveltekit project.
-3. Copy `Client` and `Server` side Code and paste it in your Sveltekit project.
+1. Add fields and adjust their settings in the Playground.
+2. Choose an export and a validator, then follow the Install tab.
+3. Copy `+page.svelte`, `schema.ts`, and either `form.remote.ts` or `+page.server.ts` into the same route directory.
 
 ### Components
 
 1. Password Input : [Visit](https://github.com/SikandarJODD/form-builder/blob/master/src/lib/components/templates/comps/PasswordInput.svelte)
-2. Location Input : [Visit](https://svelte-form-builder.vercel.app/docs/components/location-input)
+2. Location Input
 
 Here are some of the features that are in the pipeline. you can also suggest features by creating an [issue](https://github.com/SikandarJODD/form-builder/issues).
 

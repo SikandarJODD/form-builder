@@ -1,72 +1,93 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import {
     formV2,
     type SchemaType,
-    type ModeType,
     type TabType,
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
+  import { isExportMode } from "../utils/export-modes";
+  import { schemaOptions } from "../utils/schema-options";
+  import ArkTypeIcon from "#lib/components/icons/arktype.svelte";
+  import EditorIcon from "#lib/components/icons/editor.svelte";
+  import ValibotIcon from "#lib/components/icons/valibot.svelte";
+  import ZodIcon from "#lib/components/icons/zod.svelte";
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Select from "#lib/components/ui/select/index.ts";
-  import { Separator } from "#lib/components/ui/separator/index.ts";
-  import Switch from "#lib/components/ui/switch/switch.svelte";
+  import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
-  import CodeModal from "../modal/CodeModal.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
-  import ImportFormModal from "../modal/ImportFormModal.svelte";
   import LayoutGrid from "@lucide/svelte/icons/layout-grid";
   import LayoutTemplate from "@lucide/svelte/icons/layout-template";
-  import Settings from "@lucide/svelte/icons/settings";
   import Sparkles from "@lucide/svelte/icons/sparkles";
-  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
-  import Code from "@lucide/svelte/icons/code";
-  import Save from "@lucide/svelte/icons/save";
   import Share2 from "@lucide/svelte/icons/share-2";
   import FileDown from "@lucide/svelte/icons/file-down";
   import { toast } from "svelte-sonner";
 
-  const schemas: { value: SchemaType; label: string }[] = [
-    { value: "valibot", label: "Valibot" },
-    { value: "zod", label: "Zod" },
-    { value: "arktype", label: "ArkType" },
-  ];
-
   const tabs: { id: TabType; label: string; icon: typeof LayoutGrid }[] = [
     { id: "fields", label: "Fields", icon: LayoutGrid },
     { id: "template", label: "Templates", icon: LayoutTemplate },
+    { id: "ai", label: "AI Form Generation", icon: Sparkles },
     // { id: "settings", label: "Settings", icon: Settings },
   ];
 
-  let codeModalOpen = $state(false);
+  const schemaIcons = {
+    arktype: ArkTypeIcon,
+    valibot: ValibotIcon,
+    zod: ZodIcon,
+    zod3: ZodIcon,
+  } satisfies Record<SchemaType, typeof ZodIcon>;
+
+  let {
+    showCode,
+    onToggleCode,
+  }: { showCode: boolean; onToggleCode: () => void } = $props();
+
   let saveModalOpen = $state(false);
   let importModalOpen = $state(false);
+  let importLoading = $state(false);
+  let ImportFormModal = $state.raw<typeof import("../modal/ImportFormModal.svelte").default>();
 
   // Use global state
   let schemaValue = $derived(globalFormState.schema);
-  let isRemoteMode = $derived(globalFormState.mode === "remote");
+  const selectedSchema = $derived(
+    schemaOptions.find((option) => option.value === schemaValue),
+  );
 
   const handleSchemaChange = (value: string) => {
     globalFormState.setSchema(value as SchemaType);
   };
 
-  const handleModeSwitch = (checked: boolean) => {
-    const newMode: ModeType = checked ? "remote" : "superforms";
-    globalFormState.setMode(newMode);
+  const handleModeChange = (value: string) => {
+    if (isExportMode(value)) globalFormState.setMode(value);
   };
 
   const handleReset = () => {
     formV2.reset();
   };
 
-  const handleCodeClick = () => {
-    codeModalOpen = true;
-  };
-
   const handleSaveClick = () => {
     saveModalOpen = true;
   };
 
-  const handleImportClick = () => {
+  const handleImportClick = async () => {
+    if (importLoading) return;
+
+    if (!ImportFormModal) {
+      importLoading = true;
+      try {
+        const { default: Modal } = await import("../modal/ImportFormModal.svelte");
+        ImportFormModal = Modal;
+      } catch {
+        toast.error("Could not load the import dialog", {
+          description: "Reload the page to try again.",
+        });
+        return;
+      } finally {
+        importLoading = false;
+      }
+    }
+
     importModalOpen = true;
   };
 
@@ -86,13 +107,17 @@
 
       // Encode to base64
       const jsonString = JSON.stringify(formData);
-      const encoded = btoa(unescape(encodeURIComponent(jsonString)));
+      const bytes = new TextEncoder().encode(jsonString);
+      const encoded = btoa(
+        Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
+      );
 
       // Create shareable URL
-      const shareUrl = `${window.location.origin}/v2?share=${encoded}`;
+      const shareUrl = new URL(resolve("/playground"), window.location.href);
+      shareUrl.searchParams.set("share", encoded);
 
       // Copy to clipboard
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(shareUrl.href);
 
       toast.success("Link copied!", {
         description:
@@ -108,110 +133,159 @@
 </script>
 
 <header
-  class="flex h-14 items-center justify-between border-b bg-background px-4"
+  class="flex min-h-14 flex-wrap items-center justify-between gap-y-2 border-b px-4 py-2"
 >
   <!-- Left side: Tabs -->
   <div class="flex items-center gap-1">
-    {#each tabs as tab}
+    {#each tabs as tab (tab.id)}
       <Button
         variant={formV2.activeTab === tab.id ? "secondary" : "ghost"}
         size="sm"
+        aria-label={tab.label}
+        aria-pressed={formV2.activeTab === tab.id}
+        data-s-event={`builder:${tab.id === "ai" ? "ai-form-generation" : tab.id}`}
         onclick={() => handleTabClick(tab.id)}
-        class="gap-2"
+        class="gap-2 rounded-full px-3 [&_svg:not([class*='size-'])]:size-3.5"
       >
         <tab.icon class="h-4 w-4" strokeWidth={1.6} />
         <span class="hidden sm:inline">{tab.label}</span>
       </Button>
     {/each}
-
-    <!-- <Separator orientation="vertical" class="mx-2 h-6" /> -->
-
-    <!-- <Button variant="ghost" size="sm" class="gap-2">
-      <Sparkles class="h-4 w-4" />
-      <span class="hidden sm:inline">Generate with AI</span>
-    </Button> -->
   </div>
+  <!-- Center Side: Main Code -->
+  <div
+    class="order-last flex w-full flex-wrap items-center justify-center gap-2 lg:order-none lg:w-auto"
+  >
+    <!-- Code and Editor switch -->
+    <Button
+      variant="secondary"
+      size="sm"
+      onclick={onToggleCode}
+      aria-label={showCode ? "Editor" : "Code"}
+      class="gap-1.5 rounded-full px-3"
+    >
+      {#if showCode}
+        <EditorIcon aria-hidden="true" />
+      {:else}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="128"
+          height="128"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          color="currentColor"
+        >
+          <path
+            opacity="0.4"
+            d="M18 16L19.8398 17.5858C20.6133 18.2525 21 18.5858 21 19C21 19.4142 20.6133 19.7475 19.8398 20.4142L18 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            opacity="0.4"
+            d="M14 16L12.1602 17.5858C11.3867 18.2525 11 18.5858 11 19C11 19.4142 11.3867 19.7475 12.1602 20.4142L14 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M20 13.0032L20 7.8199C20 6.12616 20 5.27929 19.732 4.60291C19.3013 3.51555 18.3902 2.65784 17.2352 2.25228C16.5168 2 15.6173 2 13.8182 2C10.6698 2 9.09563 2 7.83836 2.44148C5.81714 3.15122 4.22281 4.6522 3.46894 6.55509C3 7.73875 3 9.22077 3 12.1848L3 14.731C3 17.8013 3 19.3364 3.8477 20.4025C4.09058 20.708 4.37862 20.9792 4.70307 21.2078C5.61506 21.8506 6.85019 21.9757 9 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M3 12C3 10.159 4.49238 8.66667 6.33333 8.66667C6.99912 8.66667 7.78404 8.78333 8.43137 8.60988C9.00652 8.45576 9.45576 8.00652 9.60988 7.43136C9.78333 6.78404 9.66667 5.99912 9.66667 5.33333C9.66667 3.49238 11.1591 2 13 2"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      {/if}
+      <span class="hidden sm:inline">{showCode ? "Editor" : "Code"}</span>
+    </Button>
 
-  <!-- Right side: Controls -->
-  <div class="flex items-center gap-2">
     <!-- Schema Selector -->
     <Select.Root
       type="single"
       value={schemaValue}
       onValueChange={handleSchemaChange}
     >
-      <Select.Trigger class="w-25 h-8">
-        {schemas.find((s) => s.value === schemaValue)?.label ?? "Schema"}
+      <Select.Trigger
+        aria-label="Schema library"
+        size="sm"
+        class="w-36 rounded-full cursor-pointer"
+      >
+        <span data-slot="select-value">
+          {#if selectedSchema}
+            {@const Icon = schemaIcons[selectedSchema.value]}
+            <Icon aria-hidden="true" />
+            {selectedSchema.label}
+          {:else}
+            Schema
+          {/if}
+        </span>
       </Select.Trigger>
       <Select.Content>
-        {#each schemas as schema}
-          <Select.Item value={schema.value} label={schema.label} />
+        {#each schemaOptions as schema (schema.value)}
+          {@const Icon = schemaIcons[schema.value]}
+          <Select.Item
+            value={schema.value}
+            label={schema.label}
+            data-s-event={`schema:${schema.value === "zod" ? "zod4" : schema.value}`}
+            class="cursor-pointer text-[13px]"
+          >
+            <Icon aria-hidden="true" />
+            {schema.label}
+          </Select.Item>
         {/each}
       </Select.Content>
     </Select.Root>
 
-    <!-- Mode Toggle: Superforms <-> Remote -->
-    <div class="flex items-center gap-2">
-      <span
-        class="text-xs text-muted-foreground {!isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
+    <Tabs.Root value={globalFormState.mode} onValueChange={handleModeChange}>
+      <Tabs.List
+        aria-label="Export mode"
+        class="flex-wrap rounded-full group-data-horizontal/tabs:h-auto"
       >
-        Superforms
-      </span>
-      <Switch checked={isRemoteMode} onCheckedChange={handleModeSwitch} />
-      <span
-        class="text-xs text-muted-foreground {isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
-      >
-        Remote
-      </span>
-    </div>
+        <Tabs.Trigger
+          value="shadcn-remote"
+          data-s-event="format:shadcn-remote"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Shadcn + Remote Functions
+        </Tabs.Trigger>
+        <Tabs.Trigger
+          value="superforms"
+          data-s-event="format:superforms"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Shadcn + Superforms
+        </Tabs.Trigger>
+        <Tabs.Trigger
+          value="remote"
+          data-s-event="format:remote"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Plain SvelteKit
+        </Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>
+  </div>
 
-    <Separator orientation="vertical" class="h-6" />
-
-    <!-- Import Button -->
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={100}>
-        <Tooltip.Trigger>
-          <Button
-            variant="ghost"
-            size="sm"
-            onclick={handleImportClick}
-            class="gap-2"
-          >
-            <FileDown class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">Import</span>
-          </Button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Import form from JSON</p>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
-
-    <!-- Share Button -->
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={100}>
-        <Tooltip.Trigger>
-          <Button variant="ghost" size="sm" onclick={handleShare} class="gap-2">
-            <Share2 class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">Share</span>
-          </Button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Share form via link (expires in 24h)</p>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
-
+  <!-- Right side: Controls -->
+  <div class="flex items-center gap-1">
     <!-- Save Button -->
     <Button
       variant="secondary"
       size="sm"
       onclick={handleSaveClick}
-      class="gap-2"
+      class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
     >
       <!-- <Save class="h-4 w-4" /> -->
       <svg
@@ -239,12 +313,58 @@
       <span class="hidden sm:inline">Save</span>
     </Button>
 
+    <!-- Share Button -->
+    <Tooltip.Provider>
+      <Tooltip.Root delayDuration={100}>
+        <Tooltip.Trigger>
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleShare}
+            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <Share2 class="h-4 w-4" strokeWidth={1.6} />
+            <span class="hidden sm:inline">Share</span>
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>Share form via link (expires in 24h)</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+
+    <!-- Import Button -->
+    <Tooltip.Provider>
+      <Tooltip.Root delayDuration={100}>
+        <Tooltip.Trigger>
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleImportClick}
+            aria-label="Import form"
+            aria-busy={importLoading}
+            class="gap-1.5 rounded-full [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <FileDown class="h-4 w-4" strokeWidth={1.6} />
+            <span class="hidden sm:inline">{importLoading ? "Loading…" : "Import"}</span>
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>Import form from JSON</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+
     <!-- Reset Button -->
     <Tooltip.Provider>
       <Tooltip.Root delayDuration={100}>
         <Tooltip.Trigger>
-          <Button variant="secondary" size="icon-sm" onclick={handleReset}>
-            <!-- <RotateCcw class="h-4 w-4" /> -->
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleReset}
+            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="128"
@@ -270,6 +390,7 @@
                 stroke-linejoin="round"
               ></path>
             </svg>
+            Reset
           </Button>
         </Tooltip.Trigger>
         <Tooltip.Content>
@@ -277,60 +398,8 @@
         </Tooltip.Content>
       </Tooltip.Root>
     </Tooltip.Provider>
-
-    <!-- Code Button -->
-    <Button variant="default" size="sm" onclick={handleCodeClick} class="gap-2">
-      <!-- <Code class="h-4 w-4" /> -->
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="128"
-        height="128"
-        viewBox="0 0 24 24"
-        fill="none"
-        role="img"
-        color="currentColor"
-      >
-        <path
-          opacity="0.4"
-          d="M18 16L19.8398 17.5858C20.6133 18.2525 21 18.5858 21 19C21 19.4142 20.6133 19.7475 19.8398 20.4142L18 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          opacity="0.4"
-          d="M14 16L12.1602 17.5858C11.3867 18.2525 11 18.5858 11 19C11 19.4142 11.3867 19.7475 12.1602 20.4142L14 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          d="M20 13.0032L20 7.8199C20 6.12616 20 5.27929 19.732 4.60291C19.3013 3.51555 18.3902 2.65784 17.2352 2.25228C16.5168 2 15.6173 2 13.8182 2C10.6698 2 9.09563 2 7.83836 2.44148C5.81714 3.15122 4.22281 4.6522 3.46894 6.55509C3 7.73875 3 9.22077 3 12.1848L3 14.731C3 17.8013 3 19.3364 3.8477 20.4025C4.09058 20.708 4.37862 20.9792 4.70307 21.2078C5.61506 21.8506 6.85019 21.9757 9 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          d="M3 12C3 10.159 4.49238 8.66667 6.33333 8.66667C6.99912 8.66667 7.78404 8.78333 8.43137 8.60988C9.00652 8.45576 9.45576 8.00652 9.60988 7.43136C9.78333 6.78404 9.66667 5.99912 9.66667 5.33333C9.66667 3.49238 11.1591 2 13 2"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-      </svg>
-      <span class="hidden sm:inline">Code</span>
-    </Button>
   </div>
 </header>
-
-<!-- Code Modal -->
-<CodeModal
-  bind:open={codeModalOpen}
-  onOpenChange={(v) => (codeModalOpen = v)}
-/>
 
 <!-- Save Form Modal -->
 <SaveFormModal
@@ -339,7 +408,9 @@
 />
 
 <!-- Import Form Modal -->
-<ImportFormModal
-  bind:open={importModalOpen}
-  onOpenChange={(v) => (importModalOpen = v)}
-/>
+{#if ImportFormModal}
+  <ImportFormModal
+    bind:open={importModalOpen}
+    onOpenChange={(v) => (importModalOpen = v)}
+  />
+{/if}

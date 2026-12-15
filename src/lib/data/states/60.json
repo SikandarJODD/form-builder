@@ -1,0 +1,8 @@
+[
+  {"id": 2933, "name": "Ali Sabieh Region", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "AS", "type": null, "latitude": "11.19289730", "longitude": "42.94169800"},
+  {"id": 2932, "name": "Arta Region", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "AR", "type": null, "latitude": "11.52555280", "longitude": "42.84794740"},
+  {"id": 2930, "name": "Dikhil Region", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "DI", "type": null, "latitude": "11.10543360", "longitude": "42.37047440"},
+  {"id": 2929, "name": "Djibouti", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "DJ", "type": null, "latitude": "11.82513800", "longitude": "42.59027500"},
+  {"id": 2928, "name": "Obock Region", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "OB", "type": null, "latitude": "12.38956910", "longitude": "43.01948970"},
+  {"id": 2931, "name": "Tadjourah Region", "country_id": 60, "country_code": "DJ", "country_name": "Djibouti", "state_code": "TA", "type": null, "latitude": "11.93388850", "longitude": "42.39383750"}
+]

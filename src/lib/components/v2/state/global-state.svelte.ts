@@ -1,8 +1,8 @@
 // Global State Management for V2 Form Builder
 // Manages schema selection and mode across all components
 
-import type { SchemaType, ModeType } from './form-v2.svelte';
-import * as analyticsV2 from '../utils/analytics-v2';
+import { defaultExportMode, type ModeType } from '../utils/export-modes';
+import type { SchemaType } from '../utils/schema-options';
 
 /**
  * Global state class for managing form configuration
@@ -12,38 +12,22 @@ class GlobalFormState {
   // Schema type selection (zod, valibot, arktype)
   schema: SchemaType = $state('valibot');
 
-  // Mode selection (superforms, remote)
-  mode: ModeType = $state('superforms');
+  mode: ModeType = $state(defaultExportMode);
 
   // Set schema type
-  setSchema(newSchema: SchemaType, trackChange: boolean = true) {
-    const oldSchema = this.schema;
-
-    // Only track if schema actually changed and tracking is enabled
-    if (trackChange && oldSchema !== newSchema) {
-      analyticsV2.trackV2ValidationLibraryChanged(oldSchema, newSchema);
-      analyticsV2.trackV2SchemaSelected(newSchema);
-    }
-
+  setSchema(newSchema: SchemaType) {
     this.schema = newSchema;
   }
 
   // Set mode type
-  setMode(newMode: ModeType, trackChange: boolean = true) {
-    const oldMode = this.mode;
-
-    // Only track if mode actually changed and tracking is enabled
-    if (trackChange && oldMode !== newMode) {
-      analyticsV2.trackV2ModeChanged(oldMode, newMode);
-    }
-
+  setMode(newMode: ModeType) {
     this.mode = newMode;
   }
 
   // Reset to defaults
   reset() {
     this.schema = 'zod';
-    this.mode = 'superforms';
+    this.mode = defaultExportMode;
   }
 }
 

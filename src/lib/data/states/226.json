@@ -1,0 +1,8 @@
+[
+  {"id": 3374, "name": "Ahal Region", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "A", "type": null, "latitude": "38.63993980", "longitude": "59.47209040"},
+  {"id": 3371, "name": "Ashgabat", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "S", "type": null, "latitude": "37.96007660", "longitude": "58.32606290"},
+  {"id": 3372, "name": "Balkan Region", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "B", "type": null, "latitude": "41.81014720", "longitude": "21.09373110"},
+  {"id": 3373, "name": "Daşoguz Region", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "D", "type": null, "latitude": "41.83687370", "longitude": "59.96519040"},
+  {"id": 3370, "name": "Lebap Region", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "L", "type": null, "latitude": "38.12724620", "longitude": "64.71624150"},
+  {"id": 3369, "name": "Mary Region", "country_id": 226, "country_code": "TM", "country_name": "Turkmenistan", "state_code": "M", "type": null, "latitude": "36.94816230", "longitude": "62.45041540"}
+]

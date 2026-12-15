@@ -17,7 +17,7 @@
   import Pencil from "@lucide/svelte/icons/pencil";
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
-  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
+  import type { InputType } from "#lib/form-field.ts";
   // Field Icons
   import TextCursorInput from "@lucide/svelte/icons/text-cursor-input";
   import Mail from "@lucide/svelte/icons/mail";
@@ -41,7 +41,7 @@
   import Heading2 from "@lucide/svelte/icons/heading-2";
   import Heading3 from "@lucide/svelte/icons/heading-3";
   import Text from "@lucide/svelte/icons/text";
-  import Minus from "@lucide/svelte/icons/minus";
+  import SeparatorHorizontal from "@lucide/svelte/icons/separator-horizontal";
 
   import type { InputTypeV2 } from "../state/form-v2.svelte";
 
@@ -70,7 +70,7 @@
       h2: Heading2,
       h3: Heading3,
       desc: Text,
-      separator: Minus,
+      separator: SeparatorHorizontal,
       display: Text,
     };
     return iconMap[category] || TextCursorInput;
@@ -83,7 +83,7 @@
   const handleUpdateField = (
     fieldId: string,
     key: keyof InputTypeV2,
-    value: unknown
+    value: unknown,
   ) => {
     formV2.updateField(fieldId, { [key]: value });
   };
@@ -104,7 +104,7 @@
 
   // Track which option is being edited
   let editingOption = $state<{ fieldId: string; optionId: string } | null>(
-    null
+    null,
   );
   let editOptionValue = $state("");
   let editOptionLabel = $state("");
@@ -118,7 +118,7 @@
   </div>
 
   <!-- Scrollable Editor Content -->
-  <ScrollArea class="flex-1">
+  <ScrollArea class="min-h-0 flex-1 no-scrollbar" scrollbarYClasses="hidden">
     {#if formV2.rows.length === 0}
       <!-- Empty State -->
       <div
@@ -135,7 +135,7 @@
     {:else}
       <!-- Field Rows - Drag & Drop Zone -->
       <div
-        class="p-3 space-y-2"
+        class="p-3 space-y-2 no-scrollbar scroll-fade"
         use:dragHandleZone={{
           items: formV2.rows,
           flipDurationMs,
@@ -149,7 +149,7 @@
           <!-- Row Container - supports side-by-side fields -->
           <div
             class={[
-              "border border-dashed rounded-lg bg-card transition-shadow",
+              "border border-dashed overflow-hidden rounded-lg bg-card transition-shadow",
               row.fields.length > 1 && "p-2",
             ]}
             animate:flip={{ duration: flipDurationMs }}
@@ -165,9 +165,9 @@
                   >
                     <GripVertical class="h-4 w-4" />
                   </button>
-                  <span class="text-xs text-muted-foreground"
-                    >Side-by-side fields</span
-                  >
+                  <span class="text-xs text-muted-foreground">
+                    Side-by-side fields
+                  </span>
                 </div>
                 <div class="flex items-center gap-1">
                   <Button
@@ -194,11 +194,15 @@
             {/if}
             <div class={["gap-2", row.fields.length > 1 && "grid grid-cols-2"]}>
               {#each row.fields as field (field.id)}
-                {@const FieldIcon = getFieldIcon(field.category)}
+                {@const isDisplay = field.category === "display"}
+                {@const FieldIcon = getFieldIcon(
+                  isDisplay ? field.type : field.category,
+                )}
                 <div
                   class={[
                     "",
-                    row.fields.length > 1 && "border  rounded-lg bg-background",
+                    row.fields.length > 1 &&
+                      "border overflow-hidden rounded-lg bg-background",
                   ]}
                 >
                   <!-- Field Header -->
@@ -215,7 +219,7 @@
                     {/if}
                     <FieldIcon class="h-4 w-4 text-muted-foreground" />
                     <span class="flex-1 text-sm font-medium truncate">
-                      {field.label || field.name}
+                      {isDisplay ? field.name : field.label || field.name}
                     </span>
                     <div class="flex items-center gap-1">
                       <Button
@@ -226,7 +230,7 @@
                       >
                         <Trash2 class="h-3.5 w-3.5" />
                       </Button>
-                      {#if row.fields.length < 2}
+                      {#if !isDisplay && row.fields.length < 2}
                         <!-- Popover for adding side-by-side field -->
                         <Popover.Root
                           bind:open={
@@ -259,14 +263,15 @@
                                 <div class="space-y-0.5">
                                   {#each formV2.availableFields as fieldOption}
                                     {@const FieldOptionIcon = getFieldIcon(
-                                      fieldOption.category
+                                      fieldOption.category,
                                     )}
                                     <button
                                       class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent transition-colors text-left"
+                                      data-s-event={`field:selected:${fieldOption.category}`}
                                       onclick={() => {
                                         handleAddSideBySide(
                                           row.id,
-                                          fieldOption
+                                          fieldOption,
                                         );
                                         openPopoverId = null;
                                       }}
@@ -286,200 +291,165 @@
                     </div>
                   </div>
 
-                  <!-- Field Customization (Accordion) -->
-                  <Accordion.Root type="single" class="w-full ">
-                    <Accordion.Item value="customize" class="border-none">
-                      <Accordion.Trigger
-                        class="px-3 py-2 text-xs hover:no-underline"
+                  {#if field.type !== "separator"}
+                    <!-- Field Customization (Accordion) -->
+                    <Accordion.Root type="single" class="w-full ">
+                      <Accordion.Item
+                        value="customize"
+                        class="border-none cursor-pointer"
                       >
-                        Customize Field
-                      </Accordion.Trigger>
-                      <Accordion.Content class="px-3 pb-3">
-                        <div class="space-y-3">
-                          <!-- Label -->
-                          <div class="space-y-1.5">
-                            <Label class="text-xs">Label</Label>
-                            <Input
-                              value={field.label}
-                              oninput={(e) =>
-                                handleUpdateField(
-                                  field.id!,
-                                  "label",
-                                  e.currentTarget.value
-                                )}
-                              placeholder="Field label"
-                              class="h-8 text-sm"
-                            />
-                          </div>
-
-                          <!-- Name (ID) -->
-                          <div class="space-y-1.5">
-                            <Label class="text-xs">Name (ID)</Label>
-                            <Input
-                              value={field.named_id}
-                              oninput={(e) =>
-                                handleUpdateField(
-                                  field.id!,
-                                  "named_id",
-                                  e.currentTarget.value
-                                )}
-                              placeholder="field_name"
-                              class="h-8 text-sm font-mono"
-                            />
-                          </div>
-
-                          <!-- Placeholder -->
-                          <div class="space-y-1.5">
-                            <Label class="text-xs">Placeholder</Label>
-                            <Input
-                              value={field.placeholder}
-                              oninput={(e) =>
-                                handleUpdateField(
-                                  field.id!,
-                                  "placeholder",
-                                  e.currentTarget.value
-                                )}
-                              placeholder="Enter placeholder"
-                              class="h-8 text-sm"
-                            />
-                          </div>
-
-                          <!-- Description -->
-                          <div class="space-y-1.5">
-                            <Label class="text-xs">Description</Label>
-                            <Input
-                              value={field.description}
-                              oninput={(e) =>
-                                handleUpdateField(
-                                  field.id!,
-                                  "description",
-                                  e.currentTarget.value
-                                )}
-                              placeholder="Field description"
-                              class="h-8 text-sm"
-                            />
-                          </div>
-
-                          <!-- Options Editor for select, combobox, radio -->
-                          {#if field.category === "select" || field.category === "combobox" || field.category === "radio"}
-                            <div class="space-y-2 pt-3 border-t mt-3">
-                              <div
-                                class="flex items-center justify-between mb-3"
-                              >
-                                <Label class="text-xs font-semibold"
-                                  >Options</Label
-                                >
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  class="h-7 text-xs gap-1.5"
-                                  onclick={() => formV2.addOption(field.id!)}
-                                >
-                                  <Plus class="h-3.5 w-3.5" />
-                                  Add Option
-                                </Button>
+                        <Accordion.Trigger
+                          class="px-3 py-3 bg-secondary text-xs hover:no-underline cursor-pointer"
+                        >
+                          Customize Field
+                        </Accordion.Trigger>
+                        <Accordion.Content class="px-3 pb-0 pt-2">
+                          <div class="@container space-y-3">
+                            <div
+                              class={[
+                                "grid gap-3",
+                                !isDisplay && "@min-[16rem]:grid-cols-2",
+                              ]}
+                            >
+                              <!-- Label -->
+                              <div class="space-y-1.5">
+                                <Label class="text-xs">Label</Label>
+                                <Input
+                                  value={field.label}
+                                  oninput={(e) =>
+                                    handleUpdateField(
+                                      field.id!,
+                                      "label",
+                                      e.currentTarget.value,
+                                    )}
+                                  placeholder="Field label"
+                                  class="h-8 text-sm"
+                                />
                               </div>
 
-                              {#if field.options && field.options.length > 0}
-                                <div
-                                  class="space-y-2"
-                                  use:dragHandleZone={{
-                                    items: field.options,
-                                    flipDurationMs: 200,
-                                    dropTargetStyle: {},
-                                    type: `options-${field.id}`,
-                                  }}
-                                  onconsider={(e) => {
-                                    formV2.reorderOptions(
-                                      field.id!,
-                                      e.detail.items
-                                    );
-                                  }}
-                                  onfinalize={(e) => {
-                                    formV2.reorderOptions(
-                                      field.id!,
-                                      e.detail.items
-                                    );
-                                  }}
-                                >
-                                  {#each field.options as option (option.id)}
-                                    <div
-                                      class="group flex items-start gap-2 p-2.5 border rounded-lg bg-card hover:bg-accent/50 transition-colors"
-                                      animate:flip={{ duration: 200 }}
-                                    >
-                                      <button
-                                        use:dragHandle
-                                        aria-label="drag-handle for option {option.label}"
-                                        class="mt-0.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
-                                      >
-                                        <GripVertical class="h-4 w-4" />
-                                      </button>
+                              {#if !isDisplay}
+                                <!-- Name (ID) -->
+                                <div class="space-y-1.5">
+                                  <Label class="text-xs">Name (ID)</Label>
+                                  <Input
+                                    value={field.named_id}
+                                    oninput={(e) =>
+                                      handleUpdateField(
+                                        field.id!,
+                                        "named_id",
+                                        e.currentTarget.value,
+                                      )}
+                                    placeholder="field_name"
+                                    class="h-8 text-sm font-mono"
+                                  />
+                                </div>
+                              {/if}
+                            </div>
 
-                                      <div class="flex-1 min-w-0">
-                                        {#if editingOption?.fieldId === field.id && editingOption?.optionId === option.id}
-                                          <!-- Edit Mode -->
-                                          <div class="flex flex-col gap-1.5">
-                                            <!-- <div
-                                              class="flex items-center gap-1.5 text-xs text-muted-foreground"
-                                            >
-                                              <div class="flex-1">Label</div>
-                                              <div class="w-24">Value</div>
-                                            </div> -->
-                                            <!-- <div
-                                              class="flex items-center gap-1.5"
-                                            >
-                                              <Input
-                                                value={editOptionLabel}
-                                                oninput={(e) =>
-                                                  (editOptionLabel =
-                                                    e.currentTarget.value)}
-                                                placeholder="Option 1"
-                                                class="h-8 text-sm flex-1"
-                                                autofocus
-                                              />
-                                              <Input
-                                                value={editOptionValue}
-                                                oninput={(e) =>
-                                                  (editOptionValue =
-                                                    e.currentTarget.value)}
-                                                placeholder="1"
-                                                class="h-8 text-sm font-mono w-24"
-                                              />
-                                              <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                class="h-8 w-8 shrink-0"
-                                                onclick={() => {
-                                                  formV2.updateOption(
-                                                    field.id!,
-                                                    option.id,
-                                                    {
-                                                      label: editOptionLabel,
-                                                      value: editOptionValue,
-                                                    }
-                                                  );
-                                                  editingOption = null;
-                                                }}
+                            {#if !isDisplay}
+                              {#if !["switch", "checkbox", "location-input", "input-otp", "slider", "radio"].includes(field.category)}
+                                <!-- Placeholder -->
+                                <div class="space-y-1.5">
+                                  <Label class="text-xs">Placeholder</Label>
+                                  <Input
+                                    value={field.placeholder}
+                                    oninput={(e) =>
+                                      handleUpdateField(
+                                        field.id!,
+                                        "placeholder",
+                                        e.currentTarget.value,
+                                      )}
+                                    placeholder="Enter placeholder"
+                                    class="h-8 text-sm"
+                                  />
+                                </div>
+                              {/if}
+
+                              <!-- Description -->
+                              <div class="space-y-1.5">
+                                <Label class="text-xs">Description</Label>
+                                <Input
+                                  value={field.description}
+                                  oninput={(e) =>
+                                    handleUpdateField(
+                                      field.id!,
+                                      "description",
+                                      e.currentTarget.value,
+                                    )}
+                                  placeholder="Field description"
+                                  class="h-8 text-sm"
+                                />
+                              </div>
+                            {/if}
+
+                            <!-- Options Editor for select, combobox, radio -->
+                            {#if field.category === "select" || field.category === "combobox" || field.category === "radio"}
+                              <div class="space-y-2 pt-3 border-t mt-3">
+                                <div
+                                  class="flex items-center justify-between mb-3"
+                                >
+                                  <Label class="text-xs font-semibold">
+                                    Options
+                                  </Label>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    class="h-7 text-xs gap-1.5"
+                                    onclick={() => formV2.addOption(field.id!)}
+                                  >
+                                    <Plus class="h-3.5 w-3.5" />
+                                    Add Option
+                                  </Button>
+                                </div>
+
+                                {#if field.options && field.options.length > 0}
+                                  <div
+                                    class="space-y-2"
+                                    use:dragHandleZone={{
+                                      items: field.options,
+                                      flipDurationMs: 200,
+                                      dropTargetStyle: {},
+                                      type: `options-${field.id}`,
+                                    }}
+                                    onconsider={(e) => {
+                                      formV2.reorderOptions(
+                                        field.id!,
+                                        e.detail.items,
+                                      );
+                                    }}
+                                    onfinalize={(e) => {
+                                      formV2.reorderOptions(
+                                        field.id!,
+                                        e.detail.items,
+                                      );
+                                    }}
+                                  >
+                                    {#each field.options as option (option.id)}
+                                      <div
+                                        class="group flex items-start gap-2 p-2.5 border rounded-lg bg-card hover:bg-accent/50 transition-colors"
+                                        animate:flip={{ duration: 200 }}
+                                      >
+                                        <button
+                                          use:dragHandle
+                                          aria-label="drag-handle for option {option.label}"
+                                          class="mt-0.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
+                                        >
+                                          <GripVertical class="h-4 w-4" />
+                                        </button>
+
+                                        <div class="flex-1 min-w-0">
+                                          {#if editingOption?.fieldId === field.id && editingOption?.optionId === option.id}
+                                            <!-- Edit Mode -->
+                                            <div class="flex flex-col gap-1.5">
+                                              <!-- <div
+                                                class="flex items-center gap-1.5 text-xs text-muted-foreground"
                                               >
-                                                <Check class="h-4 w-4" />
-                                              </Button>
-                                              <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                class="h-8 w-8 shrink-0"
-                                                onclick={() =>
-                                                  (editingOption = null)}
+                                                <div class="flex-1">Label</div>
+                                                <div class="w-24">Value</div>
+                                              </div> -->
+                                              <!-- <div
+                                                class="flex items-center gap-1.5"
                                               >
-                                                <X class="h-4 w-4" />
-                                              </Button>
-                                            </div> -->
-                                            <div
-                                              class="grid grid-cols-[2fr_2fr_auto] gap-1.5"
-                                            >
-                                              <div>
-                                                <div class="flex-1 mb-0.5">
-                                                  Label
-                                                </div>
                                                 <Input
                                                   value={editOptionLabel}
                                                   oninput={(e) =>
@@ -489,23 +459,14 @@
                                                   class="h-8 text-sm flex-1"
                                                   autofocus
                                                 />
-                                              </div>
-                                              <div>
-                                                <div class="flex-1 mb-0.5">
-                                                  Value
-                                                </div>
                                                 <Input
                                                   value={editOptionValue}
                                                   oninput={(e) =>
                                                     (editOptionValue =
                                                       e.currentTarget.value)}
                                                   placeholder="1"
-                                                  class="h-8 text-sm font-mono w-full"
+                                                  class="h-8 text-sm font-mono w-24"
                                                 />
-                                              </div>
-                                              <div
-                                                class="flex items-end gap-1 justify-end"
-                                              >
                                                 <Button
                                                   variant="ghost"
                                                   size="icon"
@@ -533,122 +494,210 @@
                                                 >
                                                   <X class="h-4 w-4" />
                                                 </Button>
+                                              </div> -->
+                                              <div
+                                                class="grid grid-cols-[2fr_2fr_auto] gap-1.5"
+                                              >
+                                                <div>
+                                                  <div class="flex-1 mb-0.5">
+                                                    Label
+                                                  </div>
+                                                  <Input
+                                                    value={editOptionLabel}
+                                                    oninput={(e) =>
+                                                      (editOptionLabel =
+                                                        e.currentTarget.value)}
+                                                    placeholder="Option 1"
+                                                    class="h-8 text-sm flex-1"
+                                                    autofocus
+                                                  />
+                                                </div>
+                                                <div>
+                                                  <div class="flex-1 mb-0.5">
+                                                    Value
+                                                  </div>
+                                                  <Input
+                                                    value={editOptionValue}
+                                                    oninput={(e) =>
+                                                      (editOptionValue =
+                                                        e.currentTarget.value)}
+                                                    placeholder="1"
+                                                    class="h-8 text-sm font-mono w-full"
+                                                  />
+                                                </div>
+                                                <div
+                                                  class="flex items-end gap-1 justify-end"
+                                                >
+                                                  <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    class="h-8 w-8 shrink-0"
+                                                    onclick={() => {
+                                                      formV2.updateOption(
+                                                        field.id!,
+                                                        option.id,
+                                                        {
+                                                          label:
+                                                            editOptionLabel,
+                                                          value:
+                                                            editOptionValue,
+                                                        },
+                                                      );
+                                                      editingOption = null;
+                                                    }}
+                                                  >
+                                                    <Check class="h-4 w-4" />
+                                                  </Button>
+                                                  <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    class="h-8 w-8 shrink-0"
+                                                    onclick={() =>
+                                                      (editingOption = null)}
+                                                  >
+                                                    <X class="h-4 w-4" />
+                                                  </Button>
+                                                </div>
                                               </div>
                                             </div>
-                                          </div>
-                                        {:else}
-                                          <!-- Display Mode -->
-                                          <div class="space-y-0.5">
-                                            <div
-                                              class="text-sm font-medium truncate"
-                                            >
-                                              {option.label}
+                                          {:else}
+                                            <!-- Display Mode -->
+                                            <div class="space-y-0.5">
+                                              <div
+                                                class="text-sm font-medium truncate"
+                                              >
+                                                {option.label}
+                                              </div>
+                                              <div
+                                                class="text-xs text-muted-foreground font-mono"
+                                              >
+                                                Value: {option.value}
+                                              </div>
                                             </div>
-                                            <div
-                                              class="text-xs text-muted-foreground font-mono"
+                                          {/if}
+                                        </div>
+
+                                        {#if !editingOption || editingOption?.optionId !== option.id}
+                                          <div
+                                            class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                          >
+                                            <Button
+                                              variant="ghost"
+                                              size="icon-sm"
+                                              class="h-7 w-7"
+                                              onclick={() => {
+                                                editingOption = {
+                                                  fieldId: field.id!,
+                                                  optionId: option.id,
+                                                };
+                                                editOptionLabel = option.label;
+                                                editOptionValue = option.value;
+                                              }}
+                                              title="Edit option"
                                             >
-                                              Value: {option.value}
-                                            </div>
+                                              <Pencil class="h-3.5 w-3.5" />
+                                            </Button>
+                                            <Button
+                                              variant="ghost"
+                                              size="icon-sm"
+                                              class="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                              onclick={() =>
+                                                formV2.deleteOption(
+                                                  field.id!,
+                                                  option.id,
+                                                )}
+                                              title="Delete option"
+                                            >
+                                              <Trash2 class="h-3.5 w-3.5" />
+                                            </Button>
                                           </div>
                                         {/if}
                                       </div>
+                                    {/each}
+                                  </div>
+                                {:else}
+                                  <div
+                                    class="text-xs text-muted-foreground text-center py-3 border rounded-lg bg-muted/30"
+                                  >
+                                    No options added yet
+                                  </div>
+                                {/if}
+                              </div>
+                            {/if}
 
-                                      {#if !editingOption || editingOption?.optionId !== option.id}
-                                        <div
-                                          class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                                        >
-                                          <Button
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            class="h-7 w-7"
-                                            onclick={() => {
-                                              editingOption = {
-                                                fieldId: field.id!,
-                                                optionId: option.id,
-                                              };
-                                              editOptionLabel = option.label;
-                                              editOptionValue = option.value;
-                                            }}
-                                            title="Edit option"
-                                          >
-                                            <Pencil class="h-3.5 w-3.5" />
-                                          </Button>
-                                          <Button
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            class="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
-                                            onclick={() =>
-                                              formV2.deleteOption(
-                                                field.id!,
-                                                option.id
-                                              )}
-                                            title="Delete option"
-                                          >
-                                            <Trash2 class="h-3.5 w-3.5" />
-                                          </Button>
-                                        </div>
-                                      {/if}
-                                    </div>
-                                  {/each}
-                                </div>
-                              {:else}
-                                <div
-                                  class="text-xs text-muted-foreground text-center py-3 border rounded-lg bg-muted/30"
+                            {#if field.category === "select" || field.category === "combobox"}
+                              <div
+                                class="flex items-center gap-2 pt-3 border-t mt-3"
+                              >
+                                <Checkbox
+                                  id={`multiple-${field.id}`}
+                                  class="cursor-pointer"
+                                  checked={field.multiple ?? false}
+                                  onCheckedChange={(checked) =>
+                                    handleUpdateField(
+                                      field.id!,
+                                      "multiple",
+                                      checked,
+                                    )}
+                                />
+                                <Label
+                                  class="cursor-pointer text-xs"
+                                  for={`multiple-${field.id}`}
                                 >
-                                  No options added yet
+                                  Multiple
+                                </Label>
+                              </div>
+                            {/if}
+
+                            {#if !isDisplay}
+                              <div class="flex gap-4 pt-3 border-t mt-3">
+                                <div class="flex items-center gap-2">
+                                  <Checkbox
+                                    id={`required-${field.id}`}
+                                    class="cursor-pointer"
+                                    checked={field.required ?? false}
+                                    onCheckedChange={(checked) =>
+                                      handleUpdateField(
+                                        field.id!,
+                                        "required",
+                                        checked,
+                                      )}
+                                  />
+                                  <Label
+                                    class="cursor-pointer text-xs"
+                                    for={`required-${field.id}`}
+                                  >
+                                    Required
+                                  </Label>
                                 </div>
-                              {/if}
-                            </div>
-                          {/if}
-
-                          {#if field.category === "select" || field.category === "combobox"}
-                            <div
-                              class="flex items-center gap-2 pt-3 border-t mt-3"
-                            >
-                              <Checkbox
-                                checked={field.multiple ?? false}
-                                onCheckedChange={(checked) =>
-                                  handleUpdateField(
-                                    field.id!,
-                                    "multiple",
-                                    checked
-                                  )}
-                              />
-                              <Label class="text-xs">Multiple</Label>
-                            </div>
-                          {/if}
-
-                          <!-- Checkboxes -->
-                          <div class="flex gap-4 pt-3 border-t mt-3">
-                            <div class="flex items-center gap-2">
-                              <Checkbox
-                                checked={field.required}
-                                onCheckedChange={(checked) =>
-                                  handleUpdateField(
-                                    field.id!,
-                                    "required",
-                                    checked
-                                  )}
-                              />
-                              <Label class="text-xs">Required</Label>
-                            </div>
-                            <div class="flex items-center gap-2">
-                              <Checkbox
-                                checked={field.disabled}
-                                onCheckedChange={(checked) =>
-                                  handleUpdateField(
-                                    field.id!,
-                                    "disabled",
-                                    checked
-                                  )}
-                              />
-                              <Label class="text-xs">Disabled</Label>
-                            </div>
+                                {#if field.category !== "tags-input"}
+                                  <div class="flex items-center gap-2">
+                                    <Checkbox
+                                      id={`disabled-${field.id}`}
+                                      class="cursor-pointer"
+                                      checked={field.disabled ?? false}
+                                      onCheckedChange={(checked) =>
+                                        handleUpdateField(
+                                          field.id!,
+                                          "disabled",
+                                          checked,
+                                        )}
+                                    />
+                                    <Label
+                                      class="cursor-pointer text-xs"
+                                      for={`disabled-${field.id}`}
+                                    >
+                                      Disabled
+                                    </Label>
+                                  </div>
+                                {/if}
+                              </div>
+                            {/if}
                           </div>
-                        </div>
-                      </Accordion.Content>
-                    </Accordion.Item>
-                  </Accordion.Root>
+                        </Accordion.Content>
+                      </Accordion.Item>
+                    </Accordion.Root>
+                  {/if}
                 </div>
               {/each}
             </div>

@@ -1,0 +1,8 @@
+[
+  {"id": 2951, "name": "Antananarivo Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "T", "type": null, "latitude": "-18.70514740", "longitude": "46.82528380"},
+  {"id": 2950, "name": "Antsiranana Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "D", "type": null, "latitude": "-13.77153900", "longitude": "49.52799960"},
+  {"id": 2948, "name": "Fianarantsoa Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "F", "type": null, "latitude": "-22.35362400", "longitude": "46.82528380"},
+  {"id": 2953, "name": "Mahajanga Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "M", "type": null, "latitude": "-16.52388300", "longitude": "46.51626200"},
+  {"id": 2952, "name": "Toamasina Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "A", "type": null, "latitude": "-18.14428110", "longitude": "49.39578360"},
+  {"id": 2949, "name": "Toliara Province", "country_id": 130, "country_code": "MG", "country_name": "Madagascar", "state_code": "U", "type": null, "latitude": "-23.35161910", "longitude": "43.68549360"}
+]

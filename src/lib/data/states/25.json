@@ -1,0 +1,11 @@
+[
+  {"id": 4860, "name": "Devonshire", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "DEV", "type": "municipality", "latitude": "32.30380620", "longitude": "-64.76069540"},
+  {"id": 4861, "name": "Hamilton", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "HA", "type": "municipality", "latitude": "32.34494320", "longitude": "-64.72365000"},
+  {"id": 4863, "name": "Paget", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "PAG", "type": "municipality", "latitude": "32.28107400", "longitude": "-64.77847870"},
+  {"id": 4864, "name": "Pembroke", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "PEM", "type": "municipality", "latitude": "32.30076720", "longitude": "-64.79626300"},
+  {"id": 4866, "name": "Saint George's", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "SGE", "type": "municipality", "latitude": "17.12577590", "longitude": "-62.56198110"},
+  {"id": 4867, "name": "Sandys", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "SAN", "type": "municipality", "latitude": "32.29995280", "longitude": "-64.86741030"},
+  {"id": 4868, "name": "Smith's", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "SMI", "type": "municipality", "latitude": "32.31339660", "longitude": "-64.73105880"},
+  {"id": 4869, "name": "Southampton", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "SOU", "type": "municipality", "latitude": "32.25400950", "longitude": "-64.82590580"},
+  {"id": 4870, "name": "Warwick", "country_id": 25, "country_code": "BM", "country_name": "Bermuda", "state_code": "WAR", "type": "municipality", "latitude": "32.26615340", "longitude": "-64.80811980"}
+]

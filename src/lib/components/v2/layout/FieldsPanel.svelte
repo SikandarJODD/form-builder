@@ -28,7 +28,7 @@
   import Text from "@lucide/svelte/icons/text";
   import Minus from "@lucide/svelte/icons/minus";
 
-  import type { InputType } from "#lib/form-generator/form-gen.svelte.ts";
+  import type { InputType } from "#lib/form-field.ts";
 
   // Map field types to icons
   const getFieldIcon = (category: string) => {
@@ -73,11 +73,11 @@
   </div>
 
   <!-- Scrollable Fields List -->
-  <ScrollArea class="flex-1 p-3">
+  <ScrollArea class="min-h-0 flex-1 p-3">
     <!-- Field Elements -->
-    <div class="mb-4">
+    <div class="mb-6">
       <h4
-        class="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"
+        class="mb-2 text-xs font-medium text-muted-foreground font-mono ml-0.5"
       >
         Field Elements
       </h4>
@@ -87,10 +87,14 @@
           <Button
             variant="outline"
             size="sm"
-            class="h-auto py-2 px-2 justify-start gap-2 text-xs font-normal"
+            class="h-auto py-2 px-3 justify-start rounded-full gap-2 text-xs font-normal"
+            data-s-event={`field:selected:${field.category}`}
             onclick={() => handleAddField(field)}
           >
-            <Icon class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <Icon
+              stroke-width="1.5"
+              class="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+            />
             <span class="truncate">{field.name}</span>
           </Button>
         {/each}
@@ -100,7 +104,7 @@
     <!-- Display Elements -->
     <div>
       <h4
-        class="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"
+        class="mb-2 text-xs font-medium text-muted-foreground ml-0.5 font-mono"
       >
         Display Elements
       </h4>
@@ -110,10 +114,14 @@
           <Button
             variant="outline"
             size="sm"
-            class="h-auto py-2 px-2 justify-start gap-2 text-xs font-normal"
+            class="h-auto py-2 px-3 justify-start rounded-full gap-2 text-xs font-normal"
+            data-s-event={`field:selected:${element.type}`}
             onclick={() => handleAddField(element)}
           >
-            <Icon class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <Icon
+              stroke-width="1.5"
+              class="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+            />
             <span class="truncate">{element.name}</span>
           </Button>
         {/each}

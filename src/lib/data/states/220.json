@@ -1,0 +1,7 @@
+[
+  {"id": 2575, "name": "Centrale Region", "country_id": 220, "country_code": "TG", "country_name": "Togo", "state_code": "C", "type": null, "latitude": "8.65860290", "longitude": "1.05861350"},
+  {"id": 2579, "name": "Kara Region", "country_id": 220, "country_code": "TG", "country_name": "Togo", "state_code": "K", "type": null, "latitude": "9.72163930", "longitude": "1.05861350"},
+  {"id": 2576, "name": "Maritime", "country_id": 220, "country_code": "TG", "country_name": "Togo", "state_code": "M", "type": null, "latitude": "41.65514930", "longitude": "-83.52784670"},
+  {"id": 2577, "name": "Plateaux Region", "country_id": 220, "country_code": "TG", "country_name": "Togo", "state_code": "P", "type": null, "latitude": "7.61013780", "longitude": "1.05861350"},
+  {"id": 2578, "name": "Savanes Region", "country_id": 220, "country_code": "TG", "country_name": "Togo", "state_code": "S", "type": null, "latitude": "10.52917810", "longitude": "0.52578230"}
+]

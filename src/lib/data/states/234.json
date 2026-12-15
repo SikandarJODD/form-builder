@@ -1,0 +1,11 @@
+[
+  {"id": 5212, "name": "Baker Island", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "81", "type": "island", "latitude": "0.19362660", "longitude": "-176.47690800"},
+  {"id": 5213, "name": "Howland Island", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "84", "type": "island", "latitude": "0.81132190", "longitude": "-176.61827360"},
+  {"id": 5214, "name": "Jarvis Island", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "86", "type": "island", "latitude": "-0.37435030", "longitude": "-159.99672060"},
+  {"id": 5215, "name": "Johnston Atoll", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "67", "type": "island", "latitude": "16.72950350", "longitude": "-169.53364770"},
+  {"id": 5216, "name": "Kingman Reef", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "89", "type": "island", "latitude": "6.38333300", "longitude": "-162.41666700"},
+  {"id": 5217, "name": "Midway Islands", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "71", "type": "island", "latitude": "28.20721680", "longitude": "-177.37349260"},
+  {"id": 5218, "name": "Navassa Island", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "76", "type": "island", "latitude": "18.41006890", "longitude": "-75.01146120"},
+  {"id": 5219, "name": "Palmyra Atoll", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "95", "type": "island", "latitude": "5.88850260", "longitude": "-162.07866560"},
+  {"id": 5220, "name": "Wake Island", "country_id": 234, "country_code": "UM", "country_name": "United States Minor Outlying Islands", "state_code": "79", "type": "island", "latitude": "19.27961900", "longitude": "166.64993480"}
+]

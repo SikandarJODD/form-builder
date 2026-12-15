@@ -1,0 +1,10 @@
+[
+  {"id": 2285, "name": "Akkar", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "AK", "type": null, "latitude": "34.53287630", "longitude": "36.13281320"},
+  {"id": 2283, "name": "Baalbek-Hermel", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "BH", "type": null, "latitude": "34.26585560", "longitude": "36.34980970"},
+  {"id": 2286, "name": "Beirut", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "BA", "type": null, "latitude": "33.88861060", "longitude": "35.49547720"},
+  {"id": 2287, "name": "Beqaa", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "BI", "type": null, "latitude": "33.84626620", "longitude": "35.90194890"},
+  {"id": 2282, "name": "Mount Lebanon", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "JL", "type": null, "latitude": "33.81008580", "longitude": "35.59731390"},
+  {"id": 2288, "name": "Nabatieh", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "NA", "type": null, "latitude": "33.37716930", "longitude": "35.48382930"},
+  {"id": 2284, "name": "North", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "AS", "type": null, "latitude": "34.43806250", "longitude": "35.83082330"},
+  {"id": 2281, "name": "South", "country_id": 121, "country_code": "LB", "country_name": "Lebanon", "state_code": "JA", "type": null, "latitude": "33.27214790", "longitude": "35.20327780"}
+]

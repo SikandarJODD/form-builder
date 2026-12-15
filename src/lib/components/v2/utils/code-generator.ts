@@ -1,6 +1,10 @@
 // V2 Code Generator Utility
 
-import type { InputTypeV2, SchemaType, ModeType, FieldRow } from '../state/form-v2.svelte';
+import type { InputTypeV2, SchemaType, FieldRow } from '../state/form-v2.svelte';
+import type { ModeType } from './export-modes.ts';
+import { schemaOptions } from './schema-options.ts';
+import { escapeMarkup, getLocationKeys, getOptions } from './field-code-utils.ts';
+import { generateShadcnRemoteClient } from './shadcn-remote-client.ts';
 
 export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'structure';
 export type ClientServerVariant = 'client' | 'server';
@@ -24,15 +28,17 @@ const isDisplayElement = (type: string): boolean => DISPLAY_TYPES.includes(type)
 // Get adapter names for superforms
 const getServerAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4';
+  if (schema === 'zod3') return 'zod';
   if (schema === 'valibot') return 'valibot';
-  if (schema === 'arktype') return 'arktype';
+  if (schema === 'arktype') return 'standard';
   return 'zod4';
 };
 
 const getClientAdapter = (schema: SchemaType): string => {
   if (schema === 'zod') return 'zod4Client';
+  if (schema === 'zod3') return 'zodClient';
   if (schema === 'valibot') return 'valibotClient';
-  if (schema === 'arktype') return 'arktypeClient';
+  if (schema === 'arktype') return 'standardClient';
   return 'zod4Client';
 };
 
@@ -48,6 +54,10 @@ function getUniqueImports(fields: InputTypeV2[]): Set<string> {
       case 'email':
       case 'password':
       case 'number':
+      case 'date-picker':
+      case 'file':
+      case 'phone':
+      case 'location-input':
         imports.add('Input');
         break;
       case 'textarea':
@@ -66,9 +76,6 @@ function getUniqueImports(fields: InputTypeV2[]): Set<string> {
       case 'radio':
         imports.add('RadioGroup');
         break;
-      case 'date-picker':
-        imports.add('DatePicker');
-        break;
       case 'slider':
         imports.add('Slider');
         break;
@@ -77,15 +84,6 @@ function getUniqueImports(fields: InputTypeV2[]): Set<string> {
         break;
       case 'combobox':
         imports.add('Combobox');
-        break;
-      case 'file':
-        imports.add('FileDropZone');
-        break;
-      case 'phone':
-        imports.add('PhoneInput');
-        break;
-      case 'location-input':
-        imports.add('LocationInput');
         break;
       case 'tags-input':
         imports.add('TagsInput');
@@ -96,50 +94,58 @@ function getUniqueImports(fields: InputTypeV2[]): Set<string> {
   return imports;
 }
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Generate Zod schema
-function generateZodSchema(fields: InputTypeV2[]): string {
-  let schema = `import { z } from 'zod';\n\nexport const schema = z.object({\n`;
+function generateZodSchema(fields: InputTypeV2[], mode: ModeType, zod3 = false): string {
+  let schema = `import { z } from '${zod3 ? 'zod/v3' : 'zod'}';\n\nexport const schema = z.object({\n`;
 
   fields.forEach(field => {
     if (field.type === 'h1' || field.type === 'h2' || field.type === 'h3' || field.type === 'desc' || field.type === 'separator') {
       return; // Skip display elements
     }
 
-    const label = field.label?.toLowerCase() || 'value';
+    const requiredMessage = JSON.stringify(`Please enter your ${field.label?.toLowerCase() || 'value'}.`);
     const isMultiChoice = (field.type === 'select' || field.type === 'combobox') && Boolean(field.multiple);
-    let fieldSchema = `z.string({ error: "Please enter your ${label}." })`;
+    const string = (message: string) => zod3
+      ? `z.string({ required_error: ${message} })`
+      : `z.string({ error: ${message} })`;
+    let fieldSchema = string(requiredMessage);
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = `z.number({ error: "Please enter a valid number." })`;
+      fieldSchema = 'z.number().finite("Please enter a valid number.")';
+      if (field.type === 'slider') fieldSchema += `.min(${field.min ?? 0}).max(${field.max ?? 100})`;
     } else if (field.type === 'boolean') {
-      fieldSchema = `z.boolean().default(false)`;
+      fieldSchema = `z.boolean().default(false)${field.required ? '.refine(Boolean, "This field is required.")' : ''}`;
     } else if (field.type === 'email') {
-      fieldSchema = `z.email({ error: "Please enter a valid email." })`;
+      fieldSchema = `z.string().regex(${emailPattern}, "Please enter a valid email.")`;
     } else if (field.type === 'date-picker') {
-      fieldSchema = `z.string({ error: "Please select a date." })`;
+      fieldSchema = string('"Please select a date."');
     } else if (field.type === 'input-otp') {
-      fieldSchema = `z.string({ error: "Please enter the OTP." }).length(6, { error: "OTP must be 6 digits." })`;
+      fieldSchema = `z.string().regex(/^\\d{6}$/, "OTP must be 6 digits.")`;
     } else if (field.type === 'phone') {
-      fieldSchema = `z.string({ error: "Please enter a valid phone number." })`;
+      fieldSchema = string('"Please enter a valid phone number."');
     } else if (field.type === 'tags-input') {
-      fieldSchema = `z.array(z.string()).min(1, { error: "Please add at least one tag." })`;
+      fieldSchema = mode === 'remote'
+        ? `z.string()${field.required ? '' : '.optional()'}.transform(${parseTags}).pipe(z.array(z.string())${field.required ? '.min(1, "Please add at least one tag.")' : ''})`
+        : `z.array(z.string())${field.required ? '.min(1, "Please add at least one tag.")' : '.default([])'}`;
     } else if (isMultiChoice) {
-      fieldSchema = `z.array(z.string()).default([])`;
+      fieldSchema = field.required ? `z.array(z.string()).min(1, "This field is required.")` : `z.array(z.string()).default([])`;
     } else if (field.type === 'file') {
-      fieldSchema = `z.array(z.any()).optional()`;
+      fieldSchema = `z.array(${zod3 ? 'z.instanceof(File)' : 'z.file()'})${field.required ? '.min(1, "Please select a file.")' : '.default([])'}`;
     } else if (field.type === 'location-input') {
-      // Location input generates country and state fields
-      schema += `  country: z.string({ error: "Please select a country." }),\n`;
-      schema += `  state: z.string().optional(),\n`;
-      return; // Skip the normal field addition
+      const [country, state] = getLocationKeys(field);
+      schema += `  ${country}: ${field.required ? 'z.string().min(1, "Please select a country.")' : 'z.string().optional()'},\n`;
+      schema += `  ${state}: z.string().optional(),\n`;
+      return;
     }
 
-    if (field.required && isMultiChoice) {
-      fieldSchema += `.min(1, { error: "This field is required." })`;
-    } else if (field.required && field.type !== 'boolean' && field.type !== 'tags-input' && field.type !== 'file') {
-      fieldSchema += `.min(1, { error: "This field is required." })`;
-    } else if (!field.required && isMultiChoice) {
-      // Keep default([]) and allow empty
+    if (field.required && !isMultiChoice && !['boolean', 'tags-input', 'file', 'number', 'slider', 'input-otp'].includes(field.type)) {
+      fieldSchema += `.min(1, "This field is required.")`;
+    } else if (!field.required && ['email', 'input-otp'].includes(field.type)) {
+      fieldSchema = `${fieldSchema}.or(z.literal("")).optional()`;
+    } else if (!field.required && !isMultiChoice && !['boolean', 'tags-input', 'file'].includes(field.type)) {
+      fieldSchema += '.optional()';
     }
 
     schema += `  ${field.named_id || 'field'}: ${fieldSchema},\n`;
@@ -150,7 +156,7 @@ function generateZodSchema(fields: InputTypeV2[]): string {
 }
 
 // Generate Valibot schema
-function generateValibotSchema(fields: InputTypeV2[]): string {
+function generateValibotSchema(fields: InputTypeV2[], mode: ModeType): string {
   let schema = `import * as v from 'valibot';\n\nexport const schema = v.object({\n`;
 
   fields.forEach(field => {
@@ -158,33 +164,41 @@ function generateValibotSchema(fields: InputTypeV2[]): string {
       return;
     }
 
-    const label = field.label?.toLowerCase() || 'value';
+    const requiredMessage = JSON.stringify(`Please enter your ${field.label?.toLowerCase() || 'value'}.`);
     const isMultiChoice = (field.type === 'select' || field.type === 'combobox') && Boolean(field.multiple);
-    let fieldSchema = `v.pipe(v.string(), v.nonEmpty('Please enter your ${label}.'))`;
+    let fieldSchema = field.required ? `v.pipe(v.string(), v.nonEmpty(${requiredMessage}))` : `v.optional(v.string())`;
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = `v.pipe(v.number(), v.integer())`;
+      const bounds = field.type === 'slider' ? `, v.minValue(${field.min ?? 0}), v.maxValue(${field.max ?? 100})` : '';
+      fieldSchema = `v.pipe(v.number(), v.finite()${bounds})`;
+      if (!field.required) fieldSchema = `v.optional(${fieldSchema})`;
     } else if (field.type === 'boolean') {
-      fieldSchema = `v.optional(v.boolean(), false)`;
+      fieldSchema = field.required ? `v.pipe(v.optional(v.boolean(), false), v.check((value: boolean) => value, 'This field is required.'))` : `v.optional(v.boolean(), false)`;
     } else if (field.type === 'email') {
-      fieldSchema = `v.pipe(v.string(), v.email('Please enter a valid email.'))`;
+      fieldSchema = `v.pipe(v.string(), v.regex(${emailPattern}, 'Please enter a valid email.'))`;
+      if (!field.required) fieldSchema = `v.optional(v.union([${fieldSchema}, v.literal('')]))`;
     } else if (field.type === 'date-picker') {
-      fieldSchema = `v.pipe(v.string(), v.nonEmpty('Please select a date.'))`;
+      fieldSchema = field.required ? `v.pipe(v.string(), v.nonEmpty('Please select a date.'))` : `v.optional(v.string())`;
     } else if (field.type === 'input-otp') {
-      fieldSchema = `v.pipe(v.string(), v.length(6, 'OTP must be 6 digits.'))`;
+      fieldSchema = `v.pipe(v.string(), v.regex(/^\\d{6}$/, 'OTP must be 6 digits.'))`;
+      if (!field.required) fieldSchema = `v.optional(v.union([${fieldSchema}, v.literal('')]))`;
     } else if (field.type === 'phone') {
-      fieldSchema = `v.pipe(v.string(), v.nonEmpty('Please enter a valid phone number.'))`;
+      fieldSchema = field.required ? `v.pipe(v.string(), v.nonEmpty('Please enter a valid phone number.'))` : `v.optional(v.string())`;
     } else if (field.type === 'tags-input') {
-      fieldSchema = `v.pipe(v.array(v.string()), v.minLength(1, 'Please add at least one tag.'))`;
+      const minTags = field.required ? `, v.minLength(1, 'Please add at least one tag.')` : '';
+      fieldSchema = mode === 'remote'
+        ? `v.pipe(${field.required ? 'v.string()' : "v.optional(v.string(), '')"}, v.transform(${parseTags})${minTags})`
+        : field.required ? `v.pipe(v.array(v.string())${minTags})` : `v.optional(v.array(v.string()), [])`;
     } else if (isMultiChoice) {
       fieldSchema = field.required
         ? `v.pipe(v.array(v.string()), v.minLength(1, 'This field is required.'))`
         : `v.optional(v.array(v.string()), [])`;
     } else if (field.type === 'file') {
-      fieldSchema = `v.optional(v.array(v.any()))`;
+      fieldSchema = field.required ? `v.pipe(v.array(v.file()), v.minLength(1, 'Please select a file.'))` : `v.optional(v.array(v.file()), [])`;
     } else if (field.type === 'location-input') {
-      schema += `  country: v.pipe(v.string(), v.nonEmpty('Please select a country.')),\n`;
-      schema += `  state: v.optional(v.string()),\n`;
+      const [country, state] = getLocationKeys(field);
+      schema += `  ${country}: ${field.required ? "v.pipe(v.string(), v.nonEmpty('Please select a country.'))" : 'v.optional(v.string())'},\n`;
+      schema += `  ${state}: v.optional(v.string()),\n`;
       return;
     }
 
@@ -196,8 +210,8 @@ function generateValibotSchema(fields: InputTypeV2[]): string {
 }
 
 // Generate ArkType schema
-function generateArkTypeSchema(fields: InputTypeV2[]): string {
-  let schema = `import { type } from 'arktype';\n\nexport const schema = type({\n`;
+function generateArkTypeSchema(fields: InputTypeV2[], mode: ModeType): string {
+  let schema = `import { scope } from 'arktype';\n\nconst formScope = scope({}, { exactOptionalPropertyTypes: false });\n\nexport const schema = formScope.type({\n`;
 
   fields.forEach(field => {
     if (field.type === 'h1' || field.type === 'h2' || field.type === 'h3' || field.type === 'desc' || field.type === 'separator') {
@@ -205,83 +219,125 @@ function generateArkTypeSchema(fields: InputTypeV2[]): string {
     }
 
     const isMultiChoice = (field.type === 'select' || field.type === 'combobox') && Boolean(field.multiple);
-    let fieldSchema = `"string >= 1"`;
+    let optional = !field.required && field.type !== 'boolean';
+    let fieldSchema = field.required ? `"string >= 1"` : `"string"`;
 
     if (field.type === 'number' || field.type === 'slider') {
-      fieldSchema = `"number"`;
+      fieldSchema = field.type === 'slider' ? `"${field.min ?? 0} <= number <= ${field.max ?? 100}"` : `"number"`;
     } else if (field.type === 'boolean') {
-      fieldSchema = `"boolean"`;
+      fieldSchema = !field.required ? `"boolean = false"` : mode !== 'superforms'
+        ? `"true"`
+        : `formScope.type("boolean").narrow((value): boolean => value)`;
     } else if (field.type === 'email') {
-      fieldSchema = `"string.email"`;
+      fieldSchema = field.required ? `${emailPattern}` : `[${emailPattern}, '|', "''"]`;
     } else if (field.type === 'date-picker') {
-      fieldSchema = `"string >= 1"`;
+      fieldSchema = field.required ? `"string >= 1"` : `"string"`;
     } else if (field.type === 'input-otp') {
-      fieldSchema = `"string == 6"`;
+      fieldSchema = field.required ? `/^\\d{6}$/` : `/^(?:\\d{6})?$/`;
     } else if (field.type === 'phone') {
-      fieldSchema = `"string >= 1"`;
+      fieldSchema = field.required ? `"string >= 1"` : `"string"`;
     } else if (field.type === 'tags-input') {
-      fieldSchema = `"string[] >= 1"`;
+      const tags = field.required ? `"string[] >= 1"` : `"string[]"`;
+      fieldSchema = mode === 'remote'
+        ? `formScope.type("string").pipe(${parseTags}, formScope.type(${tags}))${field.required ? '' : '.default("")'}`
+        : field.required ? tags : `formScope.type(${tags}).default(() => [])`;
+      optional = false;
     } else if (isMultiChoice) {
-      fieldSchema = field.required ? `"string[] >= 1"` : `"string[]?"`;
+      fieldSchema = field.required ? `"string[] >= 1"` : `formScope.type("string[]").default(() => [])`;
+      optional = false;
     } else if (field.type === 'file') {
-      fieldSchema = `"unknown[]?"`;
+      fieldSchema = field.required ? `"File[] >= 1"` : `formScope.type("File[]").default(() => [])`;
+      optional = false;
     } else if (field.type === 'location-input') {
-      schema += `  country: "string >= 1",\n`;
-      schema += `  state: "string?",\n`;
+      const [country, state] = getLocationKeys(field);
+      schema += field.required ? `  ${country}: "string >= 1",\n` : `  "${country}?": "string",\n`;
+      schema += `  "${state}?": "string",\n`;
       return;
     }
 
-    if (!field.required && field.type !== 'boolean') {
-      if (isMultiChoice || field.type === 'tags-input') {
-        fieldSchema = `"string[]?"`;
-      } else if (field.type !== 'file') {
-        fieldSchema = `"string | undefined"`;
-      }
-    }
-
-    schema += `  ${field.named_id || 'field'}: ${fieldSchema},\n`;
+    schema += `  ${JSON.stringify((field.named_id || 'field') + (optional ? '?' : ''))}: ${fieldSchema},\n`;
   });
 
-  schema += `});`;
-  return schema;
+  return `${schema}});`;
 }
 
 // Generate schema based on type
-export function generateSchema(fields: InputTypeV2[], schemaType: SchemaType): string {
+const parseTags = `(value) => (value ?? '').split(',').map((tag) => tag.trim()).filter(Boolean)`;
+
+export function generateSchema(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType = 'superforms'): string {
   switch (schemaType) {
     case 'zod':
-      return generateZodSchema(fields);
+      return generateZodSchema(fields, mode);
+    case 'zod3':
+      return generateZodSchema(fields, mode, true);
     case 'valibot':
-      return generateValibotSchema(fields);
+      return generateValibotSchema(fields, mode);
     case 'arktype':
-      return generateArkTypeSchema(fields);
+      return generateArkTypeSchema(fields, mode);
     default:
-      return generateZodSchema(fields);
+      return generateZodSchema(fields, mode);
   }
 }
 
 // Generate Superforms server code
-export function generateSuperformsServer(schemaType: SchemaType): string {
+export function generateSuperformsServer(schemaType: SchemaType, fields: InputTypeV2[] = []): string {
   const adapter = getServerAdapter(schemaType);
+  const adapterOptions = schemaType === 'arktype' ? `, {
+  defaults: ${JSON.stringify(getArkTypeDefaults(fields), null, 2).replace(/\n/g, '\n  ')},
+  jsonSchema: schema.toJsonSchema({
+    fallback: {
+      proto: ({ base }) => ({ ...base, type: 'string', format: 'binary' }),
+      default: ({ base }) => base
+    }
+  })
+}` : '';
+  const clearPasswords = fields.filter(field => field.type === 'password')
+    .map(field => `    form.data.${field.named_id} = '';\n`).join('');
   return `import type { Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { ${adapter} } from 'sveltekit-superforms/adapters';
 import { schema } from './schema';
 
+const adapter = ${adapter}(schema${adapterOptions});
+
 export const load: PageServerLoad = async () => {
-  return { form: await superValidate(${adapter}(schema)) };
+  return { form: await superValidate(adapter) };
 };
 
 export const actions: Actions = {
   default: async ({ request }) => {
-    const form = await superValidate(request, ${adapter}(schema));
-    if (!form.valid) {
+    const form = await superValidate(request, adapter);
+    // If form.valid is true, save form.data here before returning the form.
+${clearPasswords}    if (!form.valid) {
       return fail(400, { form });
     }
     return message(form, 'Form submitted successfully!');
   }
 };`;
+}
+
+function getArkTypeDefaults(fields: InputTypeV2[]) {
+  const defaults: Record<string, string | number | boolean | []> = {};
+  for (const field of fields) {
+    if (isDisplayElement(field.type)) continue;
+    const name = field.named_id || 'field';
+    if (field.type === 'location-input') {
+      const [country, state] = getLocationKeys(field);
+      defaults[country] = '';
+      defaults[state] = '';
+    } else if (field.type === 'boolean') {
+      defaults[name] = false;
+    } else if (field.type === 'file' || field.type === 'tags-input' ||
+      ((field.type === 'select' || field.type === 'combobox') && field.multiple)) {
+      defaults[name] = [];
+    } else if (field.type === 'number' || field.type === 'slider') {
+      if (field.required || field.type === 'slider') defaults[name] = field.min ?? 0;
+    } else {
+      defaults[name] = '';
+    }
+  }
+  return defaults;
 }
 
 // Generate Superforms client code with Field component
@@ -290,8 +346,10 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   const fields = rows.flatMap(r => r.fields);
   const uniqueImports = getUniqueImports(fields);
 
+  const fileFields = fields.filter(field => field.type === 'file');
+
   let code = `<script lang="ts">
-  import { superForm } from 'sveltekit-superforms';
+  import { superForm${fileFields.length ? ', filesProxy' : ''} } from 'sveltekit-superforms';
   import { ${adapter} } from 'sveltekit-superforms/adapters';
   import type { PageData } from './$types';
   import { schema } from './schema';
@@ -302,7 +360,7 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   import { Button } from '#lib/components/ui/button/index.ts';`;
 
   // Add component-specific imports
-  if (uniqueImports.has('Input')) {
+  if (uniqueImports.has('Input') || fileFields.length > 0) {
     code += `\n  import { Input } from '#lib/components/ui/input/index.ts';`;
   }
   if (uniqueImports.has('Textarea')) {
@@ -323,15 +381,6 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   if (uniqueImports.has('Slider')) {
     code += `\n  import { Slider } from '#lib/components/ui/slider/index.ts';`;
   }
-  if (uniqueImports.has('DatePicker')) {
-    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
-    code += `\n  import { Calendar as CalendarPrimitive } from 'bits-ui';`;
-    code += `\n  import * as Calendar from '#lib/components/ui/calendar/index.ts';`;
-    code += `\n  import * as Select from '#lib/components/ui/select/index.ts';`;
-    code += `\n  import CalendarIcon from '@lucide/svelte/icons/calendar';`;
-    code += `\n  import { buttonVariants } from '#lib/components/ui/button/index.ts';`;
-    code += `\n  import { CalendarDate, type DateValue, getLocalTimeZone, today, DateFormatter } from '@internationalized/date';`;
-  }
   if (uniqueImports.has('InputOTP')) {
     code += `\n  import * as InputOTP from '#lib/components/ui/input-otp/index.ts';`;
     code += `\n  import { REGEXP_ONLY_DIGITS } from 'bits-ui';`;
@@ -342,19 +391,6 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
     code += `\n  import Check from '@lucide/svelte/icons/check';`;
     code += `\n  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';`;
     code += `\n  import { cn } from '#lib/utils.ts';`;
-    code += `\n  import { tick } from 'svelte';`;
-  }
-  if (uniqueImports.has('FileDropZone')) {
-    code += `\n  import { toast } from 'svelte-sonner';`;
-    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '#lib/components/ui/file-drop-zone/index.ts';`;
-    code += `\n  import { fly, slide } from 'svelte/transition';`;
-    code += `\n  import Trash2 from '@lucide/svelte/icons/trash-2';`;
-  }
-  if (uniqueImports.has('PhoneInput')) {
-    code += `\n  import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';`;
-  }
-  if (uniqueImports.has('LocationInput')) {
-    code += `\n  import LocationSelector from '#lib/components/templates/comps/location-input/LocationSelector.svelte';`;
   }
   if (uniqueImports.has('TagsInput')) {
     code += `\n  import TagsInput from '#lib/components/ui/tags-input/tags-input.svelte';`;
@@ -364,25 +400,24 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
 
   let { data }: { data: PageData } = $props();
 
-  const { form: formData, errors, enhance, message } = superForm(
+  const { form: formData, errors, enhance, message, submitting } = superForm(
     untrack(() => data.form),
     { validators: ${adapter}(schema) }
   );`;
 
+  fileFields.forEach((field, index) => {
+    code += `\n  const files${index} = filesProxy(formData, ${JSON.stringify(field.named_id || 'field')});`;
+  });
+
   // Add state variables for components that need them
-  const hasLocationInput = fields.some(f => f.type === 'location-input');
-  const hasCombobox = fields.some(f => f.type === 'combobox');
+  const comboboxFields = fields.filter(field => field.type === 'combobox');
   const multiChoiceFields = fields.filter(
-    f => (f.type === 'select' || f.type === 'combobox') && Boolean(f.multiple)
+    f => f.type === 'tags-input' || ((f.type === 'select' || f.type === 'combobox') && Boolean(f.multiple))
   );
 
-  if (hasLocationInput) {
-    code += `\n\n  // Location selector state\n  let selectedCountry = $state(null);\n  let selectedState = $state(null);`;
-  }
-
-  if (hasCombobox) {
-    code += `\n\n  // Combobox popover state\n  let comboOpen = $state(false);\n  let triggerRef = $state<HTMLElement | null>(null);`;
-  }
+  comboboxFields.forEach(field => {
+    code += `\n  let ${field.named_id || 'field'}Open = $state(false);`;
+  });
 
   if (multiChoiceFields.length > 0) {
     code += `\n\n  // Initialize multi-select fields\n`;
@@ -396,10 +431,10 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
 <\/script>
 
 {#if $message}
-  <p class="text-emerald-500 text-sm mb-4">{$message}</p>
+  <p role="status" class="text-emerald-500 text-sm mb-4">{$message}</p>
 {/if}
 
-<form method="POST" use:enhance class="space-y-4">
+<form method="POST"${fileFields.length ? ' enctype="multipart/form-data"' : ''} use:enhance class="space-y-4">
   <Field.Group>
 `;
 
@@ -407,32 +442,37 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   rows.forEach(row => {
     if (row.fields.length > 1) {
       // Side-by-side layout
-      code += `    <div class="grid grid-cols-2 gap-4">\n`;
+      code += `    <div class="grid gap-4 sm:grid-cols-2">\n`;
       row.fields.forEach(field => {
         code += `      <div>\n`;
         // Add extra indentation for side-by-side fields
-        const fieldCode = generateFieldCode(field).replace(/^    /gm, '        ');
+        const fieldCode = generateFieldCode(field, fileFields.indexOf(field)).replace(/^    /gm, '        ');
         code += fieldCode;
         code += `      </div>\n`;
       });
       code += `    </div>\n`;
     } else if (row.fields.length === 1) {
       // Single field - full width
-      code += generateFieldCode(row.fields[0]);
+      code += generateFieldCode(row.fields[0], fileFields.indexOf(row.fields[0]));
     }
   });
 
   code += `  </Field.Group>
 
-  <Button type="submit">Submit</Button>
+  <Button type="submit" disabled={$submitting}>{$submitting ? 'Submitting…' : 'Submit'}</Button>
 </form>`;
 
   return code;
 }
 
 // Generate code for a single field with Field component wrapper
-function generateFieldCode(field: InputTypeV2): string {
-  const { type, category, named_id, label, description, placeholder } = field;
+function generateFieldCode(field: InputTypeV2, fileIndex: number): string {
+  const { type, category, named_id = 'field' } = field;
+  const label = escapeMarkup(field.label);
+  const description = escapeMarkup(field.description);
+  const placeholder = escapeMarkup(field.placeholder);
+  const feedback = (key = named_id) => `      <Field.Error errors={$errors.${key}?.map((message) => ({ message }))} />`;
+  const invalid = `aria-invalid={Boolean($errors.${named_id}?.length)}`;
 
   // Handle display elements
   if (type === 'h1') {
@@ -452,19 +492,19 @@ function generateFieldCode(field: InputTypeV2): string {
   }
 
   // Text-based inputs (text, email, password, number)
-  if (type === 'text' || type === 'email' || type === 'password' || type === 'number') {
+  if (['text', 'email', 'password', 'number', 'date-picker', 'phone'].includes(type)) {
+    const inputType = type === 'date-picker' ? 'date' : type === 'phone' ? 'tel' : type;
     return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
+      <Field.Label for="${named_id}">${label}</Field.Label>
       <Input
-        type="${type}"
+        type="${inputType}"
         id="${named_id}"
         name="${named_id}"
         placeholder="${placeholder}"
         bind:value={$formData.${named_id}}
+        ${invalid}
       />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -473,16 +513,15 @@ function generateFieldCode(field: InputTypeV2): string {
   // Textarea
   if (type === 'textarea') {
     return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
+      <Field.Label for="${named_id}">${label}</Field.Label>
       <Textarea
         id="${named_id}"
         name="${named_id}"
         placeholder="${placeholder}"
         bind:value={$formData.${named_id}}
+        ${invalid}
       />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -492,14 +531,16 @@ function generateFieldCode(field: InputTypeV2): string {
   if (type === 'boolean' && category === 'switch') {
     return `    <Field.Field orientation="horizontal">
       <Field.Content>
-        <Field.Label>${label}</Field.Label>
+        <Field.Label for="${named_id}">${label}</Field.Label>
         <Field.Description>${description}</Field.Description>
       </Field.Content>
       <Switch
         id="${named_id}"
         name="${named_id}"
         bind:checked={$formData.${named_id}}
+        ${invalid}
       />
+${feedback()}
     </Field.Field>
 `;
   }
@@ -511,44 +552,37 @@ function generateFieldCode(field: InputTypeV2): string {
         id="${named_id}"
         name="${named_id}"
         bind:checked={$formData.${named_id}}
+        ${invalid}
       />
       <Field.Content>
-        <Field.Label>${label}</Field.Label>
+        <Field.Label for="${named_id}">${label}</Field.Label>
         <Field.Description>${description}</Field.Description>
       </Field.Content>
+${feedback()}
     </Field.Field>
 `;
   }
 
   // Select
   if (type === 'select') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
+    const options = getOptions(field);
 
     const optionsCode = options.map(opt =>
-      `          <Select.Item value="${opt.value}">${opt.label}</Select.Item>`
+      `          <Select.Item value="${escapeMarkup(opt.value)}" label="${escapeMarkup(opt.label)}">${escapeMarkup(opt.label)}</Select.Item>`
     ).join('\n');
 
     const selectType = field.multiple ? 'multiple' : 'single';
-    const hiddenInputs = field.multiple
-      ? `      {#each $formData.${named_id} as v (v)}\n        <input type=\"hidden\" name=\"${named_id}\" value={v} />\n      {/each}\n`
-      : '';
-
     return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
+      <Field.Label for="${named_id}">${label}</Field.Label>
       <Select.Root type="${selectType}" name="${named_id}" bind:value={$formData.${named_id}}>
-        <Select.Trigger>
-          <Select.Value placeholder="${placeholder}" />
+        <Select.Trigger id="${named_id}" ${invalid}>
+          {[$formData.${named_id}].flat().map((value) => (${JSON.stringify(options)}).find((option) => option.value === value)?.label).filter(Boolean).join(', ') || ${JSON.stringify(field.placeholder || 'Select an option')}}
         </Select.Trigger>
         <Select.Content>
 ${optionsCode}
         </Select.Content>
       </Select.Root>
-${hiddenInputs}
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -556,14 +590,12 @@ ${hiddenInputs}
 
   // Radio Group
   if (type === 'radio') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
+    const options = getOptions(field);
 
-    const radioItemsCode = options.map(opt =>
+    const radioItemsCode = options.map((opt, index) =>
       `        <Field.Field orientation="horizontal">
-          <RadioGroup.Item value="${opt.value}" />
-          <Field.Label>${opt.label}</Field.Label>
+          <RadioGroup.Item id="${named_id}-${index}" value="${escapeMarkup(opt.value)}" />
+          <Field.Label for="${named_id}-${index}">${escapeMarkup(opt.label)}</Field.Label>
         </Field.Field>`
     ).join('\n');
 
@@ -573,9 +605,7 @@ ${hiddenInputs}
       <RadioGroup.Root name="${named_id}" bind:value={$formData.${named_id}}>
 ${radioItemsCode}
       </RadioGroup.Root>
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
     </Field.Set>
 `;
   }
@@ -585,73 +615,15 @@ ${radioItemsCode}
     return `    <Field.Field>
       <Field.Label>${label}: {$formData.${named_id}}</Field.Label>
       <Slider
+        type="single"
         name="${named_id}"
-        min={${field.min || 0}}
-        max={${field.max || 100}}
+        min={${field.min ?? 0}}
+        max={${field.max ?? 100}}
         bind:value={$formData.${named_id}}
+        ${invalid}
       />
       <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Date Picker
-  if (type === 'date-picker') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <Popover.Root>
-        <Popover.Trigger
-          class={[buttonVariants({ variant: 'outline' }), 'w-full justify-start pl-4 text-left font-normal', !$formData.${named_id} && 'text-muted-foreground']}
-        >
-          {$formData.${named_id} || '${placeholder || 'Pick a date'}'}
-          <CalendarIcon class="ml-auto h-4 w-4 opacity-50" />
-        </Popover.Trigger>
-        <Popover.Content class="w-auto p-0" side="bottom">
-          <CalendarPrimitive.Root
-            type="single"
-            bind:value={dateValue}
-            onValueChange={(v) => { $formData.${named_id} = v?.toString() || ''; }}
-            class="rounded-md border p-3"
-          >
-            {#snippet children({ months, weekdays })}
-              <Calendar.Header>
-                <Calendar.Heading />
-                <Calendar.PrevButton />
-                <Calendar.NextButton />
-              </Calendar.Header>
-              <Calendar.Months>
-                {#each months as month}
-                  <Calendar.Grid>
-                    <Calendar.GridHead>
-                      <Calendar.GridRow>
-                        {#each weekdays as day}
-                          <Calendar.HeadCell>{day}</Calendar.HeadCell>
-                        {/each}
-                      </Calendar.GridRow>
-                    </Calendar.GridHead>
-                    <Calendar.GridBody>
-                      {#each month.weeks as week}
-                        <Calendar.GridRow>
-                          {#each week as day}
-                            <Calendar.Cell {day} month={month.value}>
-                              <Calendar.Day />
-                            </Calendar.Cell>
-                          {/each}
-                        </Calendar.GridRow>
-                      {/each}
-                    </Calendar.GridBody>
-                  </Calendar.Grid>
-                {/each}
-              </Calendar.Months>
-            {/snippet}
-          </CalendarPrimitive.Root>
-        </Popover.Content>
-      </Popover.Root>
-      <input type="hidden" name="${named_id}" bind:value={$formData.${named_id}} />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
-      <Field.Description>${description}</Field.Description>
+${feedback()}
     </Field.Field>
 `;
   }
@@ -659,11 +631,12 @@ ${radioItemsCode}
   // Input OTP
   if (type === 'input-otp') {
     return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
+      <Field.Label for="${named_id}">${label}</Field.Label>
       <InputOTP.Root
         maxlength={6}
         name="${named_id}"
         bind:value={$formData.${named_id}}
+        ${invalid}
         pattern={REGEXP_ONLY_DIGITS}
       >
         {#snippet children({ cells })}
@@ -680,9 +653,7 @@ ${radioItemsCode}
           </InputOTP.Group>
         {/snippet}
       </InputOTP.Root>
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -690,9 +661,7 @@ ${radioItemsCode}
 
   // Combobox
   if (type === 'combobox') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
+    const options = getOptions(field);
 
     const optionsArrayCode = JSON.stringify(options, null, 2)
       .split('\n')
@@ -708,11 +677,11 @@ ${radioItemsCode}
         .filter((opt) => selectedValues.includes(opt.value))
         .map((opt) => opt.label)
         .join(', ')}
-      <Popover.Root bind:open={comboOpen}>
-        <Popover.Trigger bind:ref={triggerRef}>
+      <Popover.Root bind:open={${named_id}Open}>
+        <Popover.Trigger>
           {#snippet child({ props })}
-            <Button variant="outline" class="w-full justify-between" {...props} role="combobox">
-              {selectedValues.length > 0 ? selectedLabels : '${placeholder || 'Select...'}'}
+            <Button variant="outline" class="w-full justify-between" {...props} role="combobox" type="button" ${invalid}>
+              {selectedValues.length > 0 ? selectedLabels : ${JSON.stringify(field.placeholder || 'Select...')}}
               <ChevronsUpDown class="opacity-50" />
             </Button>
           {/snippet}
@@ -745,9 +714,7 @@ ${radioItemsCode}
       {#each $formData.${named_id} as v (v)}
         <input type="hidden" name="${named_id}" value={v} />
       {/each}
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -756,11 +723,11 @@ ${radioItemsCode}
     return `    <Field.Field>
       <Field.Label>${label}</Field.Label>
       {@const options = ${optionsArrayCode}}
-      <Popover.Root bind:open={comboOpen}>
-        <Popover.Trigger bind:ref={triggerRef}>
+      <Popover.Root bind:open={${named_id}Open}>
+        <Popover.Trigger>
           {#snippet child({ props })}
-            <Button variant="outline" class="w-full justify-between" {...props} role="combobox">
-              {$formData.${named_id} || '${placeholder || 'Select...'}'}
+            <Button variant="outline" class="w-full justify-between" {...props} role="combobox" type="button" ${invalid}>
+              {$formData.${named_id} || ${JSON.stringify(field.placeholder || 'Select...')}}
               <ChevronsUpDown class="opacity-50" />
             </Button>
           {/snippet}
@@ -774,7 +741,7 @@ ${radioItemsCode}
                 {#each options as option}
                   <Command.Item
                     value={option.value}
-                    onSelect={() => { $formData.${named_id} = option.value; comboOpen = false; }}
+                    onSelect={() => { $formData.${named_id} = option.value; ${named_id}Open = false; }}
                   >
                     <Check class={cn($formData.${named_id} !== option.value && 'text-transparent')} />
                     {option.label}
@@ -786,73 +753,35 @@ ${radioItemsCode}
         </Popover.Content>
       </Popover.Root>
       <input type="hidden" name="${named_id}" bind:value={$formData.${named_id}} />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
   }
 
-  // File Input
   if (type === 'file') {
     return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <FileDropZone
-        onUpload={handleFileUpload}
-        onFileRejected={handleFileRejected}
-        maxFileSize={10 * MEGABYTE}
-        accept="image/*"
-        maxFiles={4}
-        class="mt-1"
-      />
-      {#if uploadedFiles.length > 0}
-        <div class="mt-2 space-y-2">
-          {#each uploadedFiles as file, i}
-            <div class="flex items-center justify-between p-2 border rounded" transition:slide>
-              <span class="text-sm truncate">{file.name} ({displaySize(file.size)})</span>
-              <Button variant="ghost" size="sm" onclick={() => removeFile(i)}>
-                <Trash2 class="h-4 w-4" />
-              </Button>
-            </div>
-          {/each}
-        </div>
-      {/if}
+      <Field.Label for="${named_id}">${label}</Field.Label>
+      <Input type="file" id="${named_id}" name="${named_id}" multiple bind:files={$files${fileIndex}} ${invalid} />
       <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Phone Input
-  if (type === 'phone') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <PhoneInput
-        country="IN"
-        name="${named_id}"
-        placeholder="${placeholder || 'Enter phone number'}"
-        bind:value={$formData.${named_id}}
-      />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
-      <Field.Description>${description}</Field.Description>
+${feedback()}
     </Field.Field>
 `;
   }
 
   // Location Input
   if (type === 'location-input') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <LocationSelector bind:selectedCountry bind:selectedState />
-      <input type="hidden" name="country" value={selectedCountry?.name || ''} />
-      <input type="hidden" name="state" value={selectedState?.name || ''} />
-      {#if $errors.country}
-        <Field.Error>{$errors.country}</Field.Error>
-      {/if}
+    const [country, state] = getLocationKeys(field);
+    return `    <Field.Set>
+      <Field.Legend>${label}</Field.Legend>
       <Field.Description>${description}</Field.Description>
-    </Field.Field>
+      <Field.Label for="${country}">Country</Field.Label>
+      <Input id="${country}" name="${country}" bind:value={$formData.${country}} aria-invalid={Boolean($errors.${country}?.length)} />
+${feedback(country)}
+      <Field.Label for="${state}">State</Field.Label>
+      <Input id="${state}" name="${state}" bind:value={$formData.${state}} aria-invalid={Boolean($errors.${state}?.length)} />
+${feedback(state)}
+    </Field.Set>
 `;
   }
 
@@ -863,11 +792,12 @@ ${radioItemsCode}
       <TagsInput
         placeholder="${placeholder || 'Add tag...'}"
         bind:value={$formData.${named_id}}
+        ${invalid}
       />
-      <input type="hidden" name="${named_id}" value={JSON.stringify($formData.${named_id})} />
-      {#if $errors.${named_id}}
-        <Field.Error>{$errors.${named_id}}</Field.Error>
-      {/if}
+      {#each $formData.${named_id} as tag (tag)}
+        <input type="hidden" name="${named_id}" value={tag} />
+      {/each}
+${feedback()}
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
@@ -876,462 +806,151 @@ ${radioItemsCode}
   // Default fallback for unsupported types
   return `    <!-- ${type} field: ${label} - Add custom implementation -->
     <Field.Field>
-      <Field.Label>${label}</Field.Label>
+      <Field.Label for="${named_id}">${label}</Field.Label>
       <Input
         id="${named_id}"
         name="${named_id}"
         placeholder="${placeholder}"
         bind:value={$formData.${named_id}}
+        ${invalid}
       />
       <Field.Description>${description}</Field.Description>
     </Field.Field>
 `;
 }
 
-// Generate Remote Functions server code
-export function generateRemoteServer(schemaType: SchemaType): string {
+// Generate the plain SvelteKit export
+export function generateRemoteServer(): string {
   return `import { form } from '$app/server';
 import { schema } from './schema';
 
-export const submitForm = form(schema, async (data) => {
-  // Handle form submission
-  console.log('Form data:', data);
-
-  // Return success or error
-  return { success: true, message: 'Form submitted successfully!' };
+export const submitForm = form(schema, async (_data) => {
+  // Save the validated data here.
+  return { message: 'Form submitted successfully!' };
 });`;
 }
 
-// Generate Remote Functions client code with Field component
 export function generateRemoteClient(rows: FieldRow[]): string {
-  const fields = rows.flatMap(r => r.fields);
-  const uniqueImports = getUniqueImports(fields);
+  const markup = rows.map(row => {
+    const fields = row.fields.map(generateRemoteFieldCode).join('\n');
+    if (row.fields.length < 2) return fields;
+    return `  <div class="form-row">
+${fields.split('\n').map(line => '  ' + line).join('\n')}
+  </div>`;
+  }).join('\n\n');
 
-  let code = `<script lang="ts">
-  import { submitForm } from './data.remote';
-  // Field Components
-  import * as Field from '#lib/components/ui/field/index.ts';
-  // UI Components
-  import { Button } from '#lib/components/ui/button/index.ts';`;
+  const layout = rows.some(row => row.fields.length > 1) ? `
 
-  // Add component-specific imports
-  if (uniqueImports.has('Input')) {
-    code += `\n  import { Input } from '#lib/components/ui/input/index.ts';`;
-  }
-  if (uniqueImports.has('Textarea')) {
-    code += `\n  import { Textarea } from '#lib/components/ui/textarea/index.ts';`;
-  }
-  if (uniqueImports.has('Switch')) {
-    code += `\n  import { Switch } from '#lib/components/ui/switch/index.ts';`;
-  }
-  if (uniqueImports.has('Checkbox')) {
-    code += `\n  import { Checkbox } from '#lib/components/ui/checkbox/index.ts';`;
-  }
-  if (uniqueImports.has('Select')) {
-    code += `\n  import * as Select from '#lib/components/ui/select/index.ts';`;
-  }
-  if (uniqueImports.has('RadioGroup')) {
-    code += `\n  import * as RadioGroup from '#lib/components/ui/radio-group/index.ts';`;
-  }
-  if (uniqueImports.has('Slider')) {
-    code += `\n  import { Slider } from '#lib/components/ui/slider/index.ts';`;
-  }
-  if (uniqueImports.has('DatePicker')) {
-    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
-    code += `\n  import { Calendar as CalendarPrimitive } from 'bits-ui';`;
-    code += `\n  import * as Calendar from '#lib/components/ui/calendar/index.ts';`;
-    code += `\n  import CalendarIcon from '@lucide/svelte/icons/calendar';`;
-    code += `\n  import { buttonVariants } from '#lib/components/ui/button/index.ts';`;
-    code += `\n  import { CalendarDate, type DateValue, getLocalTimeZone, today, DateFormatter } from '@internationalized/date';`;
-  }
-  if (uniqueImports.has('InputOTP')) {
-    code += `\n  import * as InputOTP from '#lib/components/ui/input-otp/index.ts';`;
-    code += `\n  import { REGEXP_ONLY_DIGITS } from 'bits-ui';`;
-  }
-  if (uniqueImports.has('Combobox')) {
-    code += `\n  import * as Popover from '#lib/components/ui/popover/index.ts';`;
-    code += `\n  import * as Command from '#lib/components/ui/command/index.ts';`;
-    code += `\n  import Check from '@lucide/svelte/icons/check';`;
-    code += `\n  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';`;
-    code += `\n  import { cn } from '#lib/utils.ts';`;
-    code += `\n  import { tick } from 'svelte';`;
-  }
-  if (uniqueImports.has('FileDropZone')) {
-    code += `\n  import { toast } from 'svelte-sonner';`;
-    code += `\n  import { displaySize, FileDropZone, MEGABYTE, type FileDropZoneProps } from '#lib/components/ui/file-drop-zone/index.ts';`;
-    code += `\n  import { fly, slide } from 'svelte/transition';`;
-    code += `\n  import Trash2 from '@lucide/svelte/icons/trash-2';`;
-  }
-  if (uniqueImports.has('PhoneInput')) {
-    code += `\n  import PhoneInput from '#lib/components/ui/phone-input/phone-input.svelte';`;
-  }
-  if (uniqueImports.has('LocationInput')) {
-    code += `\n  import LocationSelector from '#lib/components/templates/comps/location-input/LocationSelector.svelte';`;
-  }
-  if (uniqueImports.has('TagsInput')) {
-    code += `\n  import TagsInput from '#lib/components/ui/tags-input/tags-input.svelte';`;
+<style>
+  .form-row {
+    display: grid;
+    gap: 1rem;
   }
 
-  // Add state variables for components that need them
-  const hasLocationInput = fields.some(f => f.type === 'location-input');
-
-  if (hasLocationInput) {
-    code += `\n\n  // Location selector state\n  let selectedCountry = $state(null);\n  let selectedState = $state(null);`;
-  }
-
-  code += `
-<\/script>
-
-<form {...submitForm} class="space-y-4">
-  <Field.Group>
-`;
-
-  // Generate code for each row, handling side-by-side layout
-  rows.forEach(row => {
-    if (row.fields.length > 1) {
-      // Side-by-side layout
-      code += `    <div class="grid grid-cols-2 gap-4">\n`;
-      row.fields.forEach(field => {
-        code += `      <div>\n`;
-        // Add extra indentation for side-by-side fields
-        const fieldCode = generateRemoteFieldCode(field).replace(/^    /gm, '        ');
-        code += fieldCode;
-        code += `      </div>\n`;
-      });
-      code += `    </div>\n`;
-    } else if (row.fields.length === 1) {
-      // Single field - full width
-      code += generateRemoteFieldCode(row.fields[0]);
+  @media (min-width: 40rem) {
+    .form-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  });
+  }
+</style>` : '';
 
-  code += `  </Field.Group>
+  return `<script lang="ts">
+  import { submitForm } from './form.remote';
+</script>
 
-  <Button type="submit">Submit</Button>
-</form>`;
+<form {...submitForm}>
+${markup}
 
-  return code;
+  <button type="submit" disabled={submitForm.pending > 0}>
+    {submitForm.pending ? 'Submitting…' : 'Submit'}
+  </button>
+</form>
+
+{#if submitForm.result}
+  <p role="status">{submitForm.result.message}</p>
+{/if}${layout}`;
 }
 
-// Generate code for a single field in Remote mode (no binding, uses native form)
 function generateRemoteFieldCode(field: InputTypeV2): string {
-  const { type, category, named_id, label, description, placeholder } = field;
+  const name = field.named_id || 'field';
+  const label = escapeMarkup(field.label);
+  const description = escapeMarkup(field.description);
+  const placeholder = escapeMarkup(field.placeholder);
+  const { type } = field;
 
-  // Handle display elements
-  if (type === 'h1') {
-    return `    <h1 class="text-2xl font-bold">${label}</h1>\n`;
+  if (type === 'h1' || type === 'h2' || type === 'h3') {
+    return `  <${type}>${label}</${type}>`;
   }
-  if (type === 'h2') {
-    return `    <h2 class="text-xl font-semibold">${label}</h2>\n`;
-  }
-  if (type === 'h3') {
-    return `    <h3 class="text-lg font-medium">${label}</h3>\n`;
-  }
-  if (type === 'desc') {
-    return `    <p class="text-muted-foreground text-sm">${label}</p>\n`;
-  }
-  if (type === 'separator') {
-    return `    <Field.Separator />\n`;
-  }
+  if (type === 'desc') return `  <p>${label || description}</p>`;
+  if (type === 'separator') return '  <hr />';
 
-  // Text-based inputs (text, email, password, number)
-  if (type === 'text' || type === 'email' || type === 'password' || type === 'number') {
-    return `    <Field.Field>
-      <Field.Label for="${named_id}">${label}</Field.Label>
-      <Input
-        type="${type}"
-        id="${named_id}"
-        name="${named_id}"
-        placeholder="${placeholder}"
-      />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
+  const flags = `${field.required && type !== 'radio' ? ' required' : ''}${field.disabled ? ' disabled' : ''}`;
+  const attributes = `id="${escapeMarkup(name)}"${flags}${placeholder ? ` placeholder="${placeholder}"` : ''}`;
+  const feedback = (key: string) => `    {#each submitForm.fields[${JSON.stringify(key)}].issues() ?? [] as issue, index (index)}
+      <p role="alert">{issue.message}</p>
+    {/each}`;
+  const hint = description ? `    <p>${description}</p>\n` : '';
+  const fieldAccessor = `submitForm.fields[${JSON.stringify(name)}]`;
 
-  // Textarea
-  if (type === 'textarea') {
-    return `    <Field.Field>
-      <Field.Label for="${named_id}">${label}</Field.Label>
-      <Textarea
-        id="${named_id}"
-        name="${named_id}"
-        placeholder="${placeholder}"
-      />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Switch
-  if (type === 'boolean' && category === 'switch') {
-    return `    <Field.Field orientation="horizontal">
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-      <Switch id="${named_id}" name="${named_id}" />
-    </Field.Field>
-`;
-  }
-
-  // Checkbox
-  if (type === 'boolean' && category === 'checkbox') {
-    return `    <Field.Field orientation="horizontal">
-      <Checkbox id="${named_id}" name="${named_id}" />
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-    </Field.Field>
-`;
-  }
-
-  // Select
-  if (type === 'select') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
-
-    const optionsCode = options.map(opt =>
-      `        <option value="${opt.value}">${opt.label}</option>`
-    ).join('\n');
-
-    const multipleAttr = field.multiple ? ' multiple' : '';
-
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <select class="w-full border rounded-md px-3 py-2 bg-background" name="${named_id}"${multipleAttr}>
-${optionsCode}
-      </select>
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Radio Group
   if (type === 'radio') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
-
-    const radioItemsCode = options.map(opt =>
-      `        <Field.Field orientation="horizontal">
-          <RadioGroup.Item value="${opt.value}" />
-          <Field.Label>${opt.label}</Field.Label>
-        </Field.Field>`
-    ).join('\n');
-
-    return `    <Field.Set>
-      <Field.Legend>${label}</Field.Legend>
-      <Field.Description>${description}</Field.Description>
-      <RadioGroup.Root name="${named_id}">
-${radioItemsCode}
-      </RadioGroup.Root>
-    </Field.Set>
-`;
+    const choices = getOptions(field).map(option => `    <label>
+      <input {...${fieldAccessor}.as('radio', ${JSON.stringify(option.value)})}${field.required ? ' required' : ''} />
+      ${escapeMarkup(option.label)}
+    </label>`).join('\n');
+    return `  <fieldset${field.disabled ? ' disabled' : ''}>
+    <legend>${label}</legend>
+${hint}${choices}
+${feedback(name)}
+  </fieldset>`;
   }
 
-  // Slider
-  if (type === 'slider') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <Slider
-        name="${named_id}"
-        min={${field.min || 0}}
-        max={${field.max || 100}}
-      />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Date Picker
-  if (type === 'date-picker') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <Popover.Root>
-        <Popover.Trigger
-          class={[buttonVariants({ variant: 'outline' }), 'w-full justify-start pl-4 text-left font-normal', !dateValue && 'text-muted-foreground']}
-        >
-          {dateValue || '${placeholder || 'Pick a date'}'}
-          <CalendarIcon class="ml-auto h-4 w-4 opacity-50" />
-        </Popover.Trigger>
-        <Popover.Content class="w-auto p-0" side="bottom">
-          <CalendarPrimitive.Root
-            type="single"
-            bind:value={dateValue}
-            class="rounded-md border p-3"
-          >
-            {#snippet children({ months, weekdays })}
-              <Calendar.Header>
-                <Calendar.Heading />
-                <Calendar.PrevButton />
-                <Calendar.NextButton />
-              </Calendar.Header>
-              <Calendar.Months>
-                {#each months as month}
-                  <Calendar.Grid>
-                    <Calendar.GridHead>
-                      <Calendar.GridRow>
-                        {#each weekdays as day}
-                          <Calendar.HeadCell>{day}</Calendar.HeadCell>
-                        {/each}
-                      </Calendar.GridRow>
-                    </Calendar.GridHead>
-                    <Calendar.GridBody>
-                      {#each month.weeks as week}
-                        <Calendar.GridRow>
-                          {#each week as day}
-                            <Calendar.Cell {day} month={month.value}>
-                              <Calendar.Day />
-                            </Calendar.Cell>
-                          {/each}
-                        </Calendar.GridRow>
-                      {/each}
-                    </Calendar.GridBody>
-                  </Calendar.Grid>
-                {/each}
-              </Calendar.Months>
-            {/snippet}
-          </CalendarPrimitive.Root>
-        </Popover.Content>
-      </Popover.Root>
-      <input type="hidden" name="${named_id}" value={dateValue?.toString() || ''} />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Input OTP
-  if (type === 'input-otp') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <InputOTP.Root
-        maxlength={6}
-        name="${named_id}"
-        bind:value={otpValue}
-        pattern={REGEXP_ONLY_DIGITS}
-      >
-        {#snippet children({ cells })}
-          <InputOTP.Group>
-            {#each cells.slice(0, 3) as cell}
-              <InputOTP.Slot {cell} />
-            {/each}
-          </InputOTP.Group>
-          <InputOTP.Separator />
-          <InputOTP.Group>
-            {#each cells.slice(3, 6) as cell}
-              <InputOTP.Slot {cell} />
-            {/each}
-          </InputOTP.Group>
-        {/snippet}
-      </InputOTP.Root>
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Combobox
-  if (type === 'combobox') {
-    const options = field.options && field.options.length > 0
-      ? field.options
-      : [{ value: 'option1', label: 'Option 1' }, { value: 'option2', label: 'Option 2' }, { value: 'option3', label: 'Option 3' }];
-
-    const optionsCode = options.map(opt =>
-      `        <option value="${opt.value}">${opt.label}</option>`
-    ).join('\n');
-
-    const multipleAttr = field.multiple ? ' multiple' : '';
-
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <select class="w-full border rounded-md px-3 py-2 bg-background" name="${named_id}"${multipleAttr}>
-${optionsCode}
-      </select>
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // File Input
-  if (type === 'file') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <FileDropZone
-        onUpload={handleFileUpload}
-        onFileRejected={handleFileRejected}
-        maxFileSize={10 * MEGABYTE}
-        accept="image/*"
-        maxFiles={4}
-        class="mt-1"
-      />
-      {#if uploadedFiles.length > 0}
-        <div class="mt-2 space-y-2">
-          {#each uploadedFiles as file, i}
-            <div class="flex items-center justify-between p-2 border rounded" transition:slide>
-              <span class="text-sm truncate">{file.name} ({displaySize(file.size)})</span>
-              <Button variant="ghost" size="sm" onclick={() => removeFile(i)}>
-                <Trash2 class="h-4 w-4" />
-              </Button>
-            </div>
-          {/each}
-        </div>
-      {/if}
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Phone Input
-  if (type === 'phone') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <PhoneInput
-        country="IN"
-        name="${named_id}"
-        placeholder="${placeholder || 'Enter phone number'}"
-        bind:value={phoneValue}
-      />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
-  }
-
-  // Location Input
   if (type === 'location-input') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <LocationSelector bind:selectedCountry bind:selectedState />
-      <input type="hidden" name="country" value={selectedCountry?.name || ''} />
-      <input type="hidden" name="state" value={selectedState?.name || ''} />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
+    const [country, state] = getLocationKeys(field);
+    return `  <fieldset${field.disabled ? ' disabled' : ''}>
+    <legend>${label}</legend>
+${hint}    <label>
+      Country
+      <input {...submitForm.fields.${country}.as('text')}${field.required ? ' required' : ''} />
+    </label>
+${feedback(country)}
+    <label>
+      State
+      <input {...submitForm.fields.${state}.as('text')} />
+    </label>
+${feedback(state)}
+  </fieldset>`;
   }
 
-  // Tags Input
-  if (type === 'tags-input') {
-    return `    <Field.Field>
-      <Field.Label>${label}</Field.Label>
-      <TagsInput
-        placeholder="${placeholder || 'Add tag...'}"
-        bind:value={tags}
-      />
-      <input type="hidden" name="${named_id}" value={JSON.stringify(tags)} />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
+  let control: string;
+  if (type === 'select' || type === 'combobox') {
+    const options = getOptions(field).map(option =>
+      `      <option value="${escapeMarkup(option.value)}">${escapeMarkup(option.label)}</option>`).join('\n');
+    const emptyOption = field.multiple ? '' : `      <option value="">${placeholder || 'Select an option'}</option>\n`;
+    control = `<select {...${fieldAccessor}.as('${field.multiple ? 'select multiple' : 'select'}')} id="${escapeMarkup(name)}"${flags}>
+${emptyOption}${options}
+    </select>`;
+  } else if (type === 'textarea' || type === 'tags-input') {
+    const tagsPlaceholder = type === 'tags-input' ? `id="${escapeMarkup(name)}"${flags} placeholder="Separate tags with commas"` : attributes;
+    control = `<textarea {...${fieldAccessor}.as('text')} ${tagsPlaceholder}></textarea>`;
+  } else {
+    const inputType = ({
+      boolean: 'checkbox',
+      'date-picker': 'date',
+      slider: 'range',
+      phone: 'tel',
+      file: 'file multiple'
+    } as Record<string, string>)[type] ?? (['email', 'password', 'number'].includes(type) ? type : 'text');
+    const extra = type === 'input-otp' ? ' inputmode="numeric" maxlength="6" pattern="[0-9]{6}"'
+      : type === 'slider' ? ` min="${field.min ?? 0}" max="${field.max ?? 100}"`
+      : type === 'number' ? ' step="any"' : '';
+    control = `<input {...${fieldAccessor}.as('${inputType}')} ${attributes}${extra} />`;
   }
 
-  // Default fallback
-  return `    <!-- ${type} field: ${label} - Add custom implementation -->
-    <Field.Field>
-      <Field.Label for="${named_id}">${label}</Field.Label>
-      <Input id="${named_id}" name="${named_id}" placeholder="${placeholder}" />
-      <Field.Description>${description}</Field.Description>
-    </Field.Field>
-`;
+  return `  <div>
+    <label for="${escapeMarkup(name)}">${label}</label>
+    ${control}
+${hint}${feedback(name)}
+  </div>`;
 }
 
 // Generate JSON export
@@ -1410,9 +1029,6 @@ function getShadcnComponents(imports: Set<string>): string[] {
       case 'Combobox':
         components.push('popover', 'command');
         break;
-      case 'DatePicker':
-        components.push('popover', 'calendar');
-        break;
     }
   });
 
@@ -1420,73 +1036,40 @@ function getShadcnComponents(imports: Set<string>): string[] {
   return [...new Set(components)];
 }
 
-// Get jsrepo commands for extra components
-function getJsrepoCommands(imports: Set<string>): string[] {
-  const commands: string[] = [];
-
-  imports.forEach(imp => {
-    switch (imp) {
-      case 'FileDropZone':
-        commands.push('jsrepo add github/ieedan/shadcn-svelte-extras/ui/file-drop-zone');
-        break;
-      case 'PhoneInput':
-        commands.push('jsrepo add github/ieedan/shadcn-svelte-extras/ui/phone-input');
-        break;
-      case 'LocationInput':
-        commands.push('jsrepo add github/sikandarjodd/form-builder/comps/location-input');
-        break;
-      case 'TagsInput':
-        commands.push('jsrepo add github/ieedan/shadcn-svelte-extras/ui/tags-input');
-        break;
-    }
-  });
-
-  return commands;
-}
-
-// Check if extra dependencies are needed
-function needsExtraDeps(imports: Set<string>): boolean {
-  return imports.has('DatePicker') || imports.has('InputOTP') || imports.has('FileDropZone');
-}
-
-// Generate install command with field component
+// Generate the setup instructions for the selected export
 export function generateInstallCommand(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType, packageManager: PackageManager = 'npm'): string {
-  const pkg = schemaType === 'arktype' ? 'arktype' : schemaType;
+  const pkg = schemaOptions.find(option => option.value === schemaType)?.dependency ?? 'zod@^4';
   const installCmd = getInstallCmd(packageManager);
-  const runnerCmd = getRunnerCmd(packageManager);
 
-  // Get unique imports needed
+  const remoteSetup = `
+# In SvelteKit 3, add these options to the existing sveltekit(...) call in vite.config.ts:
+# experimental: { remoteFunctions: true },
+# compilerOptions: { experimental: { async: true } },
+# https://svelte.dev/docs/kit/remote-functions`;
+
+  if (mode === 'remote') return `${installCmd} ${pkg}\n${remoteSetup}`;
+
+  const runnerCmd = getRunnerCmd(packageManager);
   const imports = getUniqueImports(fields);
   const shadcnComponents = getShadcnComponents(imports);
-  const jsrepoCommands = getJsrepoCommands(imports);
-  const needsExtras = needsExtraDeps(imports);
+  const deps = mode === 'superforms' ? ['sveltekit-superforms', pkg] : [pkg];
+  if (imports.has('Combobox')) deps.push('@lucide/svelte');
+  if (imports.has('InputOTP')) deps.push('bits-ui');
 
-  let command = '';
+  let command = `${installCmd} ${deps.join(' ')}
 
-  if (mode === 'superforms') {
-    command += `${installCmd} sveltekit-superforms ${pkg}\n\n`;
-  } else {
-    command += `${installCmd} ${pkg}\n\n`;
+# Initialize shadcn-svelte if it isn't configured yet
+${runnerCmd} shadcn-svelte@latest init
+# Use #lib/components/ui as the UI alias in components.json, or match the imports to your alias
+${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
+
+  if (imports.has('TagsInput')) {
+    command += `\n# Install Tags Input into src/lib/components/ui with jsrepo\n`;
+    command += `# Configure component paths as shown at https://www.shadcn-svelte-extras.com/docs/installation\n`;
+    command += `${runnerCmd} jsrepo@latest add @ieedan/shadcn-svelte-extras/tags-input\n`;
   }
 
-  command += `# Add UI components (field component includes label, description, error)\n`;
-  command += `${runnerCmd} shadcn-svelte@next add ${shadcnComponents.join(' ')}\n`;
-
-  if (needsExtras) {
-    command += `\n# Additional dependencies for advanced components\n`;
-    command += `${installCmd} @internationalized/date bits-ui svelte-sonner\n`;
-  }
-
-  if (jsrepoCommands.length > 0) {
-    command += `\n# Extra components from jsrepo\n`;
-    command += jsrepoCommands.join('\n') + '\n';
-  }
-
-  if (mode === 'remote') {
-    command += `\n# Note: Remote Functions require SvelteKit 2.27+`;
-  }
-
-  return command.trim();
+  return mode === 'shadcn-remote' ? `${command.trim()}\n${remoteSetup}` : command.trim();
 }
 
 // Generate file structure ASCII diagram
@@ -1501,7 +1084,7 @@ export function generateFileStructure(mode: ModeType): string {
   // Remote Functions mode
   return `📁 your-route/
 ├── +page.svelte
-├── data.remote.ts
+├── form.remote.ts
 └── schema.ts`;
 }
 
@@ -1512,17 +1095,39 @@ export function generateAllCode(
   mode: ModeType,
   packageManager: PackageManager = 'npm'
 ): GeneratedCode {
-  // Flatten fields for schema and JSON generation
+  const usedNames = new Set<string>();
+  const exportRows = rows.map(row => ({
+    ...row,
+    fields: row.fields.map(field => {
+      if (isDisplayElement(field.type)) return field;
+
+      let base = (field.named_id || 'field').replace(/[^a-zA-Z0-9_]/g, '_');
+      if (!/^[a-zA-Z_]/.test(base) || base in Object.prototype) base = `field_${base}`;
+      if (mode !== 'superforms' && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
+      let name = base;
+      let keys = field.type === 'location-input' ? getLocationKeys({ ...field, named_id: name }) : [name];
+      for (let suffix = 2; usedNames.has(name) || keys.some(key => usedNames.has(key)); suffix++) {
+        name = `${base}_${suffix}`;
+        keys = field.type === 'location-input' ? getLocationKeys({ ...field, named_id: name }) : [name];
+      }
+      usedNames.add(name);
+      keys.forEach(key => usedNames.add(key));
+      return { ...field, named_id: name, required: field.required && !field.disabled };
+    })
+  }));
   const fields = rows.flatMap(r => r.fields);
+  const exportFields = exportRows.flatMap(row => row.fields);
 
   return {
-    schema: generateSchema(fields, schemaType),
+    schema: generateSchema(exportFields, schemaType, mode),
     client: mode === 'superforms'
-      ? generateSuperformsClient(rows, schemaType)
-      : generateRemoteClient(rows),
+      ? generateSuperformsClient(exportRows, schemaType)
+      : mode === 'shadcn-remote'
+        ? generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields))
+        : generateRemoteClient(exportRows),
     server: mode === 'superforms'
-      ? generateSuperformsServer(schemaType)
-      : generateRemoteServer(schemaType),
+      ? generateSuperformsServer(schemaType, exportFields)
+      : generateRemoteServer(),
     json: generateJSON(fields),
     install: generateInstallCommand(fields, schemaType, mode, packageManager),
     structure: generateFileStructure(mode),

@@ -45,7 +45,7 @@
   title="FEATURES"
   subtitle="Form Building, But Make It Easy"
   description="Effortless, customizable, and ready-to-copy form solutions that make developers feel like they’re cheating at the game of form creation!"
-  class="bg-neutral-100 dark:bg-neutral-900"
+  class="bg-background"
 >
   <div
     class="mx-auto mt-16 grid max-w-sm grid-cols-1 gap-6 text-gray-500 md:max-w-3xl md:grid-cols-2 xl:grid-rows-2 md:grid-rows-3 xl:max-w-6xl xl:auto-rows-fr xl:grid-cols-3"
@@ -54,8 +54,8 @@
       {@const Component = feature.content}
       <div
         class={cn(
-          "group relative items-start overflow-hidden bg-neutral-50 dark:bg-neutral-800 p-6 rounded-2xl",
-          feature.class
+          "group relative items-start overflow-hidden bg-neutral-100 dark:bg-neutral-800/50 p-6 rounded-2xl",
+          feature.class,
         )}
       >
         <div>

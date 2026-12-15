@@ -1,0 +1,18 @@
+[
+  {"id": 1950, "name": "Johor", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "01", "type": null, "latitude": "1.48536820", "longitude": "103.76181540"},
+  {"id": 1947, "name": "Kedah", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "02", "type": null, "latitude": "6.11839640", "longitude": "100.36845950"},
+  {"id": 1946, "name": "Kelantan", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "03", "type": null, "latitude": "6.12539690", "longitude": "102.23807100"},
+  {"id": 1949, "name": "Kuala Lumpur", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "14", "type": null, "latitude": "3.13900300", "longitude": "101.68685500"},
+  {"id": 1935, "name": "Labuan", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "15", "type": null, "latitude": "5.28314560", "longitude": "115.23082500"},
+  {"id": 1941, "name": "Malacca", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "04", "type": null, "latitude": "2.18959400", "longitude": "102.25008680"},
+  {"id": 1948, "name": "Negeri Sembilan", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "05", "type": null, "latitude": "2.72580580", "longitude": "101.94237820"},
+  {"id": 1940, "name": "Pahang", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "06", "type": null, "latitude": "3.81263180", "longitude": "103.32562040"},
+  {"id": 1939, "name": "Penang", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "07", "type": null, "latitude": "5.41639350", "longitude": "100.33267860"},
+  {"id": 1943, "name": "Perak", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "08", "type": null, "latitude": "4.59211260", "longitude": "101.09010900"},
+  {"id": 1938, "name": "Perlis", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "09", "type": null, "latitude": "29.92270940", "longitude": "-90.12285590"},
+  {"id": 1945, "name": "Putrajaya", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "16", "type": null, "latitude": "2.92636100", "longitude": "101.69644500"},
+  {"id": 1936, "name": "Sabah", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "12", "type": null, "latitude": "5.97883980", "longitude": "116.07531990"},
+  {"id": 1937, "name": "Sarawak", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "13", "type": null, "latitude": "1.55327830", "longitude": "110.35921270"},
+  {"id": 1944, "name": "Selangor", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "10", "type": null, "latitude": "3.07383790", "longitude": "101.51834690"},
+  {"id": 1942, "name": "Terengganu", "country_id": 132, "country_code": "MY", "country_name": "Malaysia", "state_code": "11", "type": null, "latitude": "5.31169160", "longitude": "103.13241540"}
+]

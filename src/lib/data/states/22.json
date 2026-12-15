@@ -1,0 +1,15 @@
+[
+  {"id": 1381, "name": "Antwerp", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VAN", "type": null, "latitude": "51.21944750", "longitude": "4.40246430"},
+  {"id": 1376, "name": "Brussels-Capital Region", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "BRU", "type": null, "latitude": "50.85034630", "longitude": "4.35172110"},
+  {"id": 1377, "name": "East Flanders", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VOV", "type": null, "latitude": "51.03621010", "longitude": "3.73731240"},
+  {"id": 1373, "name": "Flanders", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VLG", "type": null, "latitude": "51.01087060", "longitude": "3.72646130"},
+  {"id": 1374, "name": "Flemish Brabant", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VBR", "type": null, "latitude": "50.88154340", "longitude": "4.56459700"},
+  {"id": 1375, "name": "Hainaut", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WHT", "type": null, "latitude": "50.52570760", "longitude": "4.06210170"},
+  {"id": 1384, "name": "Liège", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WLG", "type": null, "latitude": "50.63255740", "longitude": "5.57966620"},
+  {"id": 1372, "name": "Limburg", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VLI", "type": null, "latitude": null, "longitude": null},
+  {"id": 1379, "name": "Luxembourg", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WLX", "type": null, "latitude": "49.81527300", "longitude": "6.12958300"},
+  {"id": 1378, "name": "Namur", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WNA", "type": null, "latitude": "50.46738830", "longitude": "4.87198540"},
+  {"id": 1380, "name": "Wallonia", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WAL", "type": null, "latitude": "50.41756370", "longitude": "4.45100660"},
+  {"id": 1382, "name": "Walloon Brabant", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "WBR", "type": null, "latitude": "50.63324100", "longitude": "4.52431500"},
+  {"id": 1383, "name": "West Flanders", "country_id": 22, "country_code": "BE", "country_name": "Belgium", "state_code": "VWV", "type": null, "latitude": "51.04047470", "longitude": "2.99942130"}
+]

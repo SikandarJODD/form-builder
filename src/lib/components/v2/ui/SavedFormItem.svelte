@@ -87,7 +87,7 @@
   onclick={handleLoad}
   class={cn(
     "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent group relative",
-    isActive && "bg-accent"
+    isActive && "bg-accent",
   )}
 >
   <!-- Form Icon -->
@@ -99,10 +99,10 @@
   <div class="flex-1 min-w-0">
     <p class="text-sm font-medium truncate">{form.name}</p>
     <div class="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-      <span
-        >{form.meta.fieldCount}
-        {form.meta.fieldCount === 1 ? "field" : "fields"}</span
-      >
+      <span>
+        {form.meta.fieldCount}
+        {form.meta.fieldCount === 1 ? "field" : "fields"}
+      </span>
       <!-- <span>•</span> -->
       <!-- <span>{getRelativeTime(form.updatedAt)}</span> -->
       {#if form.meta.validationLibrary}
@@ -120,7 +120,7 @@
         size="icon-sm"
         class={cn(
           "transition-opacity shrink-0",
-          dropdownOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          dropdownOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100",
         )}
         onclick={(event: MouseEvent) => event.stopPropagation()}
       >
@@ -151,14 +151,13 @@
 
 <!-- Rename Dialog -->
 <Dialog.Root bind:open={showRenameDialog}>
-  <Dialog.Content class="sm:max-w-[425px]">
+  <Dialog.Content class="sm:max-w-[425px] p-4 gap-4" showCloseButton={false}>
     <Dialog.Header>
       <Dialog.Title>Rename Form</Dialog.Title>
       <Dialog.Description>Enter a new name for your form.</Dialog.Description>
     </Dialog.Header>
-    <div class="grid gap-4 py-4">
+    <div class="grid gap-4 py-0">
       <div class="grid gap-2">
-        <Label for="rename-input">Form Name</Label>
         <Input
           id="rename-input"
           bind:value={newName}
@@ -168,17 +167,24 @@
       </div>
     </div>
     <Dialog.Footer>
-      <Button variant="outline" onclick={() => (showRenameDialog = false)}>
+      <Button
+        variant="outline"
+        size="sm"
+        class="rounded-full"
+        onclick={() => (showRenameDialog = false)}
+      >
         Cancel
       </Button>
-      <Button onclick={confirmRename}>Rename</Button>
+      <Button onclick={confirmRename} size="sm" class="rounded-full">
+        Rename
+      </Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
 
 <!-- Delete Confirmation Dialog -->
 <Dialog.Root bind:open={showDeleteDialog}>
-  <Dialog.Content class="sm:max-w-[425px]">
+  <Dialog.Content class="sm:max-w-[425px] gap-4 p-4" showCloseButton={false}>
     <Dialog.Header>
       <Dialog.Title>Delete Form</Dialog.Title>
       <Dialog.Description>
@@ -187,10 +193,22 @@
       </Dialog.Description>
     </Dialog.Header>
     <Dialog.Footer>
-      <Button variant="outline" onclick={() => (showDeleteDialog = false)}>
+      <Button
+        variant="outline"
+        size="sm"
+        class="rounded-full"
+        onclick={() => (showDeleteDialog = false)}
+      >
         Cancel
       </Button>
-      <Button variant="destructive" onclick={confirmDelete}>Delete</Button>
+      <Button
+        variant="destructive"
+        size="sm"
+        class="rounded-full"
+        onclick={confirmDelete}
+      >
+        Delete
+      </Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

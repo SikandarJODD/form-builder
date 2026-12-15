@@ -1,0 +1,23 @@
+[
+  {"id": 1242, "name": "'Adan", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "AD", "type": null, "latitude": "12.82574810", "longitude": "44.79438040"},
+  {"id": 1250, "name": "'Amran", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "AM", "type": null, "latitude": "16.25692140", "longitude": "43.94367880"},
+  {"id": 1237, "name": "Abyan", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "AB", "type": null, "latitude": "13.63434130", "longitude": "46.05632120"},
+  {"id": 1240, "name": "Al Bayda'", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "BA", "type": null, "latitude": "14.35886620", "longitude": "45.44980650"},
+  {"id": 1241, "name": "Al Hudaydah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "HU", "type": null, "latitude": "15.30530720", "longitude": "43.01948970"},
+  {"id": 1243, "name": "Al Jawf", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "JA", "type": null, "latitude": "16.79018190", "longitude": "45.29938620"},
+  {"id": 1251, "name": "Al Mahrah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "MR", "type": null, "latitude": "16.52384230", "longitude": "51.68342750"},
+  {"id": 1235, "name": "Al Mahwit", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "MW", "type": null, "latitude": "15.39632290", "longitude": "43.56069460"},
+  {"id": 1232, "name": "Amanat Al Asimah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "SA", "type": null, "latitude": "15.36944510", "longitude": "44.19100660"},
+  {"id": 1246, "name": "Dhamar", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "DH", "type": null, "latitude": "14.71953440", "longitude": "44.24790150"},
+  {"id": 1238, "name": "Hadhramaut", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "HD", "type": null, "latitude": "16.93041350", "longitude": "49.36531490"},
+  {"id": 1244, "name": "Hajjah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "HJ", "type": null, "latitude": "16.11806310", "longitude": "43.32946600"},
+  {"id": 1233, "name": "Ibb", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "IB", "type": null, "latitude": "14.14157170", "longitude": "44.24790150"},
+  {"id": 1245, "name": "Lahij", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "LA", "type": null, "latitude": "13.14895880", "longitude": "44.85054950"},
+  {"id": 1234, "name": "Ma'rib", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "MA", "type": null, "latitude": "15.51588800", "longitude": "45.44980650"},
+  {"id": 1248, "name": "Raymah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "RA", "type": null, "latitude": "14.62776820", "longitude": "43.71424840"},
+  {"id": 1249, "name": "Saada", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "SD", "type": null, "latitude": "16.84765280", "longitude": "43.94367880"},
+  {"id": 1236, "name": "Sana'a", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "SN", "type": null, "latitude": "15.31689130", "longitude": "44.47480180"},
+  {"id": 1247, "name": "Shabwah", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "SH", "type": null, "latitude": "14.75463030", "longitude": "46.51626200"},
+  {"id": 1239, "name": "Socotra", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "SU", "type": null, "latitude": "12.46342050", "longitude": "53.82373850"},
+  {"id": 1231, "name": "Ta'izz", "country_id": 245, "country_code": "YE", "country_name": "Yemen", "state_code": "TA", "type": null, "latitude": "13.57758860", "longitude": "44.01779890"}
+]

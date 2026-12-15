@@ -1,0 +1,20 @@
+[
+  {"id": 3964, "name": "Al Anbar", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "AN", "type": "governorate", "latitude": "32.55976140", "longitude": "41.91964710"},
+  {"id": 3958, "name": "Al Muthanna", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "MU", "type": "governorate", "latitude": "29.91331710", "longitude": "45.29938620"},
+  {"id": 3956, "name": "Al-Qādisiyyah", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "QA", "type": "governorate", "latitude": "32.04369100", "longitude": "45.14945050"},
+  {"id": 3955, "name": "Babylon", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "BB", "type": "governorate", "latitude": "32.46819100", "longitude": "44.55019350"},
+  {"id": 3959, "name": "Baghdad", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "BG", "type": "governorate", "latitude": "33.31526180", "longitude": "44.36606530"},
+  {"id": 3960, "name": "Basra", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "BA", "type": "governorate", "latitude": "30.51142520", "longitude": "47.82962530"},
+  {"id": 3954, "name": "Dhi Qar", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "DQ", "type": "governorate", "latitude": "31.10422920", "longitude": "46.36246860"},
+  {"id": 3965, "name": "Diyala", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "DI", "type": "governorate", "latitude": "33.77334870", "longitude": "45.14945050"},
+  {"id": 3967, "name": "Dohuk", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "DA", "type": "governorate", "latitude": "36.90772520", "longitude": "43.06316890"},
+  {"id": 3968, "name": "Erbil", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "AR", "type": "governorate", "latitude": "36.55706280", "longitude": "44.38512630"},
+  {"id": 3957, "name": "Karbala", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "KA", "type": "governorate", "latitude": "32.40454930", "longitude": "43.86732220"},
+  {"id": 3971, "name": "Kirkuk", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "KI", "type": "governorate", "latitude": "35.32920140", "longitude": "43.94367880"},
+  {"id": 3966, "name": "Maysan", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "MA", "type": "governorate", "latitude": "31.87340020", "longitude": "47.13621250"},
+  {"id": 3962, "name": "Najaf", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "NA", "type": "governorate", "latitude": "31.35174860", "longitude": "44.09603110"},
+  {"id": 3963, "name": "Nineveh", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "NI", "type": "governorate", "latitude": "36.22957400", "longitude": "42.23624350"},
+  {"id": 3961, "name": "Saladin", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "SD", "type": "governorate", "latitude": "34.53375270", "longitude": "43.48373800"},
+  {"id": 3969, "name": "Sulaymaniyah", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "SU", "type": "governorate", "latitude": "35.54663480", "longitude": "45.30036830"},
+  {"id": 3970, "name": "Wasit", "country_id": 104, "country_code": "IQ", "country_name": "Iraq", "state_code": "WA", "type": "governorate", "latitude": "32.60240940", "longitude": "45.75209850"}
+]

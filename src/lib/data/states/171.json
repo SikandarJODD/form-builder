@@ -1,0 +1,23 @@
+[
+  {"id": 4831, "name": "Bougainville", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "NSB", "type": null, "latitude": "-6.37539190", "longitude": "155.38071010"},
+  {"id": 4847, "name": "Central Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "CPM", "type": null, "latitude": null, "longitude": null},
+  {"id": 4846, "name": "Chimbu Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "CPK", "type": null, "latitude": "-6.30876820", "longitude": "144.87312190"},
+  {"id": 4834, "name": "East New Britain", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "EBR", "type": null, "latitude": "-4.61289430", "longitude": "151.88773210"},
+  {"id": 4845, "name": "Eastern Highlands Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "EHG", "type": null, "latitude": "-6.58616740", "longitude": "145.66896360"},
+  {"id": 4848, "name": "Enga Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "EPW", "type": null, "latitude": "-5.30058490", "longitude": "143.56356370"},
+  {"id": 4839, "name": "Gulf", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "GPK", "type": null, "latitude": "37.05483150", "longitude": "-94.43704190"},
+  {"id": 4833, "name": "Hela", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "HLA", "type": null, "latitude": "42.33295160", "longitude": "-83.04826180"},
+  {"id": 4832, "name": "Jiwaka Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "JWK", "type": null, "latitude": "-5.86911540", "longitude": "144.69727740"},
+  {"id": 4843, "name": "Madang Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "MPM", "type": null, "latitude": "-4.98497330", "longitude": "145.13758340"},
+  {"id": 4842, "name": "Manus Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "MRL", "type": null, "latitude": "-2.09411690", "longitude": "146.87609510"},
+  {"id": 4849, "name": "Milne Bay Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "MBA", "type": null, "latitude": "-9.52214510", "longitude": "150.67496530"},
+  {"id": 4835, "name": "Morobe Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "MPL", "type": null, "latitude": "-6.80137370", "longitude": "146.56164700"},
+  {"id": 4841, "name": "New Ireland Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "NIK", "type": null, "latitude": "-4.28532560", "longitude": "152.92059180"},
+  {"id": 4838, "name": "Oro Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "NPP", "type": null, "latitude": "-8.89880630", "longitude": "148.18929210"},
+  {"id": 4837, "name": "Port Moresby", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "NCD", "type": null, "latitude": "-9.44380040", "longitude": "147.18026710"},
+  {"id": 4836, "name": "Sandaun Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "SAN", "type": null, "latitude": "-3.71261790", "longitude": "141.68342750"},
+  {"id": 4844, "name": "Southern Highlands Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "SHM", "type": null, "latitude": "-6.41790830", "longitude": "143.56356370"},
+  {"id": 4830, "name": "West New Britain Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "WBK", "type": null, "latitude": "-5.70474320", "longitude": "150.02594660"},
+  {"id": 4840, "name": "Western Highlands Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "WHM", "type": null, "latitude": "-5.62681280", "longitude": "144.25931180"},
+  {"id": 4850, "name": "Western Province", "country_id": 171, "country_code": "PG", "country_name": "Papua new Guinea", "state_code": "WPD", "type": null, "latitude": null, "longitude": null}
+]

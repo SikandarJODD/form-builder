@@ -1,19 +1,13 @@
 <script lang="ts">
+  import * as CodeBlock from "#lib/components/ui/code-block/index.ts";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import Button from "#lib/components/ui/button/button.svelte";
-  import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
-  import { Separator } from "#lib/components/ui/separator/index.ts";
-  import * as HoverCard from "#lib/components/ui/hover-card/index.ts";
   import * as Popover from "#lib/components/ui/popover/index.ts";
+  import { useHighlightedCode } from "#lib/hooks/use-highlighted-code.svelte.ts";
   import { codeToHtml } from "shiki";
   import { formV2 } from "../state/form-v2.svelte";
-  import Upload from "@lucide/svelte/icons/upload";
-  import FileUp from "@lucide/svelte/icons/file-up";
-  import FileJson from "@lucide/svelte/icons/file-json";
   import Copy from "@lucide/svelte/icons/copy";
   import Check from "@lucide/svelte/icons/check";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import BookOpen from "@lucide/svelte/icons/book-open";
   import { toast } from "svelte-sonner";
   import { watch } from "runed";
 
@@ -25,7 +19,8 @@
   let { open = $bindable(), onOpenChange }: Props = $props();
 
   let importJson: string = $state("");
-  let isImporting: boolean = $state(false);
+  let importError = $state("");
+  let fileInput: HTMLInputElement;
   let promptCopied: boolean = $state(false);
   let schemaPopoverOpen: boolean = $state(false);
   let highlightedSchemas: {
@@ -71,6 +66,7 @@ type SelectField = {
 };`,
     sideBySide: `// Side-by-Side Fields (Row with multiple fields)
 type Row = {
+  id: string;
   fields: Field[];
 };
 
@@ -103,24 +99,43 @@ type TextareaField = {
   placeholder?: string;
   rows?: number;
 };`,
-    rowType: `// Complete Row and Form Structure
-type Field = {
-  id: string;
-  type: string;
-  category: string;
-  label?: string;
-  placeholder?: string;
-  required?: boolean;
-  multiple?: boolean; // select/combobox only
-  options?: Array<{ id: string; value: string; label: string }>;
-  [key: string]: any;
-};
+    rowType: `// Svelte Form Builder import format.
+// Use this reference to generate a form. Return only a valid JSON array
+// with double-quoted keys and strings. Leave out comments and Markdown fences.
+// These types use the same value for type and category:
+// ${formV2.availableFields.filter(({ type, category }) => type === category).map(({ type }) => type).join(", ")}.
+
+type FormStructure = Row[];
 
 type Row = {
-  fields: Field[];
+  id: string; // Unique row ID.
+  fields: Field[]; // One full-width field or two side-by-side fields.
 };
 
-type FormSchema = Row[];`,
+type Field = {
+  id: string; // Unique field ID.
+  name: string; // Builder label for the component, e.g. "Input" or "Select".
+  named_id?: string; // Unique form submission key, e.g. "email_address".
+  type: string; // For most fields, match type and category, e.g. "email".
+  category: string; // Use "checkbox" or "switch" with type "boolean".
+  // Use category "display" for types "h1", "h2", "h3", "desc", and "separator".
+  label?: string; // Label or heading shown on the form.
+  description?: string; // Help text shown alongside the field.
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  position: "full" | "left" | "right"; // Use "left" then "right" in a two-field row.
+  min?: number; // Lower bound for a number or slider.
+  max?: number; // Upper bound for a number or slider.
+  options?: Option[]; // Choices for select, radio, and combobox.
+  multiple?: boolean; // Select and combobox only. Omit for single selection.
+};
+
+type Option = {
+  id: string;
+  value: string; // Value submitted with the form.
+  label: string; // Text shown to the user.
+};`,
   };
 
   // Generate highlighted schemas on demand (prefer watch() over $effect)
@@ -163,10 +178,14 @@ type FormSchema = Row[];`,
   );
 
   // Copy schema to clipboard
-  function copySchema(schema: keyof typeof typeDefinitions) {
-    navigator.clipboard.writeText(typeDefinitions[schema]);
+  async function copySchema(schema: keyof typeof typeDefinitions) {
+    try {
+      await navigator.clipboard.writeText(typeDefinitions[schema]);
+    } catch {
+      toast.error("Could not copy the schema");
+      return;
+    }
     copiedSchema = schema;
-    toast.success("Schema copied to clipboard!");
     setTimeout(() => {
       copiedSchema = "";
     }, 2000);
@@ -219,23 +238,19 @@ type FormSchema = Row[];`,
     try {
       await navigator.clipboard.writeText(aiPrompt);
       promptCopied = true;
-      toast.success("Prompt copied!", {
-        description:
-          "Paste it into ChatGPT, Claude, or any AI to generate your form JSON",
-      });
       setTimeout(() => {
         promptCopied = false;
       }, 2000);
     } catch (error) {
-      toast.error("Failed to copy prompt");
+      toast.error("Could not copy the prompt");
     }
   };
 
   // Template examples for import
   const templateExamples = [
     {
-      name: "Basic Contact Form",
-      description: "Simple contact form with name, email, and message",
+      name: "Contact form",
+      description: "Name, email, and message",
       json: `[
   {
     "id": "row-1",
@@ -288,8 +303,8 @@ type FormSchema = Row[];`,
 ]`,
     },
     {
-      name: "User Registration",
-      description: "User registration form with validation",
+      name: "Registration",
+      description: "Username, email, and password",
       json: `[
   {
     "id": "row-1",
@@ -369,8 +384,8 @@ type FormSchema = Row[];`,
 ]`,
     },
     {
-      name: "Survey Form",
-      description: "Survey with multiple choice and rating",
+      name: "Survey",
+      description: "Multiple choice, rating, and comments",
       json: `[
   {
     "id": "row-1",
@@ -436,43 +451,55 @@ type FormSchema = Row[];`,
     },
   ];
 
-  // Load template into import textarea
-  const loadTemplate = (templateJson: string) => {
-    importJson = templateJson;
-    toast.success("Template loaded", {
-      description: "You can now edit or import this template",
-    });
+  const jsonExample = JSON.stringify(
+    JSON.parse(templateExamples[0].json).slice(0, 1),
+    null,
+    2
+  );
+  const jsonExampleLines = useHighlightedCode(() => jsonExample, () => "json");
+
+  const schemaSections = [
+    { key: "rowType", title: "Form structure" },
+    { key: "basicField", title: "Input field" },
+    { key: "selectField", title: "Select field" },
+    { key: "sideBySide", title: "Side-by-side fields" },
+    { key: "fieldType", title: "Field types" },
+  ] as const;
+
+  const setImportJson = (value: string) => {
+    importJson = value;
+    importError = "";
   };
 
-  // Validate and import JSON
   const handleImport = () => {
-    if (!importJson.trim()) {
-      toast.error("Import failed", {
-        description: "Please provide JSON data to import",
-      });
-      return;
-    }
+    if (!importJson.trim()) return;
 
     try {
-      isImporting = true;
-      const parsed = JSON.parse(importJson);
+      let parsed;
+      try {
+        parsed = JSON.parse(importJson);
+      } catch {
+        throw new Error(
+          "Enter valid JSON. Check for missing quotes, commas, or brackets."
+        );
+      }
 
       // Validate structure
       if (!Array.isArray(parsed)) {
-        throw new Error("JSON must be an array of rows");
+        throw new Error("Enter a JSON array of form rows.");
       }
 
       // Basic validation of row structure
       for (const row of parsed) {
-        if (!row.id || !row.fields || !Array.isArray(row.fields)) {
+        if (!row?.id || !Array.isArray(row.fields)) {
           throw new Error(
-            "Invalid row structure: each row must have 'id' and 'fields' array"
+            "Each row needs an id and a fields array."
           );
         }
         for (const field of row.fields) {
-          if (!field.id || !field.type || !field.category) {
+          if (!field?.id || !field.type || !field.category) {
             throw new Error(
-              "Invalid field structure: each field must have 'id', 'type', and 'category'"
+              "Each field needs an id, type, and category."
             );
           }
         }
@@ -523,19 +550,15 @@ type FormSchema = Row[];`,
 
       // Import the data
       formV2.rows = normalizedRows;
-      importJson = "";
+      setImportJson("");
       onOpenChange(false);
 
-      toast.success("Import successful!", {
+      toast.success("Form imported", {
         description: `Imported ${parsed.length} rows with ${parsed.reduce((acc: number, row: any) => acc + row.fields.length, 0)} fields`,
       });
     } catch (error) {
-      toast.error("Import failed", {
-        description:
-          error instanceof Error ? error.message : "Invalid JSON format",
-      });
-    } finally {
-      isImporting = false;
+      importError =
+        error instanceof Error ? error.message : "Could not import the form.";
     }
   };
 
@@ -547,14 +570,12 @@ type FormSchema = Row[];`,
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        const content = e.target?.result as string;
-        importJson = content;
-        toast.success("File loaded", {
-          description: "Review the JSON and click Import",
-        });
+        setImportJson(e.target?.result as string);
+        input.value = "";
       };
       reader.onerror = () => {
-        toast.error("Failed to read file");
+        importError = "Could not read the file. Choose it again or paste the JSON.";
+        input.value = "";
       };
       reader.readAsText(file);
     }
@@ -562,370 +583,138 @@ type FormSchema = Row[];`,
 </script>
 
 <Dialog.Root bind:open {onOpenChange}>
-  <Dialog.Content class="max-w-6xl h-[90vh] flex flex-col">
-    <Dialog.Header class="shrink-0">
-      <div class="flex items-center gap-2">
-        <FileJson class="h-5 w-5" />
-        <Dialog.Title>Import Form from JSON</Dialog.Title>
-      </div>
-      <Dialog.Description>
-        Paste JSON directly, use AI to generate, load a template, or upload a
-        file
-      </Dialog.Description>
+  <Dialog.Content
+    class="grid max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 p-0 sm:max-w-[min(64rem,calc(100%-2rem))] [&_button:not([data-template])]:rounded-full"
+  >
+    <Dialog.Header class="px-4 pt-5 pb-4 pr-12 sm:px-6 sm:pr-14">
+      <Dialog.Title>Import form</Dialog.Title>
+      <Dialog.Description>Paste form JSON or choose a .json file.</Dialog.Description>
     </Dialog.Header>
 
-    <div class="flex-1 flex gap-4 min-h-0">
-      <!-- Left side - Primary JSON input (larger) -->
-      <div class="flex-1 flex flex-col min-h-0">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h4 class="text-sm font-semibold">Paste JSON</h4>
-            <p class="text-xs text-muted-foreground">Main import area</p>
-          </div>
-          {#if importJson}
-            <Button variant="ghost" size="sm" onclick={() => (importJson = "")}>
-              Clear
-            </Button>
-          {/if}
-        </div>
-        <textarea
-          bind:value={importJson}
-          placeholder="Paste your form JSON here..."
-          class="flex-1 w-full p-4 text-sm font-mono border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-ring bg-muted/30"
-        ></textarea>
-        <div class="flex items-center justify-between mt-2">
-          <p class="text-xs text-muted-foreground">
-            The JSON should be an array of rows, each containing fields with id,
-            type, and category properties
-          </p>
-          <HoverCard.Root openDelay={200}>
-            <HoverCard.Trigger>
+    <div class="min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+      <div class="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
+        <div class="min-w-0">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-x-2">
+            <label for="import-form-json" class="font-medium">Form JSON</label>
+            <div class="flex items-center gap-1">
+              {#if importJson}
+                <Button variant="ghost" size="sm" onclick={() => setImportJson("")}>Clear</Button>
+              {/if}
               <Popover.Root bind:open={schemaPopoverOpen}>
                 <Popover.Trigger>
-                  <Button variant="outline" size="sm" class="gap-2 shrink-0">
-                    <BookOpen class="h-4 w-4" />
-                    Schema View
-                  </Button>
+                  {#snippet child({ props })}
+                    <Button variant="ghost" size="sm" {...props}>View schema</Button>
+                  {/snippet}
                 </Popover.Trigger>
                 <Popover.Content
-                  class="w-[600px] max-h-[80vh]"
-                  side="top"
+                  class="max-h-[min(75dvh,42rem,var(--bits-popover-content-available-height,75dvh))] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain scrollbar-none [&_button]:rounded-full"
                   align="end"
                 >
-                  <ScrollArea class="h-[70vh] pr-4">
-                    <div class="space-y-4">
-                      <div>
-                        <h3 class="font-semibold text-lg mb-2">
-                          TypeScript Schema Reference
-                        </h3>
-                        <p class="text-sm text-muted-foreground mb-4">
-                          Copy these type definitions to understand the form
-                          structure
-                        </p>
-                      </div>
-
-                      <!-- Basic Field Schema -->
-                      <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                          <h4 class="text-sm font-semibold">
-                            Basic Input Field
-                          </h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onclick={() => copySchema("basicField")}
-                            class="h-8 gap-2"
-                          >
-                            {#if copiedSchema === "basicField"}
-                              <Check class="h-3 w-3 text-green-500" />
-                              <span class="text-xs">Copied!</span>
-                            {:else}
-                              <Copy class="h-3 w-3" />
-                              <span class="text-xs">Copy</span>
-                            {/if}
-                          </Button>
-                        </div>
-                        {#if highlightedSchemas.basicField}
-                          <div
-                            class="text-xs [&_.shiki]:bg-transparent! [&_.shiki]:p-3 [&_.shiki]:rounded [&_.shiki]:border"
-                          >
-                            {@html highlightedSchemas.basicField}
-                          </div>
-                        {/if}
-                      </div>
-
-                      <Separator />
-
-                      <!-- Select Field Schema -->
-                      <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                          <h4 class="text-sm font-semibold">Select Field</h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onclick={() => copySchema("selectField")}
-                            class="h-8 gap-2"
-                          >
-                            {#if copiedSchema === "selectField"}
-                              <Check class="h-3 w-3 text-green-500" />
-                              <span class="text-xs">Copied!</span>
-                            {:else}
-                              <Copy class="h-3 w-3" />
-                              <span class="text-xs">Copy</span>
-                            {/if}
-                          </Button>
-                        </div>
-                        {#if highlightedSchemas.selectField}
-                          <div
-                            class="text-xs [&_.shiki]:bg-transparent! [&_.shiki]:p-3 [&_.shiki]:rounded [&_.shiki]:border"
-                          >
-                            {@html highlightedSchemas.selectField}
-                          </div>
-                        {/if}
-                      </div>
-
-                      <Separator />
-
-                      <!-- Side-by-Side Schema -->
-                      <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                          <h4 class="text-sm font-semibold">
-                            Side-by-Side Fields
-                          </h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onclick={() => copySchema("sideBySide")}
-                            class="h-8 gap-2"
-                          >
-                            {#if copiedSchema === "sideBySide"}
-                              <Check class="h-3 w-3 text-green-500" />
-                              <span class="text-xs">Copied!</span>
-                            {:else}
-                              <Copy class="h-3 w-3" />
-                              <span class="text-xs">Copy</span>
-                            {/if}
-                          </Button>
-                        </div>
-                        {#if highlightedSchemas.sideBySide}
-                          <div
-                            class="text-xs [&_.shiki]:bg-transparent! [&_.shiki]:p-3 [&_.shiki]:rounded [&_.shiki]:border"
-                          >
-                            {@html highlightedSchemas.sideBySide}
-                          </div>
-                        {/if}
-                      </div>
-
-                      <Separator />
-
-                      <!-- Complete Field Type -->
-                      <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                          <h4 class="text-sm font-semibold">All Field Types</h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onclick={() => copySchema("fieldType")}
-                            class="h-8 gap-2"
-                          >
-                            {#if copiedSchema === "fieldType"}
-                              <Check class="h-3 w-3 text-green-500" />
-                              <span class="text-xs">Copied!</span>
-                            {:else}
-                              <Copy class="h-3 w-3" />
-                              <span class="text-xs">Copy</span>
-                            {/if}
-                          </Button>
-                        </div>
-                        {#if highlightedSchemas.fieldType}
-                          <div
-                            class="text-xs [&_.shiki]:bg-transparent! [&_.shiki]:p-3 [&_.shiki]:rounded [&_.shiki]:border"
-                          >
-                            {@html highlightedSchemas.fieldType}
-                          </div>
-                        {/if}
-                      </div>
-
-                      <Separator />
-
-                      <!-- Complete Row Type -->
-                      <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                          <h4 class="text-sm font-semibold">
-                            Complete Structure
-                          </h4>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onclick={() => copySchema("rowType")}
-                            class="h-8 gap-2"
-                          >
-                            {#if copiedSchema === "rowType"}
-                              <Check class="h-3 w-3 text-green-500" />
-                              <span class="text-xs">Copied!</span>
-                            {:else}
-                              <Copy class="h-3 w-3" />
-                              <span class="text-xs">Copy</span>
-                            {/if}
-                          </Button>
-                        </div>
-                        {#if highlightedSchemas.rowType}
-                          <div
-                            class="text-xs [&_.shiki]:bg-transparent! [&_.shiki]:p-3 [&_.shiki]:rounded [&_.shiki]:border"
-                          >
-                            {@html highlightedSchemas.rowType}
-                          </div>
-                        {/if}
-                      </div>
+                  <div class="space-y-4">
+                    <div class="space-y-2">
+                      <h3 class="text-sm font-semibold">Form JSON schema</h3>
+                      <p class="text-xs text-muted-foreground">
+                        Supply an array of rows. Each row needs an <code>id</code> and a <code>fields</code> array.
+                      </p>
+                      <CodeBlock.Root size="sm">
+                        <CodeBlock.Content wrap class="scrollbar-none">
+                          {#each jsonExampleLines.current as line, index (index)}
+                            <CodeBlock.Line code={line} />
+                          {/each}
+                        </CodeBlock.Content>
+                      </CodeBlock.Root>
                     </div>
-                  </ScrollArea>
+                    {#each schemaSections as { key, title } (key)}
+                      <section class="space-y-2 border-t pt-3">
+                        <div class="flex items-center justify-between gap-2">
+                          <h4 class="text-sm font-medium">{title}</h4>
+                          <Button variant="ghost" size="sm" onclick={() => copySchema(key)}>
+                            {copiedSchema === key ? "Copied" : key === "rowType" ? "Copy form structure" : "Copy"}
+                          </Button>
+                        </div>
+                        {#if highlightedSchemas[key]}
+                          <div class="text-xs [&_.shiki]:overflow-x-auto [&_.shiki]:rounded-md [&_.shiki]:p-3">
+                            <!-- Shiki only renders the static type definitions above. -->
+                            {@html highlightedSchemas[key]}
+                          </div>
+                        {/if}
+                      </section>
+                    {/each}
+                  </div>
                 </Popover.Content>
               </Popover.Root>
-            </HoverCard.Trigger>
-            <HoverCard.Content class="w-80" side="bottom">
-              <div class="space-y-2">
-                <h4 class="text-sm font-semibold">
-                  TypeScript Schema Reference
-                </h4>
-                <p class="text-xs text-muted-foreground">
-                  View TypeScript type definitions and copy schema examples for
-                  your form structure. Includes basic fields, select options,
-                  side-by-side layouts, and complete form types.
-                </p>
-              </div>
-            </HoverCard.Content>
-          </HoverCard.Root>
+            </div>
+          </div>
+
+          <textarea
+            id="import-form-json"
+            bind:value={importJson}
+            oninput={() => (importError = "")}
+            placeholder="Paste your form JSON"
+            spellcheck={false}
+            aria-invalid={!!importError}
+            aria-describedby={importError ? "import-form-error" : undefined}
+            class="block h-60 w-full resize-y rounded-md border bg-muted/30 p-3 font-mono text-[13px] scrollbar-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:h-80"
+          ></textarea>
+          {#if importError}
+            <p id="import-form-error" role="alert" class="mt-2 text-sm text-destructive">{importError}</p>
+          {/if}
         </div>
-      </div>
 
-      <!-- Right side - Options (compact) -->
-      <ScrollArea class="w-80 border-l pl-4">
-        <div class="space-y-4 pr-2">
-          <!-- AI Prompt Generator -->
-          <div class="space-y-2">
-            <div class="flex items-center gap-2 mb-1">
-              <Sparkles class="h-4 w-4 text-primary" />
-              <h4 class="text-sm font-semibold">AI Generator</h4>
-            </div>
-            <p class="text-xs text-muted-foreground mb-2">
-              Copy this prompt for ChatGPT, Claude, or any AI
-            </p>
-            <HoverCard.Root>
-              <HoverCard.Trigger>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onclick={copyPrompt}
-                  class="w-full gap-2"
-                >
-                  {#if promptCopied}
-                    <Check class="h-4 w-4 text-green-500" />
-                    <span>Copied!</span>
-                  {:else}
-                    <Copy class="h-4 w-4" />
-                    <span>Copy AI Prompt</span>
-                  {/if}
-                </Button>
-              </HoverCard.Trigger>
-              <HoverCard.Content class="w-96" side="left">
-                <div class="space-y-2">
-                  <h4 class="text-sm font-semibold">AI Prompt Preview</h4>
-                  <ScrollArea class="h-64">
-                    <pre
-                      class="text-xs font-mono whitespace-pre-wrap p-2 bg-muted rounded">{aiPrompt}</pre>
-                  </ScrollArea>
-                  <p class="text-xs text-muted-foreground">
-                    This prompt will help AI understand your form structure
-                  </p>
-                </div>
-              </HoverCard.Content>
-            </HoverCard.Root>
-            <p class="text-xs text-muted-foreground">
-              Paste in AI, describe your form, get JSON back
-            </p>
+        <div class="min-w-0 space-y-4 border-t pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-4">
+          <input
+            bind:this={fileInput}
+            type="file"
+            accept=".json,application/json"
+            onchange={handleFileUpload}
+            class="hidden"
+          />
+          <Button variant="outline" size="sm" class="w-full" onclick={() => fileInput.click()}>
+            Choose JSON file
+          </Button>
+
+          <div class="space-y-1">
+            <h3 class="text-sm font-medium">Templates</h3>
+            {#each templateExamples as template (template.name)}
+              <button
+                type="button"
+                data-template
+                class="block w-full rounded-md px-3 py-1.5 text-left hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                onclick={() => setImportJson(template.json)}
+              >
+                <span class="block text-sm font-medium">{template.name}</span>
+                <span class="block text-xs text-muted-foreground">{template.description}</span>
+              </button>
+            {/each}
           </div>
 
-          <Separator />
-
-          <!-- Quick Start Templates -->
-          <div class="space-y-2">
-            <h4 class="text-sm font-semibold">Quick Templates</h4>
-            <div class="space-y-2">
-              {#each templateExamples as template}
-                <button
-                  type="button"
-                  class="w-full flex items-start gap-2 p-2.5 border border-dashed rounded-lg hover:bg-accent/50 hover:border-primary/30 transition-colors text-left"
-                  onclick={() => loadTemplate(template.json)}
-                >
-                  <FileUp class="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <div class="flex-1 min-w-0">
-                    <div class="font-medium text-xs">{template.name}</div>
-                    <div class="text-xs text-muted-foreground truncate">
-                      {template.description}
-                    </div>
-                  </div>
-                </button>
-              {/each}
-            </div>
-          </div>
-
-          <Separator />
-
-          <!-- File Upload -->
-          <div class="space-y-2">
-            <h4 class="text-sm font-semibold">Upload File</h4>
-            <input
-              type="file"
-              accept=".json,application/json"
-              onchange={handleFileUpload}
-              class="hidden"
-              id="json-file-input"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onclick={() =>
-                document.getElementById("json-file-input")?.click()}
-              class="w-full gap-2"
-            >
-              <Upload class="h-4 w-4" />
-              Choose JSON File
+          <div class="space-y-1 border-t pt-3">
+            <Button variant="outline" size="sm" onclick={copyPrompt}>
+              {#if promptCopied}
+                <Check class="size-3.5" />
+                Copied
+              {:else}
+                <Copy class="size-3.5" />
+                Copy AI prompt
+              {/if}
             </Button>
             <p class="text-xs text-muted-foreground">
-              Upload .json file from computer
+              Describe your form in your AI tool, then paste the JSON it returns.
             </p>
           </div>
         </div>
-      </ScrollArea>
+      </div>
     </div>
 
-    <Dialog.Footer
-      class="shrink-0 pt-4 flex items-center justify-between border-t"
-    >
-      <div class="text-xs text-muted-foreground">
-        {#if importJson}
-          <span class="text-primary font-medium">✓ Ready to import</span>
-        {:else}
-          Select an option from the right to get started
-        {/if}
-      </div>
-      <div class="flex gap-2">
-        <Button variant="outline" onclick={() => onOpenChange(false)}>
-          Cancel
-        </Button>
-        <Button
-          onclick={handleImport}
-          disabled={!importJson.trim() || isImporting}
-          class="gap-2"
-        >
-          {#if isImporting}
-            <span class="animate-spin">⏳</span>
-            <span>Importing...</span>
-          {:else}
-            <Upload class="h-4 w-4" />
-            <span>Import Form</span>
-          {/if}
-        </Button>
+    <Dialog.Footer class="flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:px-6">
+      {#if formV2.rows.length}
+        <p class="text-xs text-muted-foreground sm:mr-auto">
+          Importing replaces the current form fields.
+        </p>
+      {/if}
+      <div class="flex justify-end gap-2">
+        <Button variant="outline" onclick={() => onOpenChange(false)}>Cancel</Button>
+        <Button onclick={handleImport} disabled={!importJson.trim()}>Import form</Button>
       </div>
     </Dialog.Footer>
   </Dialog.Content>

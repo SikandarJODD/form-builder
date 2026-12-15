@@ -1,0 +1,13 @@
+[
+  {"id": 11, "name": "Addis Ababa", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "AA", "type": null, "latitude": "8.98060340", "longitude": "38.75776050"},
+  {"id": 6, "name": "Afar Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "AF", "type": null, "latitude": "11.75593880", "longitude": "40.95868800"},
+  {"id": 3, "name": "Amhara Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "AM", "type": null, "latitude": "11.34942470", "longitude": "37.97845850"},
+  {"id": 9, "name": "Benishangul-Gumuz Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "BE", "type": null, "latitude": "10.78028890", "longitude": "35.56578620"},
+  {"id": 8, "name": "Dire Dawa", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "DD", "type": null, "latitude": "9.60087470", "longitude": "41.85014200"},
+  {"id": 10, "name": "Gambela Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "GA", "type": null, "latitude": "7.92196870", "longitude": "34.15319470"},
+  {"id": 7, "name": "Harari Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "HA", "type": null, "latitude": "9.31486600", "longitude": "42.19677160"},
+  {"id": 5, "name": "Oromia Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "OR", "type": null, "latitude": "7.54603770", "longitude": "40.63468510"},
+  {"id": 2, "name": "Somali Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "SO", "type": null, "latitude": "6.66122930", "longitude": "43.79084530"},
+  {"id": 1, "name": "Southern Nations, Nationalities, and Peoples' Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "SN", "type": null, "latitude": "6.51569110", "longitude": "36.95410700"},
+  {"id": 4, "name": "Tigray Region", "country_id": 70, "country_code": "ET", "country_name": "Ethiopia", "state_code": "TI", "type": null, "latitude": "14.03233360", "longitude": "38.31657250"}
+]

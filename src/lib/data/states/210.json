@@ -1,0 +1,12 @@
+[
+  {"id": 2846, "name": "Brokopondo District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "BR", "type": null, "latitude": "4.77102470", "longitude": "-55.04933750"},
+  {"id": 2839, "name": "Commewijne District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "CM", "type": null, "latitude": "5.74021100", "longitude": "-54.87312190"},
+  {"id": 2842, "name": "Coronie District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "CR", "type": null, "latitude": "5.69432710", "longitude": "-56.29293810"},
+  {"id": 2845, "name": "Marowijne District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "MA", "type": null, "latitude": "5.62681280", "longitude": "-54.25931180"},
+  {"id": 2840, "name": "Nickerie District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "NI", "type": null, "latitude": "5.58554690", "longitude": "-56.83111170"},
+  {"id": 2841, "name": "Para District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "PR", "type": null, "latitude": "5.48173180", "longitude": "-55.22592070"},
+  {"id": 2843, "name": "Paramaribo District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "PM", "type": null, "latitude": "5.85203550", "longitude": "-55.20382780"},
+  {"id": 2848, "name": "Saramacca District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "SA", "type": null, "latitude": "5.72408130", "longitude": "-55.66896360"},
+  {"id": 2847, "name": "Sipaliwini District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "SI", "type": null, "latitude": "3.65673820", "longitude": "-56.20353870"},
+  {"id": 2844, "name": "Wanica District", "country_id": 210, "country_code": "SR", "country_name": "Suriname", "state_code": "WA", "type": null, "latitude": "5.73237620", "longitude": "-55.27012350"}
+]

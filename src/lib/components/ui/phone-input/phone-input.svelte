@@ -1,6 +1,6 @@
 <script lang="ts">
   import CountrySelector from "./country-selector.svelte";
-  import { defaultOptions, type Props } from ".";
+  import { defaultOptions, type Props } from "./options";
   import { TelInput, countries } from "svelte-tel-input";
   import "svelte-tel-input/styles/flags.css";
   import { cn } from "#lib/utils.ts";
@@ -15,7 +15,7 @@
     disabled = $bindable(false),
     value = $bindable(""),
     valid = $bindable(false),
-    detailedValue = $bindable(),
+    detailedValue = $bindable(null),
     id = undefined,
     order = undefined,
     name = undefined,

@@ -1,0 +1,11 @@
+[
+  {"id": 3375, "name": "Beni Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "B", "type": null, "latitude": "-14.37827470", "longitude": "-65.09577920"},
+  {"id": 3382, "name": "Chuquisaca Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "H", "type": null, "latitude": "-20.02491440", "longitude": "-64.14782360"},
+  {"id": 3381, "name": "Cochabamba Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "C", "type": null, "latitude": "-17.56816750", "longitude": "-65.47573600"},
+  {"id": 3380, "name": "La Paz Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "L", "type": null, "latitude": null, "longitude": null},
+  {"id": 3376, "name": "Oruro Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "O", "type": null, "latitude": "-18.57115790", "longitude": "-67.76159830"},
+  {"id": 3379, "name": "Pando Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "N", "type": null, "latitude": "-10.79889010", "longitude": "-66.99880110"},
+  {"id": 3383, "name": "Potosí Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "P", "type": null, "latitude": "-20.62471300", "longitude": "-66.99880110"},
+  {"id": 3377, "name": "Santa Cruz Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "S", "type": null, "latitude": "-16.74760370", "longitude": "-62.07509980"},
+  {"id": 3378, "name": "Tarija Department", "country_id": 27, "country_code": "BO", "country_name": "Bolivia", "state_code": "T", "type": null, "latitude": "-21.58315950", "longitude": "-63.95861110"}
+]

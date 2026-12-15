@@ -1,0 +1,23 @@
+[
+  {"id": 1537, "name": "Blekinge County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "K", "type": null, "latitude": "56.28333333", "longitude": "15.11666666"},
+  {"id": 1534, "name": "Dalarna County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "W", "type": null, "latitude": "61.09170120", "longitude": "14.66636530"},
+  {"id": 1533, "name": "Gävleborg County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "X", "type": null, "latitude": "61.30119930", "longitude": "16.15342140"},
+  {"id": 1546, "name": "Gotland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "I", "type": null, "latitude": "57.46841210", "longitude": "18.48674470"},
+  {"id": 1548, "name": "Halland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "N", "type": null, "latitude": "56.89668050", "longitude": "12.80339930"},
+  {"id": 5117, "name": "Jämtland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "0", "type": "SE-Z", "latitude": "63.28306200", "longitude": "14.23828100"},
+  {"id": 1550, "name": "Jönköping County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "F", "type": null, "latitude": "57.37084340", "longitude": "14.34391740"},
+  {"id": 1544, "name": "Kalmar County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "H", "type": null, "latitude": "57.23501560", "longitude": "16.18493490"},
+  {"id": 1542, "name": "Kronoberg County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "G", "type": null, "latitude": "56.71834030", "longitude": "14.41146730"},
+  {"id": 1538, "name": "Norrbotten County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "BD", "type": null, "latitude": "66.83092160", "longitude": "20.39919660"},
+  {"id": 1539, "name": "Örebro County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "T", "type": null, "latitude": "59.53503600", "longitude": "15.00657310"},
+  {"id": 1536, "name": "Östergötland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "E", "type": null, "latitude": "58.34536350", "longitude": "15.51978440"},
+  {"id": 1541, "name": "Skåne County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "M", "type": null, "latitude": "55.99025720", "longitude": "13.59576920"},
+  {"id": 1540, "name": "Södermanland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "D", "type": null, "latitude": "59.03363490", "longitude": "16.75188990"},
+  {"id": 1551, "name": "Stockholm County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "AB", "type": null, "latitude": "59.60249580", "longitude": "18.13843830"},
+  {"id": 1545, "name": "Uppsala County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "C", "type": null, "latitude": "60.00922620", "longitude": "17.27145880"},
+  {"id": 1535, "name": "Värmland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "S", "type": null, "latitude": "59.72940650", "longitude": "13.23540240"},
+  {"id": 1543, "name": "Västerbotten County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "AC", "type": null, "latitude": "65.33373110", "longitude": "16.51616940"},
+  {"id": 1552, "name": "Västernorrland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "Y", "type": null, "latitude": "63.42764730", "longitude": "17.72924440"},
+  {"id": 1549, "name": "Västmanland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "U", "type": null, "latitude": "59.67138790", "longitude": "16.21589530"},
+  {"id": 1547, "name": "Västra Götaland County", "country_id": 213, "country_code": "SE", "country_name": "Sweden", "state_code": "O", "type": null, "latitude": "58.25279260", "longitude": "13.05964250"}
+]

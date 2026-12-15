@@ -1,0 +1,20 @@
+[
+  {"id": 4889, "name": "Central and Western", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "HCW", "type": "district", "latitude": "22.28666000", "longitude": "114.15497000"},
+  {"id": 4891, "name": "Eastern", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "HEA", "type": "district", "latitude": "22.28411000", "longitude": "114.22414000"},
+  {"id": 4888, "name": "Islands", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NIS", "type": "district", "latitude": "22.26114000", "longitude": "113.94608000"},
+  {"id": 4895, "name": "Kowloon City", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "KKC", "type": "district", "latitude": "22.32820000", "longitude": "114.19155000"},
+  {"id": 4898, "name": "Kwai Tsing", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NKT", "type": "district", "latitude": "22.35488000", "longitude": "114.08401000"},
+  {"id": 4897, "name": "Kwun Tong", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "KKT", "type": "district", "latitude": "22.31326000", "longitude": "114.22581000"},
+  {"id": 4900, "name": "North", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NNO", "type": "district", "latitude": "22.49471000", "longitude": "114.13812000"},
+  {"id": 4887, "name": "Sai Kung", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NSK", "type": "district", "latitude": "22.38143000", "longitude": "114.27052000"},
+  {"id": 4901, "name": "Sha Tin", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NST", "type": "district", "latitude": "22.38715000", "longitude": "114.19534000"},
+  {"id": 4894, "name": "Sham Shui Po", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "KSS", "type": "district", "latitude": "22.33074000", "longitude": "114.16220000"},
+  {"id": 4892, "name": "Southern", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "HSO", "type": "district", "latitude": "22.24725000", "longitude": "114.15884000"},
+  {"id": 4885, "name": "Tai Po", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NTP", "type": "district", "latitude": "22.45085000", "longitude": "114.16422000"},
+  {"id": 4884, "name": "Tsuen Wan", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NTW", "type": "district", "latitude": "22.36281000", "longitude": "114.12907000"},
+  {"id": 4899, "name": "Tuen Mun", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NTM", "type": "district", "latitude": "22.39163000", "longitude": "113.97708850"},
+  {"id": 4890, "name": "Wan Chai", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "HWC", "type": "district", "latitude": "22.27968000", "longitude": "114.17168000"},
+  {"id": 4896, "name": "Wong Tai Sin", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "KWT", "type": "district", "latitude": "22.33353000", "longitude": "114.19686000"},
+  {"id": 4893, "name": "Yau Tsim Mong", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "KYT", "type": "district", "latitude": "22.32138000", "longitude": "114.17260000"},
+  {"id": 4883, "name": "Yuen Long", "country_id": 98, "country_code": "HK", "country_name": "Hong Kong S.A.R.", "state_code": "NYL", "type": "district", "latitude": "22.44559000", "longitude": "114.02218000"}
+]

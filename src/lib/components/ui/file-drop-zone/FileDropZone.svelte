@@ -48,7 +48,7 @@
 
 <script lang="ts">
   import Upload from "@lucide/svelte/icons/upload";
-  import { displaySize } from "./index";
+  import { displaySize } from "./file-size";
   import { useId } from "bits-ui";
   import { untrack } from "svelte";
 

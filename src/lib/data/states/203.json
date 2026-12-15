@@ -1,0 +1,18 @@
+[
+  {"id": 925, "name": "Awdal Region", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "AW", "type": null, "latitude": "10.63342850", "longitude": "43.32946600"},
+  {"id": 917, "name": "Bakool", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "BK", "type": null, "latitude": "4.36572210", "longitude": "44.09603110"},
+  {"id": 927, "name": "Banaadir", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "BN", "type": null, "latitude": "2.11873750", "longitude": "45.33694590"},
+  {"id": 930, "name": "Bari", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "BR", "type": null, "latitude": "41.11714320", "longitude": "16.87187150"},
+  {"id": 926, "name": "Bay", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "BY", "type": null, "latitude": "37.03655340", "longitude": "-95.61747670"},
+  {"id": 918, "name": "Galguduud", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "GA", "type": null, "latitude": "5.18501280", "longitude": "46.82528380"},
+  {"id": 928, "name": "Gedo", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "GE", "type": null, "latitude": "3.50392270", "longitude": "42.23624350"},
+  {"id": 915, "name": "Hiran", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "HI", "type": null, "latitude": "4.32101500", "longitude": "45.29938620"},
+  {"id": 924, "name": "Lower Juba", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "JH", "type": null, "latitude": "0.22402100", "longitude": "41.60118140"},
+  {"id": 921, "name": "Lower Shebelle", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "SH", "type": null, "latitude": "1.87664580", "longitude": "44.24790150"},
+  {"id": 922, "name": "Middle Juba", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "JD", "type": null, "latitude": "2.07804880", "longitude": "41.60118140"},
+  {"id": 923, "name": "Middle Shebelle", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "SD", "type": null, "latitude": "2.92502470", "longitude": "45.90396890"},
+  {"id": 916, "name": "Mudug", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "MU", "type": null, "latitude": "6.56567260", "longitude": "47.76375650"},
+  {"id": 920, "name": "Nugal", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "NU", "type": null, "latitude": "43.27938610", "longitude": "17.03392050"},
+  {"id": 919, "name": "Sanaag Region", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "SA", "type": null, "latitude": "10.39382180", "longitude": "47.76375650"},
+  {"id": 929, "name": "Togdheer Region", "country_id": 203, "country_code": "SO", "country_name": "Somalia", "state_code": "TO", "type": null, "latitude": "9.44605870", "longitude": "45.29938620"}
+]

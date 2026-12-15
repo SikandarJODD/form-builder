@@ -1,0 +1,9 @@
+[
+  {"id": 488, "name": "Andorra la Vella", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "07", "type": null, "latitude": "42.50631740", "longitude": "1.52183550"},
+  {"id": 489, "name": "Canillo", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "02", "type": null, "latitude": "42.59782490", "longitude": "1.65663770"},
+  {"id": 487, "name": "Encamp", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "03", "type": null, "latitude": "42.53597640", "longitude": "1.58367730"},
+  {"id": 492, "name": "Escaldes-Engordany", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "08", "type": null, "latitude": "42.49093790", "longitude": "1.58869660"},
+  {"id": 493, "name": "La Massana", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "04", "type": null, "latitude": "42.54562500", "longitude": "1.51473920"},
+  {"id": 491, "name": "Ordino", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "05", "type": null, "latitude": "42.59944330", "longitude": "1.54023270"},
+  {"id": 490, "name": "Sant Julià de Lòria", "country_id": 6, "country_code": "AD", "country_name": "Andorra", "state_code": "06", "type": null, "latitude": "42.45296310", "longitude": "1.49182350"}
+]

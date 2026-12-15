@@ -70,7 +70,7 @@
   ];
 </script>
 
-<Section title="Features" subtitle="Formsnap + Superforms + Schema + V2 Power">
+<Section title="Features">
   <div
     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 mt-0 sm:mt-4"
   >

@@ -1,0 +1,23 @@
+[
+  {"id": 734, "name": "Bjelovar-Bilogora", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "07", "type": "county", "latitude": "45.89879720", "longitude": "16.84230930"},
+  {"id": 737, "name": "Brod-Posavina", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "12", "type": "county", "latitude": "45.26379510", "longitude": "17.32645620"},
+  {"id": 728, "name": "Dubrovnik-Neretva", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "19", "type": "county", "latitude": "43.07665880", "longitude": "17.52684710"},
+  {"id": 743, "name": "Istria", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "18", "type": "county", "latitude": "45.12864550", "longitude": "13.90154200"},
+  {"id": 5069, "name": "Karlovac", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "04", "type": "county", "latitude": "45.26133520", "longitude": "15.52542016"},
+  {"id": 742, "name": "Koprivnica-Križevci", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "06", "type": "county", "latitude": "46.15689190", "longitude": "16.83908260"},
+  {"id": 729, "name": "Krapina-Zagorje", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "02", "type": "county", "latitude": "46.10133930", "longitude": "15.88096930"},
+  {"id": 731, "name": "Lika-Senj", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "09", "type": "county", "latitude": "44.61922180", "longitude": "15.47016080"},
+  {"id": 726, "name": "Međimurje", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "20", "type": "county", "latitude": "46.37666440", "longitude": "16.42132980"},
+  {"id": 740, "name": "Osijek-Baranja", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "14", "type": "county", "latitude": "45.55764280", "longitude": "18.39421410"},
+  {"id": 724, "name": "Požega-Slavonia", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "11", "type": "county", "latitude": "45.34178680", "longitude": "17.81143590"},
+  {"id": 735, "name": "Primorje-Gorski Kotar", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "08", "type": "county", "latitude": "45.31739960", "longitude": "14.81674660"},
+  {"id": 730, "name": "Šibenik-Knin", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "15", "type": "county", "latitude": "43.92814850", "longitude": "16.10376940"},
+  {"id": 733, "name": "Sisak-Moslavina", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "03", "type": "county", "latitude": "45.38379260", "longitude": "16.53809940"},
+  {"id": 725, "name": "Split-Dalmatia", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "17", "type": "county", "latitude": "43.52403280", "longitude": "16.81783770"},
+  {"id": 739, "name": "Varaždin", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "05", "type": "county", "latitude": "46.23174730", "longitude": "16.33605590"},
+  {"id": 732, "name": "Virovitica-Podravina", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "10", "type": "county", "latitude": "45.65579850", "longitude": "17.79324720"},
+  {"id": 741, "name": "Vukovar-Syrmia", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "16", "type": "county", "latitude": "45.17735520", "longitude": "18.80535270"},
+  {"id": 727, "name": "Zadar", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "13", "type": "county", "latitude": "44.14693900", "longitude": "15.61649430"},
+  {"id": 736, "name": "Zagreb", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "01", "type": "county", "latitude": "45.87066120", "longitude": "16.39549100"},
+  {"id": 738, "name": "Zagreb", "country_id": 55, "country_code": "HR", "country_name": "Croatia", "state_code": "21", "type": "city", "latitude": "45.81501080", "longitude": "15.98191890"}
+]

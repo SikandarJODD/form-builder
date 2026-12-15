@@ -1,0 +1,17 @@
+[
+  {"id": 2142, "name": "Ayeyarwady Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "07", "type": null, "latitude": "17.03421250", "longitude": "95.22666750"},
+  {"id": 2141, "name": "Bago", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "02", "type": null, "latitude": "17.32207110", "longitude": "96.46632860"},
+  {"id": 2137, "name": "Chin State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "14", "type": null, "latitude": "22.00869780", "longitude": "93.58126920"},
+  {"id": 2143, "name": "Kachin State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "11", "type": null, "latitude": "25.85090400", "longitude": "97.43813550"},
+  {"id": 2144, "name": "Kayah State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "12", "type": null, "latitude": "19.23420610", "longitude": "97.26528580"},
+  {"id": 2133, "name": "Kayin State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "13", "type": null, "latitude": "16.94593460", "longitude": "97.95928630"},
+  {"id": 2136, "name": "Magway Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "03", "type": null, "latitude": "19.88713860", "longitude": "94.72775280"},
+  {"id": 2134, "name": "Mandalay Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "04", "type": null, "latitude": "21.56190580", "longitude": "95.89871390"},
+  {"id": 2147, "name": "Mon State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "15", "type": null, "latitude": "16.30031330", "longitude": "97.69822720"},
+  {"id": 2146, "name": "Naypyidaw Union Territory", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "18", "type": null, "latitude": "19.93862450", "longitude": "96.15269850"},
+  {"id": 2138, "name": "Rakhine State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "16", "type": null, "latitude": "20.10408180", "longitude": "93.58126920"},
+  {"id": 2145, "name": "Sagaing Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "01", "type": null, "latitude": "24.42838100", "longitude": "95.39395510"},
+  {"id": 2139, "name": "Shan State", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "17", "type": null, "latitude": "22.03619850", "longitude": "98.13385580"},
+  {"id": 2140, "name": "Tanintharyi Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "05", "type": null, "latitude": "12.47068760", "longitude": "99.01289260"},
+  {"id": 2135, "name": "Yangon Region", "country_id": 151, "country_code": "MM", "country_name": "Myanmar", "state_code": "06", "type": null, "latitude": "16.91434880", "longitude": "96.15269850"}
+]

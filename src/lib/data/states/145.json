@@ -1,0 +1,5 @@
+[
+  {"id": 4917, "name": "La Colle", "country_id": 145, "country_code": "MC", "country_name": "Monaco", "state_code": "CL", "type": null, "latitude": "43.73274650", "longitude": "7.41372760"},
+  {"id": 4918, "name": "La Condamine", "country_id": 145, "country_code": "MC", "country_name": "Monaco", "state_code": "CO", "type": null, "latitude": "43.73506650", "longitude": "7.41990600"},
+  {"id": 4919, "name": "Moneghetti", "country_id": 145, "country_code": "MC", "country_name": "Monaco", "state_code": "MG", "type": null, "latitude": "43.73649270", "longitude": "7.41533830"}
+]

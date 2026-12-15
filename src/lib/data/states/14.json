@@ -1,0 +1,10 @@
+[
+  {"id": 3907, "name": "Australian Capital Territory", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "ACT", "type": "territory", "latitude": "-35.47346790", "longitude": "149.01236790"},
+  {"id": 3909, "name": "New South Wales", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "NSW", "type": "state", "latitude": "-31.25321830", "longitude": "146.92109900"},
+  {"id": 3910, "name": "Northern Territory", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "NT", "type": "territory", "latitude": "-19.49141080", "longitude": "132.55096030"},
+  {"id": 3905, "name": "Queensland", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "QLD", "type": "state", "latitude": "-20.91757380", "longitude": "142.70279560"},
+  {"id": 3904, "name": "South Australia", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "SA", "type": "state", "latitude": "-30.00023150", "longitude": "136.20915470"},
+  {"id": 3908, "name": "Tasmania", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "TAS", "type": "state", "latitude": "-41.45451960", "longitude": "145.97066470"},
+  {"id": 3903, "name": "Victoria", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "VIC", "type": "state", "latitude": "-36.48564230", "longitude": "140.97794250"},
+  {"id": 3906, "name": "Western Australia", "country_id": 14, "country_code": "AU", "country_name": "Australia", "state_code": "WA", "type": "state", "latitude": "-27.67281680", "longitude": "121.62830980"}
+]
