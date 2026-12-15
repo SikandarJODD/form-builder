@@ -15,5 +15,5 @@ export default defineConfig({
       adapter: adapter(),
     }),
   ],
-  devtools: { apply: "all", clientAuth: true },
+  devtools: { apply: "serve", clientAuth: true },
 });
