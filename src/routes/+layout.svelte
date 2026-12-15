@@ -1,7 +1,7 @@
 <script lang="ts">
   import "./layout.css";
   import { ModeWatcher, toggleMode } from "mode-watcher";
-  import Navbar from "#lib/components/web/layouts/Navbar.svelte";
+  import Navbar from "#lib/components/main/Navbar.svelte";
   import { Toaster } from "svelte-sonner";
   import { initAnalytics } from "#lib/analytics.ts";
   import { onMount } from "svelte";
