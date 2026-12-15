@@ -20,6 +20,7 @@
   import ImportFormModal from "../modal/ImportFormModal.svelte";
   import LayoutGrid from "@lucide/svelte/icons/layout-grid";
   import LayoutTemplate from "@lucide/svelte/icons/layout-template";
+  import Sparkles from "@lucide/svelte/icons/sparkles";
   import Share2 from "@lucide/svelte/icons/share-2";
   import FileDown from "@lucide/svelte/icons/file-down";
   import { toast } from "svelte-sonner";
@@ -27,6 +28,7 @@
   const tabs: { id: TabType; label: string; icon: typeof LayoutGrid }[] = [
     { id: "fields", label: "Fields", icon: LayoutGrid },
     { id: "template", label: "Templates", icon: LayoutTemplate },
+    { id: "ai", label: "ai", icon: Sparkles },
     // { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -121,6 +123,8 @@
       <Button
         variant={formV2.activeTab === tab.id ? "secondary" : "ghost"}
         size="sm"
+        aria-label={tab.label}
+        aria-pressed={formV2.activeTab === tab.id}
         onclick={() => handleTabClick(tab.id)}
         class="gap-2"
       >

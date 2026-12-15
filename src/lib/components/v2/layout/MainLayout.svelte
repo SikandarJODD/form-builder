@@ -10,6 +10,7 @@
   import { toast } from "svelte-sonner";
   import Header from "./Header.svelte";
   import FieldsPanel from "./FieldsPanel.svelte";
+  import AiPanel from "./ai-panel.svelte";
   import TemplatesPanel from "./TemplatesPanel.svelte";
   import EditorPanel from "./EditorPanel.svelte";
   import PreviewPanel from "./PreviewPanel.svelte";
@@ -121,8 +122,10 @@
 
   <!-- Main Content: 3-Panel Resizable Layout -->
   <Resizable.PaneGroup direction="horizontal" class="flex-1">
-    <!-- Left Panel - Conditionally render FieldsPanel or TemplatesPanel -->
-    <Resizable.Pane defaultSize={23} minSize={15} maxSize={25}>
+    <Resizable.Pane defaultSize={23} minSize={15} maxSize={25} class="relative">
+      <div class="absolute inset-0" hidden={formV2.activeTab !== "ai"}>
+        <AiPanel />
+      </div>
       {#if formV2.activeTab === "template"}
         <TemplatesPanel />
       {:else if formV2.activeTab === "settings"}
@@ -131,7 +134,7 @@
             Settings Panel (Coming Soon)
           </p>
         </div>
-      {:else}
+      {:else if formV2.activeTab === "fields"}
         <FieldsPanel />
       {/if}
     </Resizable.Pane>

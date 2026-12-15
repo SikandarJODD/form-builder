@@ -11,6 +11,7 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       preprocess: vitePreprocess(),
+      experimental: { remoteFunctions: true },
       adapter: adapter(),
     }),
   ],
