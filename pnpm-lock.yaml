@@ -14,21 +14,6 @@ importers:
       ai:
         specifier: ^7.1.6
         version: 7.1.6(zod@4.6.7)
-      motion-start:
-        specifier: ^0.1.21
-        version: 0.1.21(svelte@5.61.1)
-      prettier:
-        specifier: ^3.10.3
-        version: 3.10.3
-      runed:
-        specifier: ^0.38.0
-        version: 0.38.0(@sveltejs/kit@3.5.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1)(vite@8.4.4))(svelte@5.61.1)(typescript@6.0.2)(vite@8.4.4))(svelte@5.61.1)(zod@4.6.7)
-      shiki:
-        specifier: ^4.6.1
-        version: 4.6.1
-      typescript:
-        specifier: 6.0.2
-        version: 6.0.2
     devDependencies:
       '@fontsource-variable/inter':
         specifier: ^5.3.2
@@ -84,15 +69,27 @@ importers:
       mode-watcher:
         specifier: ^1.1.0
         version: 1.1.0(svelte@5.61.1)
+      motion-start:
+        specifier: ^0.1.21
+        version: 0.1.21(svelte@5.61.1)
       package-manager-detector:
         specifier: ^1.10.0
         version: 1.10.0
       paneforge:
         specifier: 1.0.2
         version: 1.0.2(svelte@5.61.1)
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+      runed:
+        specifier: ^0.38.0
+        version: 0.38.0(@sveltejs/kit@3.5.3(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1)(vite@8.4.4))(svelte@5.61.1)(typescript@6.0.2)(vite@8.4.4))(svelte@5.61.1)(zod@4.6.7)
       shadcn-svelte:
         specifier: ^1.8.2
         version: 1.8.2(svelte@5.61.1)
+      shiki:
+        specifier: ^4.6.1
+        version: 4.6.1
       svelte:
         specifier: ^5.61.0
         version: 5.61.1
@@ -120,6 +117,9 @@ importers:
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.5.0
+      typescript:
+        specifier: 6.0.2
+        version: 6.0.2
       vite:
         specifier: ^8.4.2
         version: 8.4.4(@vitejs/devtools@0.8.3)(jiti@2.7.0)
