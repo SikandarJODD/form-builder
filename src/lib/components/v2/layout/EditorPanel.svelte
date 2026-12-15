@@ -118,7 +118,7 @@
   </div>
 
   <!-- Scrollable Editor Content -->
-  <ScrollArea class="flex-1">
+  <ScrollArea class="min-h-0 flex-1">
     {#if formV2.rows.length === 0}
       <!-- Empty State -->
       <div

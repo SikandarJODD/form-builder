@@ -73,7 +73,7 @@
   </div>
 
   <!-- Scrollable Fields List -->
-  <ScrollArea class="flex-1 p-3">
+  <ScrollArea class="min-h-0 flex-1 p-3">
     <!-- Field Elements -->
     <div class="mb-6">
       <h4

@@ -24,7 +24,7 @@
     <p class="text-xs text-muted-foreground">Saved forms & templates</p>
   </div>
 
-  <ScrollArea class="flex-1" scrollbarYClasses="hidden">
+  <ScrollArea class="min-h-0 flex-1" scrollbarYClasses="hidden">
     <!-- Saved Forms Section -->
     {#if savedFormsV2.current.length > 0}
       <div class="px-4 pt-4 pb-2" in:fade={{ duration: 200 }}>

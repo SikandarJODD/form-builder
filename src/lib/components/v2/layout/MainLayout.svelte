@@ -116,12 +116,12 @@
   }
 </script>
 
-<div class="flex min-h-[calc(100vh-4rem)] flex-col bg-background">
+<div class="flex h-[calc(100dvh-4rem-1px)] flex-col bg-background sm:h-[calc(100dvh-3.5rem-1px)]">
   <!-- Header -->
   <Header {showCode} onToggleCode={toggleCode} />
 
   <!-- Main Content: 3-Panel Resizable Layout -->
-  <Resizable.PaneGroup direction="horizontal" class="flex-1">
+  <Resizable.PaneGroup direction="horizontal" class="min-h-0 flex-1">
     <Resizable.Pane defaultSize={23} minSize={15} maxSize={25} class="relative">
       <div class="absolute inset-0" hidden={formV2.activeTab !== "ai"}>
         <AiPanel />

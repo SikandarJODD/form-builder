@@ -28,7 +28,7 @@
   const tabs: { id: TabType; label: string; icon: typeof LayoutGrid }[] = [
     { id: "fields", label: "Fields", icon: LayoutGrid },
     { id: "template", label: "Templates", icon: LayoutTemplate },
-    { id: "ai", label: "ai", icon: Sparkles },
+    { id: "ai", label: "AI Form Generation", icon: Sparkles },
     // { id: "settings", label: "Settings", icon: Settings },
   ];
 

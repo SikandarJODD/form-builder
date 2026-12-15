@@ -13,7 +13,7 @@
   aria-hidden={ariaHidden}
   viewBox="0 0 16 16"
   fill="currentColor"
-  class={cn("size-4 *:animate-spinner-opacity", className)}
+  class={cn("size-4", className)}
   {...restProps}
 >
   <rect
@@ -105,3 +105,21 @@
     transform="rotate(324 8 8)"
   />
 </svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    rect {
+      animation: fade 1s linear infinite;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0.25;
+    }
+  }
+</style>

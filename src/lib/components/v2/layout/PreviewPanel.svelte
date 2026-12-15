@@ -238,7 +238,7 @@
   </div>
 
   <!-- Scrollable Preview Content -->
-  <ScrollArea class="flex-1">
+  <ScrollArea class="min-h-0 flex-1">
     {#if formV2.allFields.length === 0}
       <!-- Empty State -->
       <div

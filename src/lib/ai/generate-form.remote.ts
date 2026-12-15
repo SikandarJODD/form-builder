@@ -29,7 +29,10 @@ export const generateForm = command(
           output: Output.object({ schema: formOutput }),
           system: [
             "Build an editable form using the response schema. Return JSON only.",
-            "Use one or two fields per row, with a kind and concise label for each field.",
+            "Start every form with a short, specific title in an h1 row, then a desc row with one sentence explaining what the form is for. Put both texts in their field's label.",
+            "Use one full-width field per row by default. Give each field a kind and a concise label.",
+            "Pair two fields only when they are short and belong together, such as first and last name or start and end date. Keep most rows full width unless the user asks for a denser layout.",
+            "Give headings, descriptions, text areas, uploads, and fields with long labels or options their own rows.",
             "Omit optional properties when unused. Include choice labels for select, radio and combobox fields.",
             "If a previous draft is provided, return the complete form with the requested changes.",
             "Return a short plain-text message. For unrelated prompts, return empty rows.",

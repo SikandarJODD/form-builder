@@ -16,6 +16,7 @@
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import { formV2 } from "../state/form-v2.svelte";
+  import { cn } from "cn";
 
   let apiKey = $state("");
   let keyInput = $state("");
@@ -27,6 +28,20 @@
   let pending = $state(false);
   let requestError = $state("");
   let messages = $state<{ text: string; role: "user" | "assistant" }[]>([]);
+  // let messages = $state<{ text: string; role: "user" | "assistant" }[]>([
+  //   { role: "user", text: "Make a signup form for a pottery workshop." },
+  //   { role: "assistant", text: "I added name, email, and a session picker." },
+  //   {
+  //     role: "user",
+  //     text: "Add an optional field for accessibility requests and leave enough room for people to explain what they need.",
+  //   },
+  //   {
+  //     role: "assistant",
+  //     text: "I added a full-width field for accessibility requests below the session picker.",
+  //   },
+  //   { role: "user", text: "Can people bring a guest?" },
+  //   { role: "assistant", text: "I added a checkbox for bringing a guest." },
+  // ]);
   let draft = $state.raw<FormDraft>([]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
 
@@ -109,18 +124,20 @@
         <MessageScroller.Content
           role="log"
           aria-label="form generation chat"
-          class="gap-3 p-3"
+          class="gap-2.5 py-3 pl-2"
         >
           {#if messages.length === 0}
             <Empty.Root class="flex-1 gap-3 p-2 md:p-3">
               <Empty.Header class="gap-1.5">
                 <Empty.Media variant="icon" class="mb-1">
-                  <Sparkles aria-hidden="true" />
+                  <Sparkles aria-hidden="true" strokeWidth={1.5} />
                 </Empty.Media>
                 <Empty.Title class="text-sm">generate a form</Empty.Title>
                 <Empty.Description class="text-xs">
-                  describe what to collect, like a workshop signup with a
-                  session picker.
+                  What should your form ask?
+                </Empty.Description>
+                <Empty.Description class="text-xs">
+                  Form generation is free with <code>openrouter/free</code>.
                 </Empty.Description>
               </Empty.Header>
             </Empty.Root>
@@ -134,7 +151,9 @@
                     variant={message.role === "user" ? "secondary" : "muted"}
                     class="max-w-[95%]"
                   >
-                    <Bubble.Content class="whitespace-pre-wrap text-xs">
+                    <Bubble.Content
+                      class={cn("whitespace-pre-wrap text-xs rounded-lg")}
+                    >
                       {message.text}
                     </Bubble.Content>
                   </Bubble.Root>
@@ -147,9 +166,13 @@
     </MessageScroller.Root>
   </MessageScroller.Provider>
 
-  <div class="max-h-full shrink-0 space-y-2 overflow-y-auto border-t p-2.5">
-    <Item.Root variant="outline" size="xs" class="rounded-xl">
-      <Item.Content>
+  <div class="flex max-h-full shrink-0 flex-col gap-1 p-2.5">
+    <Item.Root
+      variant="outline"
+      size="xs"
+      class="min-h-0 overflow-y-auto rounded-xl"
+    >
+      <Item.Content class="pt-1">
         <Item.Title class="text-xs">Openrouter API Key</Item.Title>
         {#if apiKey}
           <Item.Description class="text-xs">
@@ -160,7 +183,12 @@
 
       {#if apiKey}
         <Item.Actions>
-          <Button size="sm" variant="ghost" disabled={pending} onclick={removeKey}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={pending}
+            onclick={removeKey}
+          >
             remove key
           </Button>
         </Item.Actions>
@@ -210,7 +238,11 @@
               class="rounded-full"
               disabled={keyPending}
             >
-              {keyPending ? "working…" : hasSavedKey ? "use saved key" : "save key"}
+              {keyPending
+                ? "working…"
+                : hasSavedKey
+                  ? "use saved key"
+                  : "save key"}
             </Button>
             {#if hasSavedKey}
               <Button
@@ -240,10 +272,10 @@
 
     {#if requestError}
       <p role="alert" class="text-xs text-destructive">{requestError}</p>
-    {:else if pending}
+      <!-- {:else if pending}
       <p role="status" class="text-xs text-muted-foreground">
         generating form…
-      </p>
+      </p> -->
     {/if}
 
     <PromptInput

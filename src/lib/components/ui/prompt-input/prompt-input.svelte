@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
-  import LoaderCircle from "@lucide/svelte/icons/loader-circle";
+  import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
   import * as InputGroup from "#lib/components/ui/input-group/index.js";
 
   let {
@@ -52,7 +52,7 @@
         aria-label={pending ? "generating form" : "send prompt"}
       >
         {#if pending}
-          <LoaderCircle class="motion-safe:animate-spin" />
+          <CoolSpinner />
         {:else}
           <ArrowUp />
         {/if}
