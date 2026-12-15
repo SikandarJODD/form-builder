@@ -344,7 +344,7 @@
                             </div>
 
                             {#if !isDisplay}
-                              {#if field.category !== "switch" && field.category !== "checkbox"}
+                              {#if !["switch", "checkbox", "location-input", "input-otp", "slider", "radio"].includes(field.category)}
                                 <!-- Placeholder -->
                                 <div class="space-y-1.5">
                                   <Label class="text-xs">Placeholder</Label>
@@ -626,6 +626,7 @@
                               >
                                 <Checkbox
                                   id={`multiple-${field.id}`}
+                                  class="cursor-pointer"
                                   checked={field.multiple ?? false}
                                   onCheckedChange={(checked) =>
                                     handleUpdateField(
@@ -634,7 +635,7 @@
                                       checked,
                                     )}
                                 />
-                                <Label class="text-xs" for={`multiple-${field.id}`}>
+                                <Label class="cursor-pointer text-xs" for={`multiple-${field.id}`}>
                                   Multiple
                                 </Label>
                               </div>
@@ -658,22 +659,24 @@
                                     Required
                                   </Label>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                  <Checkbox
-                                    id={`disabled-${field.id}`}
-                                    class="cursor-pointer"
-                                    checked={field.disabled ?? false}
-                                    onCheckedChange={(checked) =>
-                                      handleUpdateField(
-                                        field.id!,
-                                        "disabled",
-                                        checked,
-                                      )}
-                                  />
-                                  <Label class="cursor-pointer text-xs" for={`disabled-${field.id}`}>
-                                    Disabled
-                                  </Label>
-                                </div>
+                                {#if field.category !== "tags-input"}
+                                  <div class="flex items-center gap-2">
+                                    <Checkbox
+                                      id={`disabled-${field.id}`}
+                                      class="cursor-pointer"
+                                      checked={field.disabled ?? false}
+                                      onCheckedChange={(checked) =>
+                                        handleUpdateField(
+                                          field.id!,
+                                          "disabled",
+                                          checked,
+                                        )}
+                                    />
+                                    <Label class="cursor-pointer text-xs" for={`disabled-${field.id}`}>
+                                      Disabled
+                                    </Label>
+                                  </div>
+                                {/if}
                               </div>
                             {/if}
                           </div>

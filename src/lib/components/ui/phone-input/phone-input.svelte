@@ -15,7 +15,7 @@
     disabled = $bindable(false),
     value = $bindable(""),
     valid = $bindable(false),
-    detailedValue = $bindable(),
+    detailedValue = $bindable(null),
     id = undefined,
     order = undefined,
     name = undefined,

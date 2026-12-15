@@ -442,7 +442,7 @@ export function generateSuperformsClient(rows: FieldRow[], schemaType: SchemaTyp
   rows.forEach(row => {
     if (row.fields.length > 1) {
       // Side-by-side layout
-      code += `    <div class="grid grid-cols-2 gap-4">\n`;
+      code += `    <div class="grid gap-4 sm:grid-cols-2">\n`;
       row.fields.forEach(field => {
         code += `      <div>\n`;
         // Add extra indentation for side-by-side fields

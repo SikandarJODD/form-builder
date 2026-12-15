@@ -517,6 +517,7 @@
                     </Label>
                     <Slider
                       type="single"
+                      disabled={field.disabled}
                       value={50}
                       min={field.min || 0}
                       max={field.max || 100}
@@ -604,7 +605,7 @@
                           *
                         </span>{/if}
                     </Label>
-                    <InputOTP.Root maxlength={6}>
+                    <InputOTP.Root maxlength={6} disabled={field.disabled}>
                       {#snippet children({ cells })}
                         <InputOTP.Group>
                           {#each cells.slice(0, 3) as cell}

@@ -378,6 +378,7 @@
                 <Label for={comp.named_id}>{comp.label}</Label>
                 <InputOTP.Root
                   maxlength={6}
+                  disabled={comp.disabled}
                   id={comp.named_id}
                   name={comp.named_id}
                   pattern={REGEXP_ONLY_DIGITS}
@@ -734,6 +735,7 @@
                 >
                 <Slider
                   type="single"
+                  disabled={comp.disabled}
                   max={comp.max || 100}
                   min={comp.min || 0}
                   bind:value={slidervalue}
@@ -742,6 +744,7 @@
                 <input
                   type="hidden"
                   name="slider"
+                  disabled={comp.disabled}
                   bind:value={slidervalue}
                   id="slider"
                 />
