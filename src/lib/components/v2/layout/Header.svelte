@@ -17,7 +17,6 @@
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
-  import ImportFormModal from "../modal/ImportFormModal.svelte";
   import LayoutGrid from "@lucide/svelte/icons/layout-grid";
   import LayoutTemplate from "@lucide/svelte/icons/layout-template";
   import Sparkles from "@lucide/svelte/icons/sparkles";
@@ -46,6 +45,8 @@
 
   let saveModalOpen = $state(false);
   let importModalOpen = $state(false);
+  let importLoading = $state(false);
+  let ImportFormModal = $state.raw<typeof import("../modal/ImportFormModal.svelte").default>();
 
   // Use global state
   let schemaValue = $derived(globalFormState.schema);
@@ -69,7 +70,24 @@
     saveModalOpen = true;
   };
 
-  const handleImportClick = () => {
+  const handleImportClick = async () => {
+    if (importLoading) return;
+
+    if (!ImportFormModal) {
+      importLoading = true;
+      try {
+        const { default: Modal } = await import("../modal/ImportFormModal.svelte");
+        ImportFormModal = Modal;
+      } catch {
+        toast.error("Could not load the import dialog", {
+          description: "Reload the page to try again.",
+        });
+        return;
+      } finally {
+        importLoading = false;
+      }
+    }
+
     importModalOpen = true;
   };
 
@@ -324,10 +342,11 @@
             size="sm"
             onclick={handleImportClick}
             aria-label="Import form"
+            aria-busy={importLoading}
             class="gap-1.5 rounded-full [&_svg:not([class*='size-'])]:size-3.5"
           >
             <FileDown class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">Import</span>
+            <span class="hidden sm:inline">{importLoading ? "Loading…" : "Import"}</span>
           </Button>
         </Tooltip.Trigger>
         <Tooltip.Content>
@@ -389,7 +408,9 @@
 />
 
 <!-- Import Form Modal -->
-<ImportFormModal
-  bind:open={importModalOpen}
-  onOpenChange={(v) => (importModalOpen = v)}
-/>
+{#if ImportFormModal}
+  <ImportFormModal
+    bind:open={importModalOpen}
+    onOpenChange={(v) => (importModalOpen = v)}
+  />
+{/if}

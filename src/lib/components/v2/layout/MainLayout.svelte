@@ -6,15 +6,13 @@
   import { globalFormState } from "../state/global-state.svelte";
   import { isExportMode } from "../utils/export-modes";
   import { schemaOptions } from "../utils/schema-options";
+  import { watch } from "runed";
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import Header from "./Header.svelte";
   import FieldsPanel from "./FieldsPanel.svelte";
-  import AiPanel from "./ai-panel.svelte";
-  import TemplatesPanel from "./TemplatesPanel.svelte";
   import EditorPanel from "./EditorPanel.svelte";
   import PreviewPanel from "./PreviewPanel.svelte";
-  import CodePanel from "./code-panel.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
 
   // Handle shared forms from URL
@@ -105,6 +103,11 @@
 
   let saveModalOpen = $state(false);
   let showCode = $state(false);
+  let aiPanel = $state.raw<Promise<typeof import("./ai-panel.svelte")>>();
+
+  watch(() => formV2.activeTab, (tab) => {
+    if (tab === "ai") aiPanel ??= import("./ai-panel.svelte");
+  });
 
   // Trigger functions for keyboard shortcuts
   function triggerSave() {
@@ -116,6 +119,10 @@
   }
 </script>
 
+{#snippet panelMessage(message: string, role: "status" | "alert")}
+  <p {role} class="p-4 text-sm text-muted-foreground">{message}</p>
+{/snippet}
+
 <div class="flex h-[calc(100dvh-4rem-1px)] flex-col bg-background sm:h-[calc(100dvh-3.5rem-1px)]">
   <!-- Header -->
   <Header {showCode} onToggleCode={toggleCode} />
@@ -123,11 +130,25 @@
   <!-- Main Content: 3-Panel Resizable Layout -->
   <Resizable.PaneGroup direction="horizontal" class="min-h-0 flex-1">
     <Resizable.Pane defaultSize={23} minSize={15} maxSize={25} class="relative">
-      <div class="absolute inset-0" hidden={formV2.activeTab !== "ai"}>
-        <AiPanel />
-      </div>
+      {#if aiPanel}
+        <div class="absolute inset-0" hidden={formV2.activeTab !== "ai"}>
+          {#await aiPanel}
+            {@render panelMessage("Loading AI…", "status")}
+          {:then { default: AiPanel }}
+            <AiPanel />
+          {:catch}
+            {@render panelMessage("Could not load AI. Reload the page to try again.", "alert")}
+          {/await}
+        </div>
+      {/if}
       {#if formV2.activeTab === "template"}
-        <TemplatesPanel />
+        {#await import("./TemplatesPanel.svelte")}
+          {@render panelMessage("Loading templates…", "status")}
+        {:then { default: TemplatesPanel }}
+          <TemplatesPanel />
+        {:catch}
+          {@render panelMessage("Could not load templates. Reload the page to try again.", "alert")}
+        {/await}
       {:else if formV2.activeTab === "settings"}
         <div class="flex h-full items-center justify-center p-4">
           <p class="text-sm text-muted-foreground">
@@ -143,7 +164,13 @@
 
     <Resizable.Pane defaultSize={40} minSize={30} maxSize={50} class="relative">
       {#if showCode}
-        <CodePanel />
+        {#await import("./code-panel.svelte")}
+          {@render panelMessage("Loading code preview…", "status")}
+        {:then { default: CodePanel }}
+          <CodePanel />
+        {:catch}
+          {@render panelMessage("Could not load the code preview. Reload the page to try again.", "alert")}
+        {/await}
       {:else}
         <EditorPanel />
       {/if}
