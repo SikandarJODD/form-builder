@@ -51,7 +51,9 @@
 		"zod": "^4.6.7"
 	},
 	"dependencies": {
+		"@openrouter/ai-sdk-provider": "^3.1.0",
 		"@sveltejs/adapter-vercel": "^7.0.5",
+		"ai": "^7.1.6",
 		"arktype": "^3.0.6",
 		"chrono-node": "^2.10.3",
 		"formsnap": "^2.1.0",
