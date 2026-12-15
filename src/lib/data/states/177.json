@@ -1,0 +1,22 @@
+[
+  {"id": 2233, "name": "Açores", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "20", "type": null, "latitude": "37.74124880", "longitude": "-25.67559440"},
+  {"id": 2235, "name": "Aveiro", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "01", "type": null, "latitude": "40.72090230", "longitude": "-8.57210160"},
+  {"id": 2230, "name": "Beja", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "02", "type": null, "latitude": "37.96877860", "longitude": "-7.87216000"},
+  {"id": 2244, "name": "Braga", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "03", "type": null, "latitude": "41.55038800", "longitude": "-8.42613010"},
+  {"id": 2229, "name": "Bragança", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "04", "type": null, "latitude": "41.80616520", "longitude": "-6.75674270"},
+  {"id": 2241, "name": "Castelo Branco", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "05", "type": null, "latitude": "39.86313230", "longitude": "-7.48141630"},
+  {"id": 2246, "name": "Coimbra", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "06", "type": null, "latitude": "40.20579940", "longitude": "-8.41369000"},
+  {"id": 2236, "name": "Évora", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "07", "type": null, "latitude": "38.57444680", "longitude": "-7.90765530"},
+  {"id": 2239, "name": "Faro", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "08", "type": null, "latitude": "37.01935480", "longitude": "-7.93043970"},
+  {"id": 4859, "name": "Guarda", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "09", "type": null, "latitude": "40.53859720", "longitude": "-7.26757720"},
+  {"id": 2240, "name": "Leiria", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "10", "type": null, "latitude": "39.77095320", "longitude": "-8.79218360"},
+  {"id": 2228, "name": "Lisbon", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "11", "type": null, "latitude": "38.72232630", "longitude": "-9.13927140"},
+  {"id": 2231, "name": "Madeira", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "30", "type": null, "latitude": "32.76070740", "longitude": "-16.95947230"},
+  {"id": 2232, "name": "Portalegre", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "12", "type": null, "latitude": "39.29670860", "longitude": "-7.42847550"},
+  {"id": 2243, "name": "Porto", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "13", "type": null, "latitude": "41.14766290", "longitude": "-8.60789730"},
+  {"id": 2238, "name": "Santarém", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "14", "type": null, "latitude": "39.23666870", "longitude": "-8.68599440"},
+  {"id": 2242, "name": "Setúbal", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "15", "type": null, "latitude": "38.52409330", "longitude": "-8.89258760"},
+  {"id": 2245, "name": "Viana do Castelo", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "16", "type": null, "latitude": "41.69180460", "longitude": "-8.83445100"},
+  {"id": 2234, "name": "Vila Real", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "17", "type": null, "latitude": "41.30035270", "longitude": "-7.74572740"},
+  {"id": 2237, "name": "Viseu", "country_id": 177, "country_code": "PT", "country_name": "Portugal", "state_code": "18", "type": null, "latitude": "40.65884240", "longitude": "-7.91475600"}
+]

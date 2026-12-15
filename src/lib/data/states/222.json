@@ -1,0 +1,7 @@
+[
+  {"id": 3913, "name": "Haʻapai", "country_id": 222, "country_code": "TO", "country_name": "Tonga", "state_code": "02", "type": null, "latitude": "-19.75000000", "longitude": "-174.36666700"},
+  {"id": 3915, "name": "ʻEua", "country_id": 222, "country_code": "TO", "country_name": "Tonga", "state_code": "01", "type": null, "latitude": "37.09024000", "longitude": "-95.71289100"},
+  {"id": 3914, "name": "Niuas", "country_id": 222, "country_code": "TO", "country_name": "Tonga", "state_code": "03", "type": null, "latitude": "-15.95940000", "longitude": "-173.78300000"},
+  {"id": 3912, "name": "Tongatapu", "country_id": 222, "country_code": "TO", "country_name": "Tonga", "state_code": "04", "type": null, "latitude": "-21.14659680", "longitude": "-175.25154820"},
+  {"id": 3911, "name": "Vavaʻu", "country_id": 222, "country_code": "TO", "country_name": "Tonga", "state_code": "05", "type": null, "latitude": "-18.62275600", "longitude": "-173.99029820"}
+]

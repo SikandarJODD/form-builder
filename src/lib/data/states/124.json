@@ -1,0 +1,23 @@
+[
+  {"id": 2964, "name": "Al Wahat District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "WA", "type": null, "latitude": "29.04668080", "longitude": "21.85685860"},
+  {"id": 2981, "name": "Benghazi", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "BA", "type": null, "latitude": "32.11942420", "longitude": "20.08679090"},
+  {"id": 2966, "name": "Derna District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "DR", "type": null, "latitude": "32.75561300", "longitude": "22.63774320"},
+  {"id": 2969, "name": "Ghat District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "GT", "type": null, "latitude": "24.96403710", "longitude": "10.17592850"},
+  {"id": 2980, "name": "Jabal al Akhdar", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "JA", "type": null, "latitude": "23.18560810", "longitude": "57.37138790"},
+  {"id": 2974, "name": "Jabal al Gharbi District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "JG", "type": null, "latitude": "30.26380320", "longitude": "12.80547530"},
+  {"id": 2979, "name": "Jafara", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "JI", "type": null, "latitude": "32.45259040", "longitude": "12.94355360"},
+  {"id": 2970, "name": "Jufra", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "JU", "type": null, "latitude": "27.98351350", "longitude": "16.91225100"},
+  {"id": 2972, "name": "Kufra District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "KF", "type": null, "latitude": "23.31123890", "longitude": "21.85685860"},
+  {"id": 2968, "name": "Marj District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "MJ", "type": null, "latitude": "32.05503630", "longitude": "21.18911510"},
+  {"id": 2978, "name": "Misrata District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "MI", "type": null, "latitude": "32.32558840", "longitude": "15.09925560"},
+  {"id": 2961, "name": "Murqub", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "MB", "type": null, "latitude": "32.45996770", "longitude": "14.10013260"},
+  {"id": 2967, "name": "Murzuq District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "MQ", "type": null, "latitude": "25.91822620", "longitude": "13.92600010"},
+  {"id": 2976, "name": "Nalut District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "NL", "type": null, "latitude": "31.87423480", "longitude": "10.97504840"},
+  {"id": 2962, "name": "Nuqat al Khams", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "NQ", "type": null, "latitude": "32.69149090", "longitude": "11.88917210"},
+  {"id": 2965, "name": "Sabha District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "SB", "type": null, "latitude": "27.03654060", "longitude": "14.42902360"},
+  {"id": 2977, "name": "Sirte District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "SR", "type": null, "latitude": "31.18968900", "longitude": "16.57019270"},
+  {"id": 2971, "name": "Tripoli District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "TB", "type": null, "latitude": "32.64080210", "longitude": "13.26634790"},
+  {"id": 2973, "name": "Wadi al Hayaa District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "WD", "type": null, "latitude": "26.42259260", "longitude": "12.62162110"},
+  {"id": 2975, "name": "Wadi al Shatii District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "WS", "type": null, "latitude": "27.73514680", "longitude": "12.43805810"},
+  {"id": 2963, "name": "Zawiya District", "country_id": 124, "country_code": "LY", "country_name": "Libya", "state_code": "ZA", "type": null, "latitude": "32.76302820", "longitude": "12.73649620"}
+]

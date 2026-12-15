@@ -1,0 +1,17 @@
+[
+  {"id": 3567, "name": "Harju County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "37", "type": null, "latitude": "59.33342390", "longitude": "25.24669740"},
+  {"id": 3555, "name": "Hiiu County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "39", "type": null, "latitude": "58.92395530", "longitude": "22.59194680"},
+  {"id": 3569, "name": "Ida-Viru County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "44", "type": null, "latitude": "59.25926630", "longitude": "27.41365350"},
+  {"id": 3566, "name": "Järva County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "51", "type": null, "latitude": "58.88667130", "longitude": "25.50006240"},
+  {"id": 3565, "name": "Jõgeva County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "49", "type": null, "latitude": "58.75061430", "longitude": "26.36048780"},
+  {"id": 3568, "name": "Lääne County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "57", "type": null, "latitude": "58.97227420", "longitude": "23.87408340"},
+  {"id": 3564, "name": "Lääne-Viru County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "59", "type": null, "latitude": "59.30188160", "longitude": "26.32803120"},
+  {"id": 3562, "name": "Pärnu County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "67", "type": null, "latitude": "58.52619520", "longitude": "24.40201590"},
+  {"id": 3563, "name": "Põlva County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "65", "type": null, "latitude": "58.11606220", "longitude": "27.20663940"},
+  {"id": 3559, "name": "Rapla County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "70", "type": null, "latitude": "58.84926250", "longitude": "24.73465690"},
+  {"id": 3561, "name": "Saare County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "74", "type": null, "latitude": "58.48497210", "longitude": "22.61364080"},
+  {"id": 3557, "name": "Tartu County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "78", "type": null, "latitude": "58.40571280", "longitude": "26.80157600"},
+  {"id": 3558, "name": "Valga County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "82", "type": null, "latitude": "57.91034410", "longitude": "26.16018190"},
+  {"id": 3556, "name": "Viljandi County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "84", "type": null, "latitude": "58.28217460", "longitude": "25.57522330"},
+  {"id": 3560, "name": "Võru County", "country_id": 69, "country_code": "EE", "country_name": "Estonia", "state_code": "86", "type": null, "latitude": "57.73773720", "longitude": "27.13989380"}
+]

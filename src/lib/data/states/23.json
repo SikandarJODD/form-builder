@@ -1,0 +1,8 @@
+[
+  {"id": 264, "name": "Belize District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "BZ", "type": null, "latitude": "17.56776790", "longitude": "-88.40160410"},
+  {"id": 269, "name": "Cayo District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "CY", "type": null, "latitude": "17.09844450", "longitude": "-88.94138650"},
+  {"id": 266, "name": "Corozal District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "CZL", "type": null, "latitude": "18.13492380", "longitude": "-88.24611830"},
+  {"id": 268, "name": "Orange Walk District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "OW", "type": null, "latitude": "17.76035300", "longitude": "-88.86469800"},
+  {"id": 265, "name": "Stann Creek District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "SC", "type": null, "latitude": "16.81166310", "longitude": "-88.40160410"},
+  {"id": 267, "name": "Toledo District", "country_id": 23, "country_code": "BZ", "country_name": "Belize", "state_code": "TOL", "type": null, "latitude": "16.24919230", "longitude": "-88.86469800"}
+]

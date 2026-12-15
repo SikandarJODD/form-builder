@@ -1,0 +1,9 @@
+[
+  {"id": 71, "name": "Agadez Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "1", "type": null, "latitude": "20.66707520", "longitude": "12.07182810"},
+  {"id": 72, "name": "Diffa Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "2", "type": null, "latitude": "13.67686470", "longitude": "12.71351210"},
+  {"id": 68, "name": "Dosso Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "3", "type": null, "latitude": "13.15139470", "longitude": "3.41955270"},
+  {"id": 70, "name": "Maradi Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "4", "type": null, "latitude": "13.80180740", "longitude": "7.43813550"},
+  {"id": 73, "name": "Tahoua Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "5", "type": null, "latitude": "16.09025430", "longitude": "5.39395510"},
+  {"id": 67, "name": "Tillabéri Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "6", "type": null, "latitude": "14.64895250", "longitude": "2.14502450"},
+  {"id": 69, "name": "Zinder Region", "country_id": 160, "country_code": "NE", "country_name": "Niger", "state_code": "7", "type": null, "latitude": "15.17188810", "longitude": "10.26001250"}
+]

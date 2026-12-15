@@ -1,0 +1,12 @@
+[
+  {"id": 2663, "name": "Adamawa", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "AD", "type": null, "latitude": "9.32647510", "longitude": "12.39838530"},
+  {"id": 2660, "name": "Centre", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "CE", "type": null, "latitude": null, "longitude": null},
+  {"id": 2661, "name": "East", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "ES", "type": null, "latitude": "39.01853360", "longitude": "-94.27924110"},
+  {"id": 2656, "name": "Far North", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "EN", "type": null, "latitude": "66.76134510", "longitude": "124.12375300"},
+  {"id": 2662, "name": "Littoral", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "LT", "type": null, "latitude": "48.46227570", "longitude": "-68.51780710"},
+  {"id": 2665, "name": "North", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "NO", "type": null, "latitude": "37.09024000", "longitude": "-95.71289100"},
+  {"id": 2657, "name": "Northwest", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "NW", "type": null, "latitude": "36.37118570", "longitude": "-94.19346060"},
+  {"id": 2659, "name": "South", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "SU", "type": null, "latitude": "37.63159500", "longitude": "-97.34584090"},
+  {"id": 2658, "name": "Southwest", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "SW", "type": null, "latitude": "36.19088130", "longitude": "-95.88974480"},
+  {"id": 2664, "name": "West", "country_id": 38, "country_code": "CM", "country_name": "Cameroon", "state_code": "OU", "type": null, "latitude": "37.03649890", "longitude": "-95.67059870"}
+]

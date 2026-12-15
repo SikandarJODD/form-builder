@@ -1,0 +1,5 @@
+[
+  {"id": 5086, "name": "Bonaire", "country_id": 155, "country_code": "BQ", "country_name": "Bonaire, Sint Eustatius and Saba", "state_code": "BQ1", "type": "special municipality", "latitude": "12.20189020", "longitude": "-68.26238220"},
+  {"id": 5087, "name": "Saba", "country_id": 155, "country_code": "BQ", "country_name": "Bonaire, Sint Eustatius and Saba", "state_code": "BQ2", "type": "special municipality", "latitude": "17.63546420", "longitude": "-63.23267630"},
+  {"id": 5088, "name": "Sint Eustatius", "country_id": 155, "country_code": "BQ", "country_name": "Bonaire, Sint Eustatius and Saba", "state_code": "BQ3", "type": "special municipality", "latitude": "17.48903060", "longitude": "-62.97355500"}
+]

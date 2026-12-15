@@ -1,0 +1,17 @@
+[
+  {"id": 3344, "name": "Adrar", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "07", "type": "region", "latitude": "19.86521760", "longitude": "-12.80547530"},
+  {"id": 3349, "name": "Assaba", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "03", "type": "region", "latitude": "16.77595580", "longitude": "-11.52480550"},
+  {"id": 3339, "name": "Brakna", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "05", "type": "region", "latitude": "17.23175610", "longitude": "-13.17403480"},
+  {"id": 3346, "name": "Dakhlet Nouadhibou", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "08", "type": "region", "latitude": "20.59855880", "longitude": "-16.25221430"},
+  {"id": 3341, "name": "Gorgol", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "04", "type": "region", "latitude": "15.97173570", "longitude": "-12.62162110"},
+  {"id": 3350, "name": "Guidimaka", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "10", "type": "region", "latitude": "15.25573310", "longitude": "-12.25479190"},
+  {"id": 3338, "name": "Hodh Ech Chargui", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "01", "type": "region", "latitude": "18.67370260", "longitude": "-7.09287700"},
+  {"id": 3351, "name": "Hodh El Gharbi", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "02", "type": "region", "latitude": "16.69121490", "longitude": "-9.54509740"},
+  {"id": 3342, "name": "Inchiri", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "12", "type": "region", "latitude": "20.02805610", "longitude": "-15.40680790"},
+  {"id": 3343, "name": "Nouakchott-Nord", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "14", "type": "region", "latitude": "18.11302050", "longitude": "-15.89949560"},
+  {"id": 3352, "name": "Nouakchott-Ouest", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "13", "type": "region", "latitude": "18.15113570", "longitude": "-15.99349100"},
+  {"id": 3347, "name": "Nouakchott-Sud", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "15", "type": "region", "latitude": "17.97092880", "longitude": "-15.94648740"},
+  {"id": 3345, "name": "Tagant", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "09", "type": "region", "latitude": "18.54675270", "longitude": "-9.90181310"},
+  {"id": 3340, "name": "Tiris Zemmour", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "11", "type": "region", "latitude": "24.57737640", "longitude": "-9.90181310"},
+  {"id": 3348, "name": "Trarza", "country_id": 139, "country_code": "MR", "country_name": "Mauritania", "state_code": "06", "type": "region", "latitude": "17.86649640", "longitude": "-14.65878210"}
+]

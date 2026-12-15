@@ -1,0 +1,14 @@
+[
+  {"id": 3757, "name": "Anse la Raye Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "01", "type": null, "latitude": "13.94594240", "longitude": "-61.03694680"},
+  {"id": 3761, "name": "Canaries", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "12", "type": null, "latitude": "28.29156370", "longitude": "-16.62913040"},
+  {"id": 3758, "name": "Castries Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "02", "type": null, "latitude": "14.01010940", "longitude": "-60.98746870"},
+  {"id": 3760, "name": "Choiseul Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "03", "type": null, "latitude": "13.77501540", "longitude": "-61.04859100"},
+  {"id": 3767, "name": "Dauphin Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "04", "type": null, "latitude": "14.01033960", "longitude": "-60.91909880"},
+  {"id": 3756, "name": "Dennery Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "05", "type": null, "latitude": "13.92673930", "longitude": "-60.91909880"},
+  {"id": 3766, "name": "Gros Islet Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "06", "type": null, "latitude": "14.08435780", "longitude": "-60.94527940"},
+  {"id": 3759, "name": "Laborie Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "07", "type": null, "latitude": "13.75227830", "longitude": "-60.99328890"},
+  {"id": 3762, "name": "Micoud Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "08", "type": null, "latitude": "13.82118710", "longitude": "-60.90019340"},
+  {"id": 3765, "name": "Praslin Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "09", "type": null, "latitude": "13.87523920", "longitude": "-60.89946630"},
+  {"id": 3764, "name": "Soufrière Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "10", "type": null, "latitude": "13.85709860", "longitude": "-61.05732480"},
+  {"id": 3763, "name": "Vieux Fort Quarter", "country_id": 186, "country_code": "LC", "country_name": "Saint Lucia", "state_code": "11", "type": null, "latitude": "13.72060800", "longitude": "-60.94964330"}
+]

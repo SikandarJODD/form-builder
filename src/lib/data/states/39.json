@@ -1,0 +1,15 @@
+[
+  {"id": 872, "name": "Alberta", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "AB", "type": "province", "latitude": "53.93327060", "longitude": "-116.57650350"},
+  {"id": 875, "name": "British Columbia", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "BC", "type": "province", "latitude": "53.72666830", "longitude": "-127.64762050"},
+  {"id": 867, "name": "Manitoba", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "MB", "type": "province", "latitude": "53.76086080", "longitude": "-98.81387620"},
+  {"id": 868, "name": "New Brunswick", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "NB", "type": "province", "latitude": "46.56531630", "longitude": "-66.46191640"},
+  {"id": 877, "name": "Newfoundland and Labrador", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "NL", "type": "province", "latitude": "53.13550910", "longitude": "-57.66043640"},
+  {"id": 878, "name": "Northwest Territories", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "NT", "type": "territory", "latitude": "64.82554410", "longitude": "-124.84573340"},
+  {"id": 874, "name": "Nova Scotia", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "NS", "type": "province", "latitude": "44.68198660", "longitude": "-63.74431100"},
+  {"id": 876, "name": "Nunavut", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "NU", "type": "territory", "latitude": "70.29977110", "longitude": "-83.10757700"},
+  {"id": 866, "name": "Ontario", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "ON", "type": "province", "latitude": "51.25377500", "longitude": "-85.32321400"},
+  {"id": 871, "name": "Prince Edward Island", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "PE", "type": "province", "latitude": "46.51071200", "longitude": "-63.41681360"},
+  {"id": 873, "name": "Quebec", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "QC", "type": "province", "latitude": "52.93991590", "longitude": "-73.54913610"},
+  {"id": 870, "name": "Saskatchewan", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "SK", "type": "province", "latitude": "52.93991590", "longitude": "-106.45086390"},
+  {"id": 869, "name": "Yukon", "country_id": 39, "country_code": "CA", "country_name": "Canada", "state_code": "YT", "type": "territory", "latitude": "35.50672150", "longitude": "-97.76254410"}
+]

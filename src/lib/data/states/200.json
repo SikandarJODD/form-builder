@@ -1,0 +1,10 @@
+[
+  {"id": 4352, "name": "Banská Bystrica Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "BC", "type": null, "latitude": "48.53124990", "longitude": "19.38287400"},
+  {"id": 4356, "name": "Bratislava Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "BL", "type": null, "latitude": "48.31183040", "longitude": "17.19732990"},
+  {"id": 4353, "name": "Košice Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "KI", "type": null, "latitude": "48.63757370", "longitude": "21.08342250"},
+  {"id": 4357, "name": "Nitra Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "NI", "type": null, "latitude": "48.01437650", "longitude": "18.54165040"},
+  {"id": 4354, "name": "Prešov Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "PV", "type": null, "latitude": "49.17167730", "longitude": "21.37420010"},
+  {"id": 4358, "name": "Trenčín Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "TC", "type": null, "latitude": "48.80867580", "longitude": "18.23240260"},
+  {"id": 4355, "name": "Trnava Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "TA", "type": null, "latitude": "48.39438980", "longitude": "17.72162050"},
+  {"id": 4359, "name": "Žilina Region", "country_id": 200, "country_code": "SK", "country_name": "Slovakia", "state_code": "ZI", "type": null, "latitude": "49.20314350", "longitude": "19.36457330"}
+]

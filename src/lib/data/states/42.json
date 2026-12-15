@@ -1,0 +1,19 @@
+[
+  {"id": 1259, "name": "Bamingui-Bangoran Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "BB", "type": null, "latitude": "8.27334550", "longitude": "20.71224650"},
+  {"id": 1262, "name": "Bangui", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "BGF", "type": null, "latitude": "4.39467350", "longitude": "18.55818990"},
+  {"id": 1264, "name": "Basse-Kotto Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "BK", "type": null, "latitude": "4.87193190", "longitude": "21.28450250"},
+  {"id": 1258, "name": "Haut-Mbomou Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "HM", "type": null, "latitude": "6.25371340", "longitude": "25.47335540"},
+  {"id": 1268, "name": "Haute-Kotto Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "HK", "type": null, "latitude": "7.79643790", "longitude": "23.38235450"},
+  {"id": 1263, "name": "Kémo Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "KG", "type": null, "latitude": "5.88677940", "longitude": "19.37832060"},
+  {"id": 1256, "name": "Lobaye Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "LB", "type": null, "latitude": "4.35259810", "longitude": "17.47951730"},
+  {"id": 1257, "name": "Mambéré-Kadéï", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "HS", "type": null, "latitude": "4.70556530", "longitude": "15.96998780"},
+  {"id": 1266, "name": "Mbomou Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "MB", "type": null, "latitude": "5.55683700", "longitude": "23.76328280"},
+  {"id": 1253, "name": "Nana-Grébizi Economic Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "KB", "type": null, "latitude": "7.18486070", "longitude": "19.37832060"},
+  {"id": 1260, "name": "Nana-Mambéré Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "NM", "type": null, "latitude": "5.69321350", "longitude": "15.21948080"},
+  {"id": 1255, "name": "Ombella-M'Poko Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "MP", "type": null, "latitude": "5.11888250", "longitude": "18.42760470"},
+  {"id": 1265, "name": "Ouaka Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "UK", "type": null, "latitude": "6.31682160", "longitude": "20.71224650"},
+  {"id": 1254, "name": "Ouham Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "AC", "type": null, "latitude": "7.09091100", "longitude": "17.66888700"},
+  {"id": 1267, "name": "Ouham-Pendé Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "OP", "type": null, "latitude": "6.48509840", "longitude": "16.15809370"},
+  {"id": 1252, "name": "Sangha-Mbaéré", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "SE", "type": null, "latitude": "3.43686070", "longitude": "16.34637910"},
+  {"id": 1261, "name": "Vakaga Prefecture", "country_id": 42, "country_code": "CF", "country_name": "Central African Republic", "state_code": "VK", "type": null, "latitude": "9.51132960", "longitude": "22.23840170"}
+]

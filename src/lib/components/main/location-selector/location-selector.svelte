@@ -11,9 +11,8 @@
     ScrollArea,
     Scrollbar,
   } from "#lib/components/ui/scroll-area/index.ts";
+  import { watch } from "runed";
 
-  import countries from "#lib/data/countries.json";
-  import states from "#lib/data/states.json";
   import type { CountryProps, Props, StateProps } from "./types";
 
   let {
@@ -24,14 +23,59 @@
     selectedState = $bindable(null),
   }: Props = $props();
 
-  // Using Svelte 5 runes for reactive state
-
   let openCountryDropdown = $state(false);
   let openStateDropdown = $state(false);
 
-  // Cast imported JSON data to their respective types
-  let countriesData = countries as CountryProps[];
-  let statesData = states as StateProps[];
+  let countriesData = $state.raw<CountryProps[]>();
+  let countryLoadFailed = $state(false);
+  let countryLoading = $state(false);
+  let stateLoadAttempt = $state(0);
+  let statesByCountry = $state.raw<{
+    countryId: number;
+    states: StateProps[] | null;
+  }>();
+
+  const countryId = $derived(selectedCountry?.id);
+  const availableStates = $derived(
+    statesByCountry?.countryId === countryId ? statesByCountry?.states : undefined,
+  );
+
+  async function loadCountries() {
+    if (countriesData || countryLoading) return;
+
+    countryLoading = true;
+    countryLoadFailed = false;
+    try {
+      const { default: countries } = await import("#lib/data/countries.json");
+      countriesData = countries as CountryProps[];
+    } catch {
+      countryLoadFailed = true;
+    } finally {
+      countryLoading = false;
+    }
+  }
+
+  watch([() => countryId, () => stateLoadAttempt], ([id]) => {
+    openStateDropdown = false;
+    statesByCountry = undefined;
+    if (id === undefined) return;
+
+    let current = true;
+    void import("./state-data")
+      .then(({ loadStates }) => loadStates(id))
+      .then(
+        (states) => {
+          if (current) statesByCountry = { countryId: id, states };
+        },
+        () => {
+          if (current) statesByCountry = { countryId: id, states: null };
+        },
+      );
+
+    return () => {
+      current = false;
+    };
+  });
 
   function handleCountrySelect(country: CountryProps) {
     selectedCountry = country;
@@ -44,22 +88,18 @@
     selectedState = state;
     onStateChange?.(state);
   }
-
-  let availableStates: StateProps[] | [] = $derived.by(() => {
-    if (!selectedCountry) return [];
-    return statesData.filter(
-      (state) => state.country_id === selectedCountry?.id,
-    );
-  });
 </script>
 
-<div class="flex gap-4">
+<div class={["grid gap-4", availableStates?.length ? "grid-cols-2" : "grid-cols-1"]}>
   <!--  Country Selector  -->
   <Popover.Root
     open={openCountryDropdown}
-    onOpenChange={() => (openCountryDropdown = !openCountryDropdown)}
+    onOpenChange={(open) => {
+      openCountryDropdown = open;
+      if (open) void loadCountries();
+    }}
   >
-    <Popover.Trigger class={[availableStates.length > 0 ? "w-1/2" : "w-full"]}>
+    <Popover.Trigger>
       {#snippet child({ props })}
         <Button
           {...props}
@@ -67,68 +107,80 @@
           role="combobox"
           aria-expanded={openCountryDropdown}
           {disabled}
-          class="w-full justify-between"
+          class="w-full min-w-0 justify-between"
         >
           {#if selectedCountry}
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <span>{selectedCountry.emoji}</span>
-              <span>{selectedCountry.name}</span>
+              <span class="truncate">{selectedCountry.name}</span>
             </div>
           {:else}
-            <span>Select Country...</span>
+            <span class="truncate">Select Country...</span>
           {/if}
           <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
         </Button>
       {/snippet}
     </Popover.Trigger>
     <Popover.Content
-      class={["p-0", availableStates.length > 0 ? "w-fit" : "w-96"]}
+      class={["p-0", availableStates?.length ? "w-fit" : "w-96"]}
       align="start"
     >
-      <Command.Root>
-        <Command.Input placeholder="Search country..." />
-        <Command.List>
-          <Command.Empty>No country found.</Command.Empty>
-          <Command.Group>
-            <ScrollArea class="h-[300px]">
-              {#each countriesData as country}
-                <Command.Item
-                  value={country.name}
-                  onSelect={() => {
-                    handleCountrySelect(country);
-                    openCountryDropdown = false;
-                  }}
-                  class="flex cursor-pointer items-center justify-between text-sm"
-                >
-                  <div class="flex items-center gap-2">
-                    <span>{country.emoji}</span>
-                    <span>{country.name}</span>
-                  </div>
-                  <Check
-                    class={cn(
-                      "h-4 w-4",
-                      selectedCountry?.id === country.id
-                        ? "opacity-100"
-                        : "opacity-0",
-                    )}
-                  />
-                </Command.Item>
-              {/each}
-              <Scrollbar orientation="vertical" />
-            </ScrollArea>
-          </Command.Group>
-        </Command.List>
-      </Command.Root>
+      {#if countryLoadFailed}
+        <div class="p-3">
+          <Button variant="outline" size="sm" onclick={loadCountries}>Retry loading countries</Button>
+        </div>
+      {:else if countriesData}
+        <Command.Root>
+          <Command.Input placeholder="Search country..." />
+          <Command.List>
+            <Command.Empty>No country found.</Command.Empty>
+            <Command.Group>
+              <ScrollArea class="h-[300px]">
+                {#each countriesData as country (country.id)}
+                  <Command.Item
+                    value={country.name}
+                    onSelect={() => {
+                      handleCountrySelect(country);
+                      openCountryDropdown = false;
+                    }}
+                    class="flex cursor-pointer items-center justify-between text-sm"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span>{country.emoji}</span>
+                      <span>{country.name}</span>
+                    </div>
+                    <Check
+                      class={cn(
+                        "h-4 w-4",
+                        selectedCountry?.id === country.id
+                          ? "opacity-100"
+                          : "opacity-0",
+                      )}
+                    />
+                  </Command.Item>
+                {/each}
+                <Scrollbar orientation="vertical" />
+              </ScrollArea>
+            </Command.Group>
+          </Command.List>
+        </Command.Root>
+      {:else}
+        <p role="status" class="p-3 text-sm text-muted-foreground">Loading countries…</p>
+      {/if}
     </Popover.Content>
   </Popover.Root>
 
   <!-- State Selector - Only shown if selected country has states -->
-  {#if availableStates.length > 0}
+  {#if availableStates === null}
+    <Button variant="outline" onclick={() => stateLoadAttempt++} {disabled}>Retry loading states</Button>
+  {:else if countryId !== undefined && availableStates === undefined}
+    <p role="status" class="self-center text-sm text-muted-foreground">Loading states…</p>
+  {:else if availableStates?.length}
     <Popover.Root
       open={openStateDropdown}
-      onOpenChange={() => (openStateDropdown = !openStateDropdown)}
+      onOpenChange={(open) => (openStateDropdown = open)}
     >
-      <Popover.Trigger class="w-1/2">
+      <Popover.Trigger>
         {#snippet child({ props })}
           <Button
             {...props}
@@ -136,12 +188,12 @@
             role="combobox"
             aria-expanded={openStateDropdown}
             {disabled}
-            class="w-full justify-between"
+            class="w-full min-w-0 justify-between"
           >
             {#if selectedState}
-              <span>{selectedState.name}</span>
+              <span class="truncate">{selectedState.name}</span>
             {:else}
-              <span>Select State...</span>
+              <span class="truncate">Select State...</span>
             {/if}
             <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -154,7 +206,7 @@
             <Command.Empty>No state found.</Command.Empty>
             <Command.Group>
               <ScrollArea class="h-[300px]">
-                {#each availableStates as state}
+                {#each availableStates as state (state.id)}
                   <Command.Item
                     value={state.name}
                     onSelect={() => {

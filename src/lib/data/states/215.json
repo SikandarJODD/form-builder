@@ -1,0 +1,16 @@
+[
+  {"id": 2941, "name": "Al-Hasakah", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "HA", "type": null, "latitude": "36.40551500", "longitude": "40.79691490"},
+  {"id": 2944, "name": "Al-Raqqah", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "RA", "type": null, "latitude": "35.95941060", "longitude": "38.99810520"},
+  {"id": 2946, "name": "Aleppo", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "HL", "type": null, "latitude": "36.22623930", "longitude": "37.46813960"},
+  {"id": 2936, "name": "As-Suwayda", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "SU", "type": null, "latitude": "32.79891560", "longitude": "36.78195050"},
+  {"id": 2939, "name": "Damascus", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "DI", "type": null, "latitude": "33.51514440", "longitude": "36.39313540"},
+  {"id": 2945, "name": "Daraa", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "DR", "type": null, "latitude": "32.92488130", "longitude": "36.17626150"},
+  {"id": 2937, "name": "Deir ez-Zor", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "DY", "type": null, "latitude": "35.28797980", "longitude": "40.30886260"},
+  {"id": 2934, "name": "Hama", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "HM", "type": null, "latitude": "35.18878650", "longitude": "37.21158290"},
+  {"id": 2942, "name": "Homs", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "HI", "type": null, "latitude": "34.25671230", "longitude": "38.31657250"},
+  {"id": 2940, "name": "Idlib", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "ID", "type": null, "latitude": "35.82687980", "longitude": "36.69572160"},
+  {"id": 2938, "name": "Latakia", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "LA", "type": null, "latitude": "35.61297910", "longitude": "36.00232250"},
+  {"id": 2943, "name": "Quneitra", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "QU", "type": null, "latitude": "33.07763180", "longitude": "35.89341360"},
+  {"id": 2935, "name": "Rif Dimashq", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "RD", "type": null, "latitude": "33.51672890", "longitude": "36.95410700"},
+  {"id": 2947, "name": "Tartus", "country_id": 215, "country_code": "SY", "country_name": "Syria", "state_code": "TA", "type": null, "latitude": "35.00066520", "longitude": "36.00232250"}
+]

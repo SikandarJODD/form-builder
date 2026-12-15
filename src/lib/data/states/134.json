@@ -1,0 +1,13 @@
+[
+  {"id": 253, "name": "Bamako", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "BKO", "type": null, "latitude": "12.63923160", "longitude": "-8.00288920"},
+  {"id": 258, "name": "Gao Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "7", "type": null, "latitude": "16.90663320", "longitude": "1.52086240"},
+  {"id": 252, "name": "Kayes Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "1", "type": null, "latitude": "14.08183080", "longitude": "-9.90181310"},
+  {"id": 257, "name": "Kidal Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "8", "type": null, "latitude": "18.79868320", "longitude": "1.83183340"},
+  {"id": 250, "name": "Koulikoro Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "2", "type": null, "latitude": "13.80180740", "longitude": "-7.43813550"},
+  {"id": 251, "name": "Ménaka Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "9", "type": null, "latitude": "15.91564210", "longitude": "2.39617400"},
+  {"id": 255, "name": "Mopti Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "5", "type": null, "latitude": "14.63380390", "longitude": "-3.41955270"},
+  {"id": 249, "name": "Ségou Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "4", "type": null, "latitude": "13.83944560", "longitude": "-6.06791940"},
+  {"id": 254, "name": "Sikasso Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "3", "type": null, "latitude": "10.89051860", "longitude": "-7.43813550"},
+  {"id": 256, "name": "Taoudénit Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "10", "type": null, "latitude": "22.67641320", "longitude": "-3.97891430"},
+  {"id": 248, "name": "Tombouctou Region", "country_id": 134, "country_code": "ML", "country_name": "Mali", "state_code": "6", "type": null, "latitude": "21.05267060", "longitude": "-3.74350900"}
+]

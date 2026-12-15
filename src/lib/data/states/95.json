@@ -1,0 +1,12 @@
+[
+  {"id": 4123, "name": "Artibonite", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "AR", "type": null, "latitude": "19.36290200", "longitude": "-72.42581450"},
+  {"id": 4125, "name": "Centre", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "CE", "type": null, "latitude": "32.83702510", "longitude": "-96.77738820"},
+  {"id": 4119, "name": "Grand'Anse", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "GA", "type": null, "latitude": "12.01666670", "longitude": "-61.76666670"},
+  {"id": 4118, "name": "Nippes", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "NI", "type": null, "latitude": "18.39907350", "longitude": "-73.41802110"},
+  {"id": 4117, "name": "Nord", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "ND", "type": null, "latitude": "43.19052600", "longitude": "-89.43792100"},
+  {"id": 4121, "name": "Nord-Est", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "NE", "type": null, "latitude": "19.48897230", "longitude": "-71.85713310"},
+  {"id": 4126, "name": "Nord-Ouest", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "NO", "type": null, "latitude": "19.83740090", "longitude": "-73.04052770"},
+  {"id": 4120, "name": "Ouest", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "OU", "type": null, "latitude": "45.45472490", "longitude": "-73.65023650"},
+  {"id": 4122, "name": "Sud", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "SD", "type": null, "latitude": "29.92132480", "longitude": "-90.09737720"},
+  {"id": 4124, "name": "Sud-Est", "country_id": 95, "country_code": "HT", "country_name": "Haiti", "state_code": "SE", "type": null, "latitude": "18.27835980", "longitude": "-72.35479150"}
+]

@@ -1,0 +1,19 @@
+[
+  {"id": 221, "name": "Bengo Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "BGO", "type": null, "latitude": "-9.10422570", "longitude": "13.72891670"},
+  {"id": 218, "name": "Benguela Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "BGU", "type": null, "latitude": "-12.80037440", "longitude": "13.91439900"},
+  {"id": 212, "name": "Bié Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "BIE", "type": null, "latitude": "-12.57279070", "longitude": "17.66888700"},
+  {"id": 228, "name": "Cabinda Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "CAB", "type": null, "latitude": "-5.02487490", "longitude": "12.34638750"},
+  {"id": 226, "name": "Cuando Cubango Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "CCU", "type": null, "latitude": "-16.41808240", "longitude": "18.80761950"},
+  {"id": 217, "name": "Cuanza Norte Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "CNO", "type": null, "latitude": "-9.23985130", "longitude": "14.65878210"},
+  {"id": 216, "name": "Cuanza Sul", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "CUS", "type": null, "latitude": "-10.59519100", "longitude": "15.40680790"},
+  {"id": 215, "name": "Cunene Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "CNN", "type": null, "latitude": "-16.28022210", "longitude": "16.15809370"},
+  {"id": 213, "name": "Huambo Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "HUA", "type": null, "latitude": "-12.52682210", "longitude": "15.59433880"},
+  {"id": 225, "name": "Huíla Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "HUI", "type": null, "latitude": "-14.92805530", "longitude": "14.65878210"},
+  {"id": 222, "name": "Luanda Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "LUA", "type": null, "latitude": "-9.03508800", "longitude": "13.26634790"},
+  {"id": 223, "name": "Lunda Norte Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "LNO", "type": null, "latitude": "-8.35250220", "longitude": "19.18800470"},
+  {"id": 220, "name": "Lunda Sul Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "LSU", "type": null, "latitude": "-10.28665780", "longitude": "20.71224650"},
+  {"id": 227, "name": "Malanje Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "MAL", "type": null, "latitude": "-9.82511830", "longitude": "16.91225100"},
+  {"id": 219, "name": "Moxico Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "MOX", "type": null, "latitude": "-13.42935790", "longitude": "20.33088140"},
+  {"id": 224, "name": "Uíge Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "UIG", "type": null, "latitude": "-7.17367320", "longitude": "15.40680790"},
+  {"id": 214, "name": "Zaire Province", "country_id": 7, "country_code": "AO", "country_name": "Angola", "state_code": "ZAI", "type": null, "latitude": "-6.57334580", "longitude": "13.17403480"}
+]

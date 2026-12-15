@@ -1,0 +1,18 @@
+[
+  {"id": 4540, "name": "Aimeliik", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "002", "type": null, "latitude": "7.44558590", "longitude": "134.50308780"},
+  {"id": 4528, "name": "Airai", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "004", "type": null, "latitude": "7.39661180", "longitude": "134.56902250"},
+  {"id": 4538, "name": "Angaur", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "010", "type": null, "latitude": "6.90922300", "longitude": "134.13879340"},
+  {"id": 4529, "name": "Hatohobei", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "050", "type": null, "latitude": "3.00706580", "longitude": "131.12377810"},
+  {"id": 4539, "name": "Kayangel", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "100", "type": null, "latitude": "8.07000000", "longitude": "134.70277800"},
+  {"id": 4532, "name": "Koror", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "150", "type": null, "latitude": "7.33756460", "longitude": "134.48894690"},
+  {"id": 4530, "name": "Melekeok", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "212", "type": null, "latitude": "7.51502860", "longitude": "134.59725180"},
+  {"id": 4537, "name": "Ngaraard", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "214", "type": null, "latitude": "7.60794000", "longitude": "134.63486450"},
+  {"id": 4533, "name": "Ngarchelong", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "218", "type": null, "latitude": "7.71054690", "longitude": "134.63016460"},
+  {"id": 4527, "name": "Ngardmau", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "222", "type": null, "latitude": "7.58504860", "longitude": "134.55960890"},
+  {"id": 4531, "name": "Ngatpang", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "224", "type": null, "latitude": "7.47109940", "longitude": "134.52664660"},
+  {"id": 4536, "name": "Ngchesar", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "226", "type": null, "latitude": "7.45232800", "longitude": "134.57843420"},
+  {"id": 4541, "name": "Ngeremlengui", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "227", "type": null, "latitude": "7.51983970", "longitude": "134.55960890"},
+  {"id": 4534, "name": "Ngiwal", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "228", "type": null, "latitude": "7.56147640", "longitude": "134.61606190"},
+  {"id": 4526, "name": "Peleliu", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "350", "type": null, "latitude": "7.00229060", "longitude": "134.24316280"},
+  {"id": 4535, "name": "Sonsorol", "country_id": 168, "country_code": "PW", "country_name": "Palau", "state_code": "370", "type": null, "latitude": "5.32681190", "longitude": "132.22391170"}
+]

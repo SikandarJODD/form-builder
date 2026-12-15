@@ -1,0 +1,17 @@
+[
+  {"id": 3041, "name": "Bomi County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "BM", "type": null, "latitude": "6.75629260", "longitude": "-10.84514670"},
+  {"id": 3034, "name": "Bong County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "BG", "type": null, "latitude": "6.82950190", "longitude": "-9.36730840"},
+  {"id": 3044, "name": "Gbarpolu County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "GP", "type": null, "latitude": "7.49526370", "longitude": "-10.08072980"},
+  {"id": 3040, "name": "Grand Bassa County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "GB", "type": null, "latitude": "6.23084520", "longitude": "-9.81249350"},
+  {"id": 3036, "name": "Grand Cape Mount County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "CM", "type": null, "latitude": "7.04677580", "longitude": "-11.07117580"},
+  {"id": 3039, "name": "Grand Gedeh County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "GG", "type": null, "latitude": "5.92220780", "longitude": "-8.22129790"},
+  {"id": 3045, "name": "Grand Kru County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "GK", "type": null, "latitude": "4.76138620", "longitude": "-8.22129790"},
+  {"id": 3037, "name": "Lofa County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "LO", "type": null, "latitude": "8.19111840", "longitude": "-9.72326730"},
+  {"id": 3043, "name": "Margibi County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "MG", "type": null, "latitude": "6.51518750", "longitude": "-10.30488970"},
+  {"id": 3042, "name": "Maryland County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "MY", "type": null, "latitude": "39.04575490", "longitude": "-76.64127120"},
+  {"id": 3032, "name": "Montserrado County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "MO", "type": null, "latitude": "6.55258150", "longitude": "-10.52961150"},
+  {"id": 3046, "name": "Nimba", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "NI", "type": null, "latitude": "7.61666670", "longitude": "-8.41666670"},
+  {"id": 3033, "name": "River Cess County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "RI", "type": null, "latitude": "5.90253280", "longitude": "-9.45615500"},
+  {"id": 3038, "name": "River Gee County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "RG", "type": null, "latitude": "5.26048940", "longitude": "-7.87216000"},
+  {"id": 3035, "name": "Sinoe County", "country_id": 123, "country_code": "LR", "country_name": "Liberia", "state_code": "SI", "type": null, "latitude": "5.49871000", "longitude": "-8.66005860"}
+]

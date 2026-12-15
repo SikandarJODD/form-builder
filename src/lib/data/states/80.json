@@ -1,0 +1,8 @@
+[
+  {"id": 2666, "name": "Banjul", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "B", "type": null, "latitude": "13.45487610", "longitude": "-16.57903230"},
+  {"id": 2669, "name": "Central River Division", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "M", "type": null, "latitude": "13.59944690", "longitude": "-14.89216680"},
+  {"id": 2670, "name": "Lower River Division", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "L", "type": null, "latitude": "13.35533060", "longitude": "-15.92299000"},
+  {"id": 2671, "name": "North Bank Division", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "N", "type": null, "latitude": "13.52854360", "longitude": "-16.01699710"},
+  {"id": 2668, "name": "Upper River Division", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "U", "type": null, "latitude": "13.42573660", "longitude": "-14.00723480"},
+  {"id": 2667, "name": "West Coast Division", "country_id": 80, "country_code": "GM", "country_name": "Gambia The", "state_code": "W", "type": null, "latitude": "5.97727980", "longitude": "116.07542880"}
+]
