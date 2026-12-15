@@ -210,7 +210,7 @@
 
   function removeFile(fieldId: string, index: number) {
     uploadedFiles[fieldId] = uploadedFiles[fieldId].filter(
-      (_, i) => i !== index
+      (_, i) => i !== index,
     );
   }
 </script>
@@ -228,9 +228,9 @@
           variant="outline"
           size="sm"
           onclick={testValidation}
-          class="gap-2"
+          class="gap-1.5 rounded-full"
         >
-          <AlertCircle class="h-3.5 w-3.5" />
+          <AlertCircle class="h-3.5 w-3.5" stroke-width="1.5" />
           <span>Test Validation</span>
         </Button>
       {/if}
@@ -273,8 +273,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Input
                       type={field.type}
@@ -286,7 +287,7 @@
                         handleFieldChange(
                           field.id,
                           e.currentTarget.value,
-                          field
+                          field,
                         )}
                       class={field.id && validationErrors[field.id]
                         ? "border-destructive"
@@ -309,8 +310,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Textarea
                       placeholder={field.placeholder}
@@ -321,7 +323,7 @@
                         handleFieldChange(
                           field.id,
                           e.currentTarget.value,
-                          field
+                          field,
                         )}
                       class={field.id && validationErrors[field.id]
                         ? "border-destructive"
@@ -398,8 +400,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Select.Root type="single">
                       <Select.Trigger disabled={field.disabled}>
@@ -435,8 +438,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Popover.Root
                       open={comboboxOpen[fieldId] ?? false}
@@ -455,7 +459,8 @@
                           >
                             {comboboxValues[fieldId]
                               ? options.find(
-                                  (opt) => opt.value === comboboxValues[fieldId]
+                                  (opt) =>
+                                    opt.value === comboboxValues[fieldId],
                                 )?.label
                               : field.placeholder || "Select..."}
                             <ChevronsUpDown
@@ -483,7 +488,7 @@
                                       "mr-2 h-4 w-4",
                                       comboboxValues[fieldId] === option.value
                                         ? "opacity-100"
-                                        : "opacity-0"
+                                        : "opacity-0",
                                     )}
                                   />
                                   {option.label}
@@ -504,8 +509,9 @@
                   <div class="space-y-3">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Slider
                       type="single"
@@ -523,8 +529,9 @@
                   <div class="space-y-2">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <RadioGroup.Root
                       value={field.options?.[0]?.value || "option1"}
@@ -536,9 +543,9 @@
                               value={option.value}
                               id={`${field.id}-${option.id}`}
                             />
-                            <Label for={`${field.id}-${option.id}`}
-                              >{option.label}</Label
-                            >
+                            <Label for={`${field.id}-${option.id}`}>
+                              {option.label}
+                            </Label>
                           </div>
                         {/each}
                       {:else}
@@ -567,8 +574,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <DatePicker
                       placeholder={field.placeholder}
@@ -590,8 +598,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <InputOTP.Root maxlength={6}>
                       {#snippet children({ cells })}
@@ -618,8 +627,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <PhoneInput
                       country="IN"
@@ -636,8 +646,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <LocationSelector
                       disabled={field.disabled}
@@ -658,8 +669,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <TagsInput
                       placeholder={field.placeholder || "Add tag..."}
@@ -675,8 +687,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <FileDropZone
                       onUpload={handleFileUpload(fieldId)}
@@ -694,9 +707,9 @@
                             class="flex items-center justify-between p-2 bg-muted rounded-md text-sm"
                           >
                             <span class="truncate flex-1">{file.name}</span>
-                            <span class="text-muted-foreground mx-2"
-                              >{displaySize(file.size)}</span
-                            >
+                            <span class="text-muted-foreground mx-2">
+                              {displaySize(file.size)}
+                            </span>
                             <button
                               type="button"
                               onclick={() => removeFile(fieldId, i)}
@@ -719,8 +732,9 @@
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
-                      {#if field.required}<span class="text-destructive">*</span
-                        >{/if}
+                      {#if field.required}<span class="text-destructive">
+                          *
+                        </span>{/if}
                     </Label>
                     <Input
                       placeholder={field.placeholder}
