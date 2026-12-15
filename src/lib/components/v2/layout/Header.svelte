@@ -323,7 +323,8 @@
             variant="secondary"
             size="sm"
             onclick={handleImportClick}
-            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+            aria-label="Import form"
+            class="gap-1.5 rounded-full [&_svg:not([class*='size-'])]:size-3.5"
           >
             <FileDown class="h-4 w-4" strokeWidth={1.6} />
             <span class="hidden sm:inline">Import</span>
