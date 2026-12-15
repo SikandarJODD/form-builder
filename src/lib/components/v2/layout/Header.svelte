@@ -14,18 +14,12 @@
   import ZodIcon from "#lib/components/icons/zod.svelte";
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Select from "#lib/components/ui/select/index.ts";
-  import { Separator } from "#lib/components/ui/separator/index.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
   import ImportFormModal from "../modal/ImportFormModal.svelte";
   import LayoutGrid from "@lucide/svelte/icons/layout-grid";
   import LayoutTemplate from "@lucide/svelte/icons/layout-template";
-  import Settings from "@lucide/svelte/icons/settings";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
-  import Code from "@lucide/svelte/icons/code";
-  import Save from "@lucide/svelte/icons/save";
   import Share2 from "@lucide/svelte/icons/share-2";
   import FileDown from "@lucide/svelte/icons/file-down";
   import { toast } from "svelte-sonner";
@@ -118,7 +112,9 @@
   };
 </script>
 
-<header class="flex min-h-14 flex-wrap items-center justify-between gap-y-2 border-b px-4 py-2">
+<header
+  class="flex min-h-14 flex-wrap items-center justify-between gap-y-2 border-b px-4 py-2"
+>
   <!-- Left side: Tabs -->
   <div class="flex items-center gap-1">
     {#each tabs as tab (tab.id)}
@@ -134,7 +130,9 @@
     {/each}
   </div>
   <!-- Center Side: Main Code -->
-  <div class="order-last flex w-full flex-wrap items-center justify-center gap-2 lg:order-none lg:w-auto">
+  <div
+    class="order-last flex w-full flex-wrap items-center justify-center gap-2 lg:order-none lg:w-auto"
+  >
     <!-- Code and Editor switch -->
     <Button
       variant="secondary"

@@ -18,7 +18,6 @@
 
   let currentIndex = writable(-1);
   let carouselRef: HTMLUListElement;
-  let isInView = false;
 
   const scrollToIndex = (index: number) => {
     if (carouselRef) {
@@ -52,7 +51,7 @@
   let handleScroll = () => {
     let handleAutoScroll = () => {
       currentIndex.update((prevIndex) =>
-        prevIndex !== undefined ? (prevIndex + 1) % data.length : 0
+        prevIndex !== undefined ? (prevIndex + 1) % data.length : 0,
       );
       scrollToIndex($currentIndex);
     };
