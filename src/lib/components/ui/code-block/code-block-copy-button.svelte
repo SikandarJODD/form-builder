@@ -12,10 +12,12 @@
 		variant = "ghost",
 		size = "icon-xs",
 		onclick,
+		onCopy,
 		...restProps
 	}: Omit<ButtonProps, "onclick"> & {
 		value: string;
 		onclick?: (e: MouseEvent) => void;
+		onCopy?: () => void;
 	} = $props();
 
 	let copied = $state(false);
@@ -28,6 +30,7 @@
 				copied = true;
 				clearTimeout(timeout);
 				timeout = setTimeout(() => (copied = false), 2000);
+				onCopy?.();
 			})
 			.catch(() => {});
 	}

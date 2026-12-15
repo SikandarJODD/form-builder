@@ -8,12 +8,15 @@
   } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
   import { schemaOptions } from "../utils/schema-options";
+  import ArkTypeIcon from "#lib/components/icons/arktype.svelte";
+  import EditorIcon from "#lib/components/icons/editor.svelte";
+  import ValibotIcon from "#lib/components/icons/valibot.svelte";
+  import ZodIcon from "#lib/components/icons/zod.svelte";
   import Button from "#lib/components/ui/button/button.svelte";
   import * as Select from "#lib/components/ui/select/index.ts";
   import { Separator } from "#lib/components/ui/separator/index.ts";
   import * as Tabs from "#lib/components/ui/tabs/index.ts";
   import * as Tooltip from "#lib/components/ui/tooltip/index.ts";
-  import CodeModal from "../modal/CodeModal.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
   import ImportFormModal from "../modal/ImportFormModal.svelte";
   import LayoutGrid from "@lucide/svelte/icons/layout-grid";
@@ -33,12 +36,26 @@
     // { id: "settings", label: "Settings", icon: Settings },
   ];
 
-  let codeModalOpen = $state(false);
+  const schemaIcons = {
+    arktype: ArkTypeIcon,
+    valibot: ValibotIcon,
+    zod: ZodIcon,
+    zod3: ZodIcon,
+  } satisfies Record<SchemaType, typeof ZodIcon>;
+
+  let {
+    showCode,
+    onToggleCode,
+  }: { showCode: boolean; onToggleCode: () => void } = $props();
+
   let saveModalOpen = $state(false);
   let importModalOpen = $state(false);
 
   // Use global state
   let schemaValue = $derived(globalFormState.schema);
+  const selectedSchema = $derived(
+    schemaOptions.find((option) => option.value === schemaValue),
+  );
 
   const handleSchemaChange = (value: string) => {
     globalFormState.setSchema(value as SchemaType);
@@ -50,10 +67,6 @@
 
   const handleReset = () => {
     formV2.reset();
-  };
-
-  const handleCodeClick = () => {
-    codeModalOpen = true;
   };
 
   const handleSaveClick = () => {
@@ -122,54 +135,59 @@
   </div>
   <!-- Center Side: Main Code -->
   <div class="flex items-center gap-2">
-    <!-- Code Button -->
+    <!-- Code and Editor switch -->
     <Button
-      variant="default"
+      variant="secondary"
       size="sm"
-      onclick={handleCodeClick}
+      onclick={onToggleCode}
+      aria-label={showCode ? "Editor" : "Code"}
       class="gap-1.5 rounded-full px-3"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="128"
-        height="128"
-        viewBox="0 0 24 24"
-        fill="none"
-        role="img"
-        color="currentColor"
-      >
-        <path
-          opacity="0.4"
-          d="M18 16L19.8398 17.5858C20.6133 18.2525 21 18.5858 21 19C21 19.4142 20.6133 19.7475 19.8398 20.4142L18 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          opacity="0.4"
-          d="M14 16L12.1602 17.5858C11.3867 18.2525 11 18.5858 11 19C11 19.4142 11.3867 19.7475 12.1602 20.4142L14 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          d="M20 13.0032L20 7.8199C20 6.12616 20 5.27929 19.732 4.60291C19.3013 3.51555 18.3902 2.65784 17.2352 2.25228C16.5168 2 15.6173 2 13.8182 2C10.6698 2 9.09563 2 7.83836 2.44148C5.81714 3.15122 4.22281 4.6522 3.46894 6.55509C3 7.73875 3 9.22077 3 12.1848L3 14.731C3 17.8013 3 19.3364 3.8477 20.4025C4.09058 20.708 4.37862 20.9792 4.70307 21.2078C5.61506 21.8506 6.85019 21.9757 9 22"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-        <path
-          d="M3 12C3 10.159 4.49238 8.66667 6.33333 8.66667C6.99912 8.66667 7.78404 8.78333 8.43137 8.60988C9.00652 8.45576 9.45576 8.00652 9.60988 7.43136C9.78333 6.78404 9.66667 5.99912 9.66667 5.33333C9.66667 3.49238 11.1591 2 13 2"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-      </svg>
-      <span class="hidden sm:inline">Code</span>
+      {#if showCode}
+        <EditorIcon aria-hidden="true" />
+      {:else}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="128"
+          height="128"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          color="currentColor"
+        >
+          <path
+            opacity="0.4"
+            d="M18 16L19.8398 17.5858C20.6133 18.2525 21 18.5858 21 19C21 19.4142 20.6133 19.7475 19.8398 20.4142L18 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            opacity="0.4"
+            d="M14 16L12.1602 17.5858C11.3867 18.2525 11 18.5858 11 19C11 19.4142 11.3867 19.7475 12.1602 20.4142L14 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M20 13.0032L20 7.8199C20 6.12616 20 5.27929 19.732 4.60291C19.3013 3.51555 18.3902 2.65784 17.2352 2.25228C16.5168 2 15.6173 2 13.8182 2C10.6698 2 9.09563 2 7.83836 2.44148C5.81714 3.15122 4.22281 4.6522 3.46894 6.55509C3 7.73875 3 9.22077 3 12.1848L3 14.731C3 17.8013 3 19.3364 3.8477 20.4025C4.09058 20.708 4.37862 20.9792 4.70307 21.2078C5.61506 21.8506 6.85019 21.9757 9 22"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M3 12C3 10.159 4.49238 8.66667 6.33333 8.66667C6.99912 8.66667 7.78404 8.78333 8.43137 8.60988C9.00652 8.45576 9.45576 8.00652 9.60988 7.43136C9.78333 6.78404 9.66667 5.99912 9.66667 5.33333C9.66667 3.49238 11.1591 2 13 2"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      {/if}
+      <span class="hidden sm:inline">{showCode ? "Editor" : "Code"}</span>
     </Button>
 
     <!-- Schema Selector -->
@@ -178,16 +196,32 @@
       value={schemaValue}
       onValueChange={handleSchemaChange}
     >
-      <Select.Trigger size="sm" class="w-36 rounded-full cursor-pointer">
-        {schemaOptions.find((s) => s.value === schemaValue)?.label ?? "Schema"}
+      <Select.Trigger
+        aria-label="Schema library"
+        size="sm"
+        class="w-36 rounded-full cursor-pointer"
+      >
+        <span data-slot="select-value">
+          {#if selectedSchema}
+            {@const Icon = schemaIcons[selectedSchema.value]}
+            <Icon aria-hidden="true" />
+            {selectedSchema.label}
+          {:else}
+            Schema
+          {/if}
+        </span>
       </Select.Trigger>
       <Select.Content>
         {#each schemaOptions as schema (schema.value)}
+          {@const Icon = schemaIcons[schema.value]}
           <Select.Item
             value={schema.value}
             label={schema.label}
             class="cursor-pointer text-[13px]"
-          />
+          >
+            <Icon aria-hidden="true" />
+            {schema.label}
+          </Select.Item>
         {/each}
       </Select.Content>
     </Select.Root>
@@ -333,12 +367,6 @@
     </Tooltip.Provider>
   </div>
 </header>
-
-<!-- Code Modal -->
-<CodeModal
-  bind:open={codeModalOpen}
-  onOpenChange={(v) => (codeModalOpen = v)}
-/>
 
 <!-- Save Form Modal -->
 <SaveFormModal

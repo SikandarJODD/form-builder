@@ -12,7 +12,7 @@
   import TemplatesPanel from "./TemplatesPanel.svelte";
   import EditorPanel from "./EditorPanel.svelte";
   import PreviewPanel from "./PreviewPanel.svelte";
-  import CodeModal from "../modal/CodeModal.svelte";
+  import CodePanel from "./code-panel.svelte";
   import SaveFormModal from "../modal/SaveFormModal.svelte";
 
   // Handle shared forms from URL
@@ -77,11 +77,10 @@
         return;
       }
 
-      // Ctrl+M or Cmd+M: Open code modal
+      // Ctrl+M or Cmd+M: Toggle the Code panel
       if ((e.ctrlKey || e.metaKey) && e.key === "m") {
         e.preventDefault();
-        triggerCodeModal();
-        return;
+        if (!e.repeat) toggleCode();
       }
     };
 
@@ -102,23 +101,22 @@
     };
   });
 
-  // State for modals (to be controlled by shortcuts)
   let saveModalOpen = $state(false);
-  let codeModalOpen = $state(false);
+  let showCode = $state(false);
 
   // Trigger functions for keyboard shortcuts
   function triggerSave() {
     saveModalOpen = true;
   }
 
-  function triggerCodeModal() {
-    codeModalOpen = true;
+  function toggleCode() {
+    showCode = !showCode;
   }
 </script>
 
 <div class="flex min-h-[calc(100vh-4rem)] flex-col bg-background">
   <!-- Header -->
-  <Header />
+  <Header {showCode} onToggleCode={toggleCode} />
 
   <!-- Main Content: 3-Panel Resizable Layout -->
   <Resizable.PaneGroup direction="horizontal" class="flex-1">
@@ -139,9 +137,12 @@
 
     <Resizable.Handle withHandle />
 
-    <!-- Editor Panel (Middle) - Always shows current form state -->
-    <Resizable.Pane defaultSize={40} minSize={30} maxSize={50}>
-      <EditorPanel />
+    <Resizable.Pane defaultSize={40} minSize={30} maxSize={50} class="relative">
+      {#if showCode}
+        <CodePanel />
+      {:else}
+        <EditorPanel />
+      {/if}
     </Resizable.Pane>
 
     <Resizable.Handle withHandle />
@@ -152,12 +153,6 @@
     </Resizable.Pane>
   </Resizable.PaneGroup>
 </div>
-
-<!-- Code Modal (triggered by keyboard shortcut) -->
-<CodeModal
-  bind:open={codeModalOpen}
-  onOpenChange={(v) => (codeModalOpen = v)}
-/>
 
 <!-- Save Form Modal (triggered by keyboard shortcut) -->
 <SaveFormModal
