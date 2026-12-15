@@ -11,8 +11,7 @@
 
   const handleTemplateClick = (templateIndex: number) => {
     const template = templates[templateIndex];
-    // Load template with name for tracking
-    formV2.loadTemplate(template.rows, template.name);
+    formV2.loadTemplate(template.rows);
 
     // Stay on templates tab so user can see all templates
   };

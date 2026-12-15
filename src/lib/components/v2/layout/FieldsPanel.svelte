@@ -88,6 +88,7 @@
             variant="outline"
             size="sm"
             class="h-auto py-2 px-3 justify-start rounded-full gap-2 text-xs font-normal"
+            data-s-event={`field:selected:${field.category}`}
             onclick={() => handleAddField(field)}
           >
             <Icon
@@ -114,6 +115,7 @@
             variant="outline"
             size="sm"
             class="h-auto py-2 px-3 justify-start rounded-full gap-2 text-xs font-normal"
+            data-s-event={`field:selected:${element.type}`}
             onclick={() => handleAddField(element)}
           >
             <Icon

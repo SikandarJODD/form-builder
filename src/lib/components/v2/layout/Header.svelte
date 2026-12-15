@@ -215,6 +215,7 @@
           <Select.Item
             value={schema.value}
             label={schema.label}
+            data-s-event={`schema:${schema.value === "zod" ? "zod4" : schema.value}`}
             class="cursor-pointer text-[13px]"
           >
             <Icon aria-hidden="true" />
@@ -231,18 +232,21 @@
       >
         <Tabs.Trigger
           value="shadcn-remote"
+          data-s-event="format:shadcn-remote"
           class="rounded-full text-xs cursor-pointer"
         >
           Shadcn + Remote Functions
         </Tabs.Trigger>
         <Tabs.Trigger
           value="superforms"
+          data-s-event="format:superforms"
           class="rounded-full text-xs cursor-pointer"
         >
           Shadcn + Superforms
         </Tabs.Trigger>
         <Tabs.Trigger
           value="remote"
+          data-s-event="format:remote"
           class="rounded-full text-xs cursor-pointer"
         >
           Plain SvelteKit

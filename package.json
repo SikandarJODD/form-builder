@@ -56,7 +56,6 @@
 		"chrono-node": "^2.10.3",
 		"formsnap": "^2.1.0",
 		"motion-start": "^0.1.21",
-		"onedollarstats": "^0.0.27",
 		"prettier": "^3.10.3",
 		"runed": "^0.38.0",
 		"typescript": "6.0.2"

@@ -265,6 +265,7 @@
                                     )}
                                     <button
                                       class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent transition-colors text-left"
+                                      data-s-event={`field:selected:${fieldOption.category}`}
                                       onclick={() => {
                                         handleAddSideBySide(
                                           row.id,

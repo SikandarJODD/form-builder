@@ -15,11 +15,6 @@
   import { watch } from "runed";
   import { formV2 } from "../state/form-v2.svelte";
   import { globalFormState } from "../state/global-state.svelte";
-  import {
-    trackV2CodeCopied,
-    trackV2CodeGeneratedRemoteFunction,
-    trackV2CodeGeneratedSuperforms,
-  } from "../utils/analytics-v2";
   import { generateAllCode, type CodeTab } from "../utils/code-generator";
   import { formatSchema } from "../utils/format-schema";
 
@@ -108,17 +103,6 @@
       cancelled = true;
     };
   });
-
-  watch(
-    [() => mode, () => schema, () => formV2.allFields.length],
-    ([selectedMode, selectedSchema, fieldCount]) => {
-      if (selectedMode === "superforms") {
-        trackV2CodeGeneratedSuperforms(selectedSchema, fieldCount);
-      } else {
-        trackV2CodeGeneratedRemoteFunction(selectedSchema, fieldCount, selectedMode);
-      }
-    },
-  );
 </script>
 
 <Tabs.Root bind:value={activeTab} class="absolute inset-0 min-w-0 gap-1 p-2">
@@ -186,16 +170,6 @@
                 size="icon-sm"
                 value={code}
                 disabled={formattingSchema}
-                onCopy={() => {
-                  const file = tab.id;
-                  if (
-                    file === "client" ||
-                    file === "server" ||
-                    file === "schema"
-                  ) {
-                    trackV2CodeCopied(file, schema, mode);
-                  }
-                }}
               />
             </CodeBlock.Actions>
           </CodeBlock.Header>
