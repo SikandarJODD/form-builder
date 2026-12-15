@@ -83,7 +83,9 @@
       // Encode to base64
       const jsonString = JSON.stringify(formData);
       const bytes = new TextEncoder().encode(jsonString);
-      const encoded = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+      const encoded = btoa(
+        Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
+      );
 
       // Create shareable URL
       const shareUrl = new URL(resolve("/playground"), window.location.href);
@@ -105,9 +107,7 @@
   };
 </script>
 
-<header
-  class="flex h-14 items-center justify-between border-b bg-background px-4"
->
+<header class="flex h-14 items-center justify-between border-b px-4">
   <!-- Left side: Tabs -->
   <div class="flex items-center gap-1">
     {#each tabs as tab (tab.id)}
@@ -121,164 +121,16 @@
         <span class="hidden sm:inline">{tab.label}</span>
       </Button>
     {/each}
-
-    <!-- <Separator orientation="vertical" class="mx-2 h-6" /> -->
-
-    <!-- <Button variant="ghost" size="sm" class="gap-2">
-      <Sparkles class="h-4 w-4" />
-      <span class="hidden sm:inline">Generate with AI</span>
-    </Button> -->
   </div>
-
-  <!-- Right side: Controls -->
+  <!-- Center Side: Main Code -->
   <div class="flex items-center gap-2">
-    <!-- Schema Selector -->
-    <Select.Root
-      type="single"
-      value={schemaValue}
-      onValueChange={handleSchemaChange}
-    >
-      <Select.Trigger class="w-25 h-8">
-        {schemaOptions.find((s) => s.value === schemaValue)?.label ?? "Schema"}
-      </Select.Trigger>
-      <Select.Content>
-        {#each schemaOptions as schema (schema.value)}
-          <Select.Item value={schema.value} label={schema.label} />
-        {/each}
-      </Select.Content>
-    </Select.Root>
-
-    <!-- Mode Toggle: Superforms <-> Remote -->
-    <div class="flex items-center gap-2">
-      <span
-        class="text-xs text-muted-foreground {!isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
-      >
-        shadcn-svelte + Superforms
-      </span>
-      <Switch aria-label="Use plain SvelteKit export" checked={isRemoteMode} onCheckedChange={handleModeSwitch} />
-      <span
-        class="text-xs text-muted-foreground {isRemoteMode
-          ? 'text-foreground font-medium'
-          : ''}"
-      >
-        Plain SvelteKit
-      </span>
-    </div>
-
-    <Separator orientation="vertical" class="h-6" />
-
-    <!-- Import Button -->
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={100}>
-        <Tooltip.Trigger>
-          <Button
-            variant="ghost"
-            size="sm"
-            onclick={handleImportClick}
-            class="gap-2"
-          >
-            <FileDown class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">Import</span>
-          </Button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Import form from JSON</p>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
-
-    <!-- Share Button -->
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={100}>
-        <Tooltip.Trigger>
-          <Button variant="ghost" size="sm" onclick={handleShare} class="gap-2">
-            <Share2 class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">Share</span>
-          </Button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Share form via link (expires in 24h)</p>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
-
-    <!-- Save Button -->
-    <Button
-      variant="secondary"
-      size="sm"
-      onclick={handleSaveClick}
-      class="gap-2"
-    >
-      <!-- <Save class="h-4 w-4" /> -->
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="128"
-        height="128"
-        viewBox="0 0 24 24"
-        fill="none"
-        role="img"
-        color="currentColor"
-      >
-        <path
-          opacity="0.1"
-          d="M4 17.9808V9.70753C4 6.07416 4 4.25748 5.17157 3.12874C6.34315 2 8.22876 2 12 2C15.7712 2 17.6569 2 18.8284 3.12874C20 4.25748 20 6.07416 20 9.70753V17.9808C20 20.2867 20 21.4396 19.2272 21.8523C17.7305 22.6514 14.9232 19.9852 13.59 19.1824C12.8168 18.7168 12.4302 18.484 12 18.484C11.5698 18.484 11.1832 18.7168 10.41 19.1824C9.0768 19.9852 6.26947 22.6514 4.77285 21.8523C4 21.4396 4 20.2867 4 17.9808Z"
-          fill="currentColor"
-        ></path>
-        <path
-          d="M4 17.9808V9.70753C4 6.07416 4 4.25748 5.17157 3.12874C6.34315 2 8.22876 2 12 2C15.7712 2 17.6569 2 18.8284 3.12874C20 4.25748 20 6.07416 20 9.70753V17.9808C20 20.2867 20 21.4396 19.2272 21.8523C17.7305 22.6514 14.9232 19.9852 13.59 19.1824C12.8168 18.7168 12.4302 18.484 12 18.484C11.5698 18.484 11.1832 18.7168 10.41 19.1824C9.0768 19.9852 6.26947 22.6514 4.77285 21.8523C4 21.4396 4 20.2867 4 17.9808Z"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-      </svg>
-      <span class="hidden sm:inline">Save</span>
-    </Button>
-
-    <!-- Reset Button -->
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={100}>
-        <Tooltip.Trigger>
-          <Button variant="secondary" size="icon-sm" onclick={handleReset}>
-            <!-- <RotateCcw class="h-4 w-4" /> -->
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="128"
-              height="128"
-              viewBox="0 0 24 24"
-              fill="none"
-              role="img"
-              color="currentColor"
-            >
-              <path
-                opacity="0.4"
-                d="M20.4879 15C19.2524 18.4956 15.9187 21 12 21C7.02943 21 3 16.9706 3 12C3 7.02943 7.02943 3 12 3C15.7292 3 18.9286 5.26806 20.2941 8.5"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              ></path>
-              <path
-                d="M15 9H18C19.4142 9 20.1213 9 20.5607 8.56066C21 8.12132 21 7.41421 21 6V3"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              ></path>
-            </svg>
-          </Button>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Reset Form</p>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
-
     <!-- Code Button -->
-    <Button variant="default" size="sm" onclick={handleCodeClick} class="gap-2">
-      <!-- <Code class="h-4 w-4" /> -->
+    <Button
+      variant="default"
+      size="sm"
+      onclick={handleCodeClick}
+      class="gap-1.5 rounded-full px-3"
+    >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="128"
@@ -321,6 +173,169 @@
       </svg>
       <span class="hidden sm:inline">Code</span>
     </Button>
+
+    <!-- Schema Selector -->
+    <Select.Root
+      type="single"
+      value={schemaValue}
+      onValueChange={handleSchemaChange}
+    >
+      <Select.Trigger size="sm" class="w-36 rounded-full cursor-pointer">
+        {schemaOptions.find((s) => s.value === schemaValue)?.label ?? "Schema"}
+      </Select.Trigger>
+      <Select.Content>
+        {#each schemaOptions as schema (schema.value)}
+          <Select.Item
+            value={schema.value}
+            label={schema.label}
+            class="cursor-pointer text-[13px]"
+          />
+        {/each}
+      </Select.Content>
+    </Select.Root>
+
+    <!-- Mode Toggle: Superforms <-> Remote -->
+    <div class="flex items-center gap-2">
+      <span
+        class="text-xs text-muted-foreground {!isRemoteMode
+          ? 'text-foreground font-medium'
+          : ''}"
+      >
+        shadcn-svelte + Superforms
+      </span>
+      <Switch
+        aria-label="Use plain SvelteKit export"
+        checked={isRemoteMode}
+        onCheckedChange={handleModeSwitch}
+      />
+      <span
+        class="text-xs text-muted-foreground {isRemoteMode
+          ? 'text-foreground font-medium'
+          : ''}"
+      >
+        Plain SvelteKit
+      </span>
+    </div>
+  </div>
+
+  <!-- Right side: Controls -->
+  <div class="flex items-center gap-1">
+    <!-- Save Button -->
+    <Button
+      variant="secondary"
+      size="sm"
+      onclick={handleSaveClick}
+      class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+    >
+      <!-- <Save class="h-4 w-4" /> -->
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="128"
+        height="128"
+        viewBox="0 0 24 24"
+        fill="none"
+        role="img"
+        color="currentColor"
+      >
+        <path
+          opacity="0.1"
+          d="M4 17.9808V9.70753C4 6.07416 4 4.25748 5.17157 3.12874C6.34315 2 8.22876 2 12 2C15.7712 2 17.6569 2 18.8284 3.12874C20 4.25748 20 6.07416 20 9.70753V17.9808C20 20.2867 20 21.4396 19.2272 21.8523C17.7305 22.6514 14.9232 19.9852 13.59 19.1824C12.8168 18.7168 12.4302 18.484 12 18.484C11.5698 18.484 11.1832 18.7168 10.41 19.1824C9.0768 19.9852 6.26947 22.6514 4.77285 21.8523C4 21.4396 4 20.2867 4 17.9808Z"
+          fill="currentColor"
+        ></path>
+        <path
+          d="M4 17.9808V9.70753C4 6.07416 4 4.25748 5.17157 3.12874C6.34315 2 8.22876 2 12 2C15.7712 2 17.6569 2 18.8284 3.12874C20 4.25748 20 6.07416 20 9.70753V17.9808C20 20.2867 20 21.4396 19.2272 21.8523C17.7305 22.6514 14.9232 19.9852 13.59 19.1824C12.8168 18.7168 12.4302 18.484 12 18.484C11.5698 18.484 11.1832 18.7168 10.41 19.1824C9.0768 19.9852 6.26947 22.6514 4.77285 21.8523C4 21.4396 4 20.2867 4 17.9808Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      <span class="hidden sm:inline">Save</span>
+    </Button>
+
+    <!-- Share Button -->
+    <Tooltip.Provider>
+      <Tooltip.Root delayDuration={100}>
+        <Tooltip.Trigger>
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleShare}
+            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <Share2 class="h-4 w-4" strokeWidth={1.6} />
+            <span class="hidden sm:inline">Share</span>
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>Share form via link (expires in 24h)</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+
+    <!-- Import Button -->
+    <Tooltip.Provider>
+      <Tooltip.Root delayDuration={100}>
+        <Tooltip.Trigger>
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleImportClick}
+            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <FileDown class="h-4 w-4" strokeWidth={1.6} />
+            <span class="hidden sm:inline">Import</span>
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>Import form from JSON</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+
+    <!-- Reset Button -->
+    <Tooltip.Provider>
+      <Tooltip.Root delayDuration={100}>
+        <Tooltip.Trigger>
+          <Button
+            variant="secondary"
+            size="sm"
+            onclick={handleReset}
+            class="gap-1.5 [&_svg:not([class*='size-'])]:size-3.5"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="128"
+              height="128"
+              viewBox="0 0 24 24"
+              fill="none"
+              role="img"
+              color="currentColor"
+            >
+              <path
+                opacity="0.4"
+                d="M20.4879 15C19.2524 18.4956 15.9187 21 12 21C7.02943 21 3 16.9706 3 12C3 7.02943 7.02943 3 12 3C15.7292 3 18.9286 5.26806 20.2941 8.5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M15 9H18C19.4142 9 20.1213 9 20.5607 8.56066C21 8.12132 21 7.41421 21 6V3"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Reset
+          </Button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          <p>Reset Form</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </Tooltip.Provider>
   </div>
 </header>
 
