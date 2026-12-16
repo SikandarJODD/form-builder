@@ -149,11 +149,25 @@ ${indent([heading, control, description, error(name)].filter(Boolean).join('\n')
   switch (type) {
     case 'boolean': {
       const component = field.category === 'switch' ? 'Switch' : 'Checkbox';
-      return wrap(`<${component}
+      const checkbox = component === 'Checkbox';
+      const control = `<${component}
   ${inputName('checkbox')}
   value="on"
-${formatProps([spa ? '' : `checked={${ref}.value() ?? false}`, ...props, required, disabled])}
-/>`);
+${formatProps([spa ? '' : `checked={${ref}.value() ?? false}`, ...props, checkbox ? `aria-labelledby="${name}-title"` : '', required, disabled])}
+/>`;
+      if (!checkbox) return wrap(control);
+
+      return `<div class="space-y-1.5">
+  <Field.Label for="${name}">
+    <Field.Field orientation="horizontal" data-invalid={${hasError(name)} || undefined}${disabled ? ' data-disabled="true"' : ''}>
+${indent(control, 6)}
+      <Field.Content>
+        <Field.Title id="${name}-title">${label}</Field.Title>${description ? `\n${indent(description, 8)}` : ''}
+      </Field.Content>
+    </Field.Field>
+  </Field.Label>
+${indent(error(name), 2)}
+</div>`;
     }
     case 'select': {
       const selectType = field.multiple ? 'multiple' : 'single';

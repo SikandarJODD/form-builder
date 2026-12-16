@@ -6,6 +6,7 @@
   import Button from "#lib/components/ui/button/button.svelte";
   import Input from "#lib/components/ui/input/input.svelte";
   import Label from "#lib/components/ui/label/label.svelte";
+  import * as Field from "#lib/components/ui/field/index.ts";
   import Textarea from "#lib/components/ui/textarea/textarea.svelte";
   import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
   import Switch from "#lib/components/ui/switch/switch.svelte";
@@ -374,32 +375,65 @@
                   </div>
                 {:else if field.category === "checkbox"}
                   {@const checkboxId = `preview-checkbox-${field.id}`}
-                  <div class="flex items-start gap-2 p-4 border rounded-lg">
-                    <Checkbox
-                      id={checkboxId}
-                      disabled={field.disabled}
-                      checked={field.id
-                        ? fieldValues[field.id] || false
-                        : false}
-                      onCheckedChange={(checked) =>
-                        field.id && handleFieldChange(field.id, checked, field)}
-                    />
-                    <div class="flex-1">
-                      <Label for={checkboxId}>{field.label}</Label>
-                      {#if field.id && validationErrors[field.id]}
-                        <p
-                          class="text-xs text-destructive flex items-center gap-1 mt-1"
+                  {@const checkboxError = field.id ? validationErrors[field.id] : undefined}
+                  {#if globalFormState.mode !== "remote"}
+                    <div class="space-y-1.5">
+                      <Field.Label for={checkboxId}>
+                        <Field.Field
+                          orientation="horizontal"
+                          data-disabled={field.disabled || undefined}
+                          data-invalid={Boolean(checkboxError) || undefined}
                         >
-                          <AlertCircle class="h-3 w-3" />
-                          {validationErrors[field.id]}
-                        </p>
-                      {:else if field.description}
-                        <p class="text-xs text-muted-foreground">
-                          {field.description}
-                        </p>
+                          <Checkbox
+                            id={checkboxId}
+                            name={field.named_id}
+                            disabled={field.disabled}
+                            checked={field.id ? fieldValues[field.id] || false : false}
+                            onCheckedChange={(checked) =>
+                              field.id && handleFieldChange(field.id, checked, field)}
+                            aria-invalid={Boolean(checkboxError)}
+                            aria-labelledby={`${checkboxId}-title`}
+                            aria-describedby={[
+                              field.description && `${checkboxId}-description`,
+                              checkboxError && `${checkboxId}-error`,
+                            ].filter(Boolean).join(" ") || undefined}
+                          />
+                          <Field.Content>
+                            <Field.Title id={`${checkboxId}-title`}>{field.label}</Field.Title>
+                            {#if field.description}
+                              <Field.Description id={`${checkboxId}-description`}>
+                                {field.description}
+                              </Field.Description>
+                            {/if}
+                          </Field.Content>
+                        </Field.Field>
+                      </Field.Label>
+                      {#if checkboxError}
+                        <Field.Error id={`${checkboxId}-error`}>{checkboxError}</Field.Error>
                       {/if}
                     </div>
-                  </div>
+                  {:else}
+                    <div class="flex items-start gap-2 p-4 border rounded-lg">
+                      <Checkbox
+                        id={checkboxId}
+                        disabled={field.disabled}
+                        checked={field.id ? fieldValues[field.id] || false : false}
+                        onCheckedChange={(checked) =>
+                          field.id && handleFieldChange(field.id, checked, field)}
+                      />
+                      <div class="flex-1">
+                        <Label for={checkboxId}>{field.label}</Label>
+                        {#if checkboxError}
+                          <p class="text-xs text-destructive flex items-center gap-1 mt-1">
+                            <AlertCircle class="h-3 w-3" />
+                            {checkboxError}
+                          </p>
+                        {:else if field.description}
+                          <p class="text-xs text-muted-foreground">{field.description}</p>
+                        {/if}
+                      </div>
+                    </div>
+                  {/if}
                 {:else if field.category === "switch"}
                   <div
                     class="flex items-center justify-between p-4 border rounded-lg"

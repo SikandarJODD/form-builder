@@ -548,19 +548,27 @@ ${feedback()}
 
   // Checkbox
   if (type === 'boolean' && category === 'checkbox') {
-    return `    <Field.Field orientation="horizontal">
-      <Checkbox
-        id="${named_id}"
-        name="${named_id}"
-        bind:checked={$formData.${named_id}}
-        ${invalid}
-      />
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-${feedback()}
-    </Field.Field>
+    const hasError = `Boolean($errors.${named_id}?.length)`;
+    const descriptionId = description ? `${named_id}-description` : '';
+    const errorId = `${named_id}-error`;
+    return `    <div class="space-y-1.5">
+      <Field.Label for="${named_id}">
+        <Field.Field orientation="horizontal" data-invalid={${hasError} || undefined}${field.disabled ? ' data-disabled="true"' : ''}>
+          <Checkbox
+            id="${named_id}"
+            name="${named_id}"
+            bind:checked={$formData.${named_id}}
+            ${invalid}
+            aria-labelledby="${named_id}-title"
+            aria-describedby={${hasError} ? "${descriptionId ? `${descriptionId} ` : ''}${errorId}" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}${field.disabled ? '\n            disabled' : ''}
+          />
+          <Field.Content>
+            <Field.Title id="${named_id}-title">${label}</Field.Title>${description ? `\n            <Field.Description id="${descriptionId}">${description}</Field.Description>` : ''}
+          </Field.Content>
+        </Field.Field>
+      </Field.Label>
+      <Field.Error id="${errorId}" errors={$errors.${named_id}?.map((message) => ({ message }))} />
+    </div>
 `;
   }
 
