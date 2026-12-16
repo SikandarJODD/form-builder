@@ -955,26 +955,8 @@ ${hint}${feedback(name)}
 }
 
 // Generate JSON export
-export function generateJSON(fields: InputTypeV2[]): string {
-  const exportData = {
-    version: '2.0',
-    fields: fields.map(f => ({
-      id: f.id,
-      name: f.name,
-      type: f.type,
-      category: f.category,
-      named_id: f.named_id,
-      label: f.label,
-      placeholder: f.placeholder,
-      description: f.description,
-      required: f.required,
-      disabled: f.disabled,
-      position: f.position,
-      multiple: f.multiple,
-      options: f.options,
-    }))
-  };
-  return JSON.stringify(exportData, null, 2);
+export function generateJSON(rows: FieldRow[]): string {
+  return JSON.stringify(rows, null, 2);
 }
 
 // Get install command based on package manager
@@ -1154,7 +1136,7 @@ export function generateAllCode(
     schema: generateSchema(exportFields, schemaType, mode),
     client,
     server,
-    json: generateJSON(fields),
+    json: generateJSON(rows),
     install: generateInstallCommand(fields, schemaType, mode, packageManager),
     structure: generateFileStructure(mode),
   };
