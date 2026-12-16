@@ -618,51 +618,60 @@
                   </div>
                 {:else if field.type === "radio"}
                   {@const fieldId = field.id ?? ""}
-                  <div class="space-y-2">
-                    <Label>
-                      {field.label}
-                      {#if field.required}<span class="text-destructive">
-                          *
-                        </span>{/if}
-                    </Label>
+                  {@const groupId = `preview-radio-${fieldId}`}
+                  {@const options = getOptions(field)}
+                  {@const radioError = validationErrors[fieldId]}
+                  {#snippet radioOptions(shadcn: boolean)}
                     <RadioGroup.Root
                       disabled={field.disabled}
-                      value={fieldValues[fieldId] ?? (spa ? "" : field.options?.[0]?.value || "option1")}
+                      value={fieldValues[fieldId] ?? (shadcn ? "" : options[0]?.value ?? "")}
                       onValueChange={(value) => handleFieldChange(fieldId, value, field)}
+                      aria-labelledby={shadcn ? `${groupId}-legend` : undefined}
+                      aria-required={shadcn && field.required ? true : undefined}
+                      aria-invalid={shadcn && Boolean(radioError)}
+                      aria-describedby={shadcn ? [
+                        field.description && `${groupId}-description`,
+                        radioError && `${groupId}-error`,
+                      ].filter(Boolean).join(" ") || undefined : undefined}
                     >
-                      {#if field.options && field.options.length > 0}
-                        {#each field.options as option, index}
+                      {#each options as option, index (index)}
+                        {@const optionId = `${groupId}-${index}`}
+                        {#if shadcn}
+                          <Field.Field orientation="horizontal">
+                            <RadioGroup.Item value={option.value} id={optionId} />
+                            <Field.Label for={optionId} class="font-normal">{option.label}</Field.Label>
+                          </Field.Field>
+                        {:else}
                           <div class="flex items-center space-x-2">
-                            <RadioGroup.Item
-                              value={option.value}
-                              id={`${field.id}-${option.id}`}
-                            />
-                            <Label for={`${field.id}-${option.id}`}>
-                              {option.label}
-                            </Label>
+                            <RadioGroup.Item value={option.value} id={optionId} />
+                            <Label for={optionId}>{option.label}</Label>
                           </div>
-                        {/each}
-                      {:else}
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option1" id="r1" />
-                          <Label for="r1">Option 1</Label>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option2" id="r2" />
-                          <Label for="r2">Option 2</Label>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option3" id="r3" />
-                          <Label for="r3">Option 3</Label>
-                        </div>
-                      {/if}
+                        {/if}
+                      {/each}
                     </RadioGroup.Root>
-                    {#if field.description}
-                      <p class="text-xs text-muted-foreground">
-                        {field.description}
-                      </p>
-                    {/if}
-                  </div>
+                  {/snippet}
+                  {#if globalFormState.mode !== "remote"}
+                    <Field.Set class="w-full min-w-0 max-w-xs">
+                      <Field.Legend id={`${groupId}-legend`} variant="label">
+                        {field.label}
+                        {#if field.required}<span class="text-destructive" aria-hidden="true">*</span>{/if}
+                      </Field.Legend>
+                      {#if field.description}
+                        <Field.Description id={`${groupId}-description`}>{field.description}</Field.Description>
+                      {/if}
+                      {@render radioOptions(true)}
+                      {#if radioError}<Field.Error id={`${groupId}-error`}>{radioError}</Field.Error>{/if}
+                    </Field.Set>
+                  {:else}
+                    <div class="space-y-2">
+                      <Label>
+                        {field.label}
+                        {#if field.required}<span class="text-destructive">*</span>{/if}
+                      </Label>
+                      {@render radioOptions(false)}
+                      {#if field.description}<p class="text-xs text-muted-foreground">{field.description}</p>{/if}
+                    </div>
+                  {/if}
                 {:else if field.type === "date-picker"}
                   {@const fieldId = field.id ?? ""}
                   {@const triggerId = `preview-date-${fieldId}`}
@@ -858,7 +867,7 @@
                     {/if}
                   </div>
                 {/if}
-                {#if spa && field.id && validationErrors[field.id] && ['select', 'combobox', 'slider', 'radio', 'input-otp', 'phone', 'tags-input', 'file'].includes(field.type)}
+                {#if spa && field.id && validationErrors[field.id] && ['select', 'combobox', 'slider', 'input-otp', 'phone', 'tags-input', 'file'].includes(field.type)}
                   <p role="alert" class="mt-1 text-xs text-destructive">{validationErrors[field.id]}</p>
                 {/if}
               </div>

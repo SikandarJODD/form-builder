@@ -589,17 +589,24 @@ ${feedback()}
     const radioItemsCode = options.map((opt, index) =>
       `        <Field.Field orientation="horizontal">
           <RadioGroup.Item id="${named_id}-${index}" value="${escapeMarkup(opt.value)}" />
-          <Field.Label for="${named_id}-${index}">${escapeMarkup(opt.label)}</Field.Label>
+          <Field.Label for="${named_id}-${index}" class="font-normal">${escapeMarkup(opt.label)}</Field.Label>
         </Field.Field>`
     ).join('\n');
 
-    return `    <Field.Set>
-      <Field.Legend>${label}</Field.Legend>
-      <Field.Description>${description}</Field.Description>
-      <RadioGroup.Root name="${named_id}" bind:value={$formData.${named_id}}>
+    const descriptionId = description ? `${named_id}-description` : '';
+    const errorId = `${named_id}-error`;
+    return `    <Field.Set class="w-full min-w-0 max-w-xs">
+      <Field.Legend id="${named_id}-legend" variant="label">${label}</Field.Legend>${description ? `\n      <Field.Description id="${descriptionId}">${description}</Field.Description>` : ''}
+      <RadioGroup.Root
+        name="${named_id}"
+        bind:value={$formData.${named_id}}
+        aria-labelledby="${named_id}-legend"
+        aria-describedby={Boolean($errors.${named_id}?.length) ? "${descriptionId ? `${descriptionId} ` : ''}${errorId}" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}
+        ${invalid}${field.required ? '\n        aria-required="true"' : ''}${field.disabled ? '\n        disabled' : ''}
+      >
 ${radioItemsCode}
       </RadioGroup.Root>
-${feedback()}
+      <Field.Error id="${errorId}" errors={$errors.${named_id}?.map((message) => ({ message }))} />
     </Field.Set>
 `;
   }

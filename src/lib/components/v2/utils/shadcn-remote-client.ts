@@ -199,13 +199,13 @@ ${formatProps(props, 4)}
       const items = getOptions(field).map(({ value, label }, index) =>
         `    <Field.Field orientation="horizontal">
       <RadioGroup.Item id="${name}-${index}" value="${escapeMarkup(value)}" />
-      <Field.Label for="${name}-${index}">${escapeMarkup(label)}</Field.Label>
+      <Field.Label for="${name}-${index}" class="font-normal">${escapeMarkup(label)}</Field.Label>
     </Field.Field>`);
-      return `<Field.Set>
-${indent([`<Field.Legend>${label}</Field.Legend>`, description].filter(Boolean).join('\n'), 2)}
+      return `<Field.Set class="w-full min-w-0 max-w-xs">
+${indent([`<Field.Legend id="${name}-legend" variant="label">${label}</Field.Legend>`, description].filter(Boolean).join('\n'), 2)}
   <RadioGroup.Root
     ${inputName('text')}
-${formatProps([...(spa ? [] : [`value={${ref}.value() ?? ''}`, `onValueChange={(value) => ${ref}.set(value)}`]), ...props, required, disabled], 4)}
+${formatProps([...(spa ? [] : [`value={${ref}.value() ?? ''}`, `onValueChange={(value) => ${ref}.set(value)}`]), ...props, `aria-labelledby="${name}-legend"`, required, disabled], 4)}
   >
 ${items.join('\n')}
   </RadioGroup.Root>
