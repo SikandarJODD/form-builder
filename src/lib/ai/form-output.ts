@@ -20,16 +20,89 @@ const fieldSchema = z.object({
   max: z.number().nullish().describe("Maximum for a number or slider field."),
 });
 
-export const draftRows = z.array(z.object({
+const generatedRows = z.array(z.object({
   fields: z.array(fieldSchema).min(1).max(2),
 })).max(20);
 
+export const draftRows = z.array(z.object({
+  fields: z.array(z.object({
+    id: z.string(),
+    kind: z.string(),
+    name: z.string().optional(),
+    label: z.string().optional(),
+    description: z.string().optional(),
+    placeholder: z.string().optional(),
+    options: z.array(z.string()).optional(),
+    required: z.boolean().optional(),
+    multiple: z.boolean().optional(),
+    min: z.number().optional(),
+    max: z.number().optional(),
+  })),
+}));
+
+const contentEdit = z.object({
+  id: z.string().trim().min(1).describe("The exact id of a field in the current form."),
+  label: fieldSchema.shape.label.nullish(),
+  description: fieldSchema.shape.description,
+  placeholder: fieldSchema.shape.placeholder,
+  options: z.array(z.string().trim().min(1).max(80)).nullish()
+    .describe("Replacement choice labels in their current order. Keep the same number of choices."),
+});
+
 export const formOutput = z.object({
-  rows: draftRows.describe("Complete form layout. Empty if the request cannot produce a form."),
+  rows: generatedRows.describe("Complete layout for a new form or an explicitly requested structural change. Empty for copy edits."),
+  edits: z.array(contentEdit).nullish().describe("Copy edits for existing fields. Omit when returning rows."),
   message: z.string().trim().min(1).max(200).describe("One short sentence for the user."),
 });
 
-export type FormDraft = z.infer<typeof draftRows>;
+type GeneratedRows = z.infer<typeof generatedRows>;
+type ContentEdit = z.infer<typeof contentEdit>;
+
+// Request-local IDs also cover imported fields with missing or duplicate IDs.
+function draftFieldId(rowIndex: number, fieldIndex: number) {
+  return `field_${rowIndex + 1}_${fieldIndex + 1}`;
+}
+
+export function toFormDraft(rows: FieldRow[]): z.infer<typeof draftRows> {
+  return rows.map((row, rowIndex) => ({
+    fields: row.fields.map((field, fieldIndex) => ({
+      id: draftFieldId(rowIndex, fieldIndex),
+      kind: field.category === "display" ? field.type : field.category,
+      name: field.named_id,
+      label: field.label,
+      description: field.description,
+      placeholder: field.placeholder,
+      options: field.options?.length ? field.options.map((option) => option.label) : undefined,
+      required: field.required,
+      multiple: field.multiple,
+      min: field.min,
+      max: field.max,
+    })),
+  }));
+}
+
+export function applyContentEdits(rows: FieldRow[], edits: ContentEdit[]): FieldRow[] {
+  const editsById = new Map(edits.map((edit) => [edit.id, edit]));
+
+  return rows.map((row, rowIndex) => ({
+    ...row,
+    fields: row.fields.map((field, fieldIndex) => {
+      const edit = editsById.get(draftFieldId(rowIndex, fieldIndex));
+      if (!edit || field.type === "separator") return field;
+
+      const labels = edit.options;
+      return {
+        ...field,
+        label: edit.label ?? field.label,
+        description: edit.description ?? field.description,
+        placeholder: edit.placeholder ?? field.placeholder,
+        options: labels && field.options?.length === labels.length
+          ? field.options.map((option, index) => ({ ...option, label: labels[index] }))
+          : field.options,
+      };
+    }),
+  }));
+}
 
 function fieldSlug(value: string) {
   return value
@@ -41,7 +114,7 @@ function fieldSlug(value: string) {
     .replace(/^_|_$/g, "");
 }
 
-export function toBuilderRows(draft: FormDraft): FieldRow[] {
+export function toBuilderRows(draft: GeneratedRows): FieldRow[] {
   const usedNames = new Set<string>();
   return draft.map((row) => {
     const id = crypto.randomUUID();

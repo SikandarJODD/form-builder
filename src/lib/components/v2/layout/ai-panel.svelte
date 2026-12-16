@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { toBuilderRows, type FormDraft } from "#lib/ai/form-output.ts";
+  import {
+    applyContentEdits,
+    toBuilderRows,
+    toFormDraft,
+  } from "#lib/ai/form-output.ts";
   import { generateForm } from "#lib/ai/generate-form.remote.ts";
   import {
     decryptKey,
@@ -48,8 +52,8 @@
   //   { role: "user", text: "Can people bring a guest?" },
   //   { role: "assistant", text: "I added a checkbox for bringing a guest." },
   // ]);
-  let draft = $state.raw<FormDraft>([]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
+  const hasForm = $derived(formV2.rows.some((row) => row.fields.length > 0));
 
   async function useKey(event: SubmitEvent) {
     event.preventDefault();
@@ -125,6 +129,9 @@
       trackEvent("ai:prompt-sent", { prompt_topic: promptTopic(text) });
     }
     try {
+      const startingRows = JSON.stringify(formV2.rows);
+      const startingFormId = formV2.currentFormId;
+      const draft = toFormDraft(formV2.rows);
       const result = await generateForm({ apiKey, prompt: text, draft });
       if (!result.output) {
         requestError = {
@@ -134,16 +141,28 @@
         trackEvent("ai:generation-failed", { reason: result.reason });
         return;
       }
-      if (result.output.rows.length) {
-        const rows = toBuilderRows(result.output.rows);
+      const { edits, rows: generatedRows, message } = result.output;
+      if (edits?.length || generatedRows.length) {
+        if (
+          formV2.currentFormId !== startingFormId ||
+          JSON.stringify(formV2.rows) !== startingRows
+        ) {
+          requestError = {
+            message: "The form changed while AI was working. Retry to use the latest form.",
+            canRetry: true,
+          };
+          return;
+        }
+        const rows = edits?.length
+          ? applyContentEdits(formV2.rows, edits)
+          : toBuilderRows(generatedRows);
         formV2.rows = rows;
-        draft = result.output.rows;
         const fieldCount = rows
           .flatMap((row) => row.fields)
           .filter((field) => field.category !== "display").length;
         trackEvent("ai:generation-succeeded", { field_count: String(fieldCount) });
       }
-      messages.push({ text: result.output.message, role: "assistant" });
+      messages.push({ text: message, role: "assistant" });
       if (prompt.trim() === text) prompt = "";
     } catch {
       requestError = {
@@ -175,9 +194,11 @@
                 <Empty.Media variant="icon" class="mb-1">
                   <Sparkles aria-hidden="true" strokeWidth={1.5} />
                 </Empty.Media>
-                <Empty.Title class="text-sm">generate a form</Empty.Title>
+                <Empty.Title class="text-sm">
+                  {hasForm ? "edit your form" : "generate a form"}
+                </Empty.Title>
                 <Empty.Description class="text-xs">
-                  What should your form ask?
+                  {hasForm ? "What would you like to change?" : "What should your form ask?"}
                 </Empty.Description>
                 <Empty.Description class="text-xs">
                   Form generation is free with <code>openrouter/free</code>.
@@ -211,7 +232,9 @@
                 {#if pending}
                   <Trace.Line status="running" role="status">
                     <Trace.Icon><CoolSpinner /></Trace.Icon>
-                    <Trace.Title class="text-xs">generating form…</Trace.Title>
+                    <Trace.Title class="text-xs">
+                      {hasForm ? "updating form…" : "generating form…"}
+                    </Trace.Title>
                   </Trace.Line>
                 {:else if requestError}
                   <Trace.Line status="error" role="alert" class="items-start">
@@ -351,7 +374,9 @@
       {pending}
       disabled={!apiKey}
       placeholder={apiKey
-        ? "describe your form…"
+        ? hasForm
+          ? "describe what to change…"
+          : "describe your form…"
         : hasSavedKey
           ? "enter your passphrase first"
           : "add your api key first"}
