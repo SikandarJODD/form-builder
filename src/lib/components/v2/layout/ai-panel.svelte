@@ -10,9 +10,13 @@
     encryptKey,
     savedOpenRouterKey,
   } from "#lib/ai/key-storage.ts";
+  import { listModels } from "#lib/ai/models.remote.ts";
+  import { defaultModelId } from "#lib/ai/openrouter.ts";
+  import { Badge } from "#lib/components/spell/badge/index.js";
   import * as Bubble from "#lib/components/ui/bubble/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
+  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
   import * as Empty from "#lib/components/ui/empty/index.js";
   import { Input } from "#lib/components/ui/input/index.js";
   import * as Item from "#lib/components/ui/item/index.js";
@@ -20,6 +24,7 @@
   import * as MessageScroller from "#lib/components/ui/message-scroller/index.js";
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
   import * as Trace from "#lib/components/ui/trace/index.js";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import LayoutList from "@lucide/svelte/icons/layout-list";
   import Sparkles from "@lucide/svelte/icons/sparkles";
@@ -34,6 +39,19 @@
 
   let prompt = $state("");
   let pending = $state(false);
+  let modelId = $state(defaultModelId);
+  let models = $state<Awaited<ReturnType<typeof listModels>>>([]);
+  let modelsPending = $state(false);
+  let modelsFailed = $state(false);
+  const defaultModelName = "OpenRouter Free";
+  const modelName = $derived(
+    models.find((model) => model.id === modelId)?.name ?? defaultModelName,
+  );
+  const price = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 6,
+  });
   let requestError = $state<{ message: string; canRetry: boolean } | null>(
     null,
   );
@@ -54,6 +72,23 @@
   // ]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
   const hasForm = $derived(formV2.rows.some((row) => row.fields.length > 0));
+
+  async function loadModels(open: boolean) {
+    if (!open || modelsPending || models.length > 0) return;
+    const retry = modelsFailed;
+    modelsPending = true;
+    modelsFailed = false;
+    try {
+      const catalog = listModels();
+      if (retry) await catalog.refresh();
+      models = await catalog;
+    } catch {
+      modelId = defaultModelId;
+      modelsFailed = true;
+    } finally {
+      modelsPending = false;
+    }
+  }
 
   async function useKey(event: SubmitEvent) {
     event.preventDefault();
@@ -132,7 +167,7 @@
       const startingRows = JSON.stringify(formV2.rows);
       const startingFormId = formV2.currentFormId;
       const draft = toFormDraft(formV2.rows);
-      const result = await generateForm({ apiKey, prompt: text, draft });
+      const result = await generateForm({ apiKey, prompt: text, draft, modelId });
       if (!result.output) {
         requestError = {
           message: result.error,
@@ -199,9 +234,6 @@
                 </Empty.Title>
                 <Empty.Description class="text-xs">
                   {hasForm ? "What would you like to change?" : "What should your form ask?"}
-                </Empty.Description>
-                <Empty.Description class="text-xs">
-                  Form generation is free with <code>openrouter/free</code>.
                 </Empty.Description>
               </Empty.Header>
             </Empty.Root>
@@ -275,7 +307,7 @@
         <Item.Title class="text-xs">Openrouter API Key</Item.Title>
         {#if apiKey}
           <Item.Description class="text-xs">
-            ready · openrouter/free
+            ready
           </Item.Description>
         {/if}
       </Item.Content>
@@ -381,6 +413,87 @@
           ? "enter your passphrase first"
           : "add your api key first"}
       onSend={send}
-    />
+    >
+      {#snippet actions()}
+        <DropdownMenu.Root onOpenChange={loadModels}>
+          <DropdownMenu.Trigger
+            type="button"
+            disabled={pending}
+            aria-label={`Model: ${modelName}`}
+            class={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              class: "max-w-full gap-1.5 rounded-full px-2 text-xs",
+            })}
+          >
+            <span class="truncate">{modelName}</span>
+            <ChevronDown class="size-3.5" aria-hidden="true" />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content
+            align="start"
+            side="top"
+            aria-label="Generation model"
+            class="no-scrollbar scroll-fade max-h-[min(16rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] scrollbar-none [--scroll-fade-size:0.5rem]"
+          >
+            {#if modelsPending}
+              <p role="status" class="px-2 py-1 text-xs text-muted-foreground">
+                Loading models…
+              </p>
+            {:else if models.length}
+              <p class="px-2 py-1 text-xs text-muted-foreground">
+                USD per million tokens
+              </p>
+            {/if}
+            <DropdownMenu.RadioGroup bind:value={modelId}>
+              <DropdownMenu.RadioItem
+                value={defaultModelId}
+                closeOnSelect
+                class="justify-between py-1 text-xs"
+              >
+                {defaultModelName}
+                <Badge
+                  variant="emerald"
+                  class="shrink-0 rounded-full py-0.5 font-mono text-[10px]"
+                  aria-hidden="true"
+                >
+                  Free
+                </Badge>
+              </DropdownMenu.RadioItem>
+              {#if models.length}
+                <DropdownMenu.Separator class="my-0.5" />
+              {/if}
+              {#each models as model (model.id)}
+                {@const isFree = model.inputPrice === 0 && model.outputPrice === 0}
+                <DropdownMenu.RadioItem
+                  value={model.id}
+                  textValue={model.name}
+                  closeOnSelect
+                  class="min-h-8 justify-between gap-2 py-1 text-xs leading-tight"
+                >
+                  <span class="min-w-0">
+                    <span class="block">{model.name}</span>
+                    <span class="block text-[11px] text-muted-foreground">{model.provider}</span>
+                  </span>
+                  {#if isFree}
+                    <Badge variant="emerald" class="shrink-0 rounded-full py-0.5 font-mono text-[10px]">
+                      Free
+                    </Badge>
+                  {:else}
+                    <span class="max-w-[50%] shrink-0 text-right font-mono text-[11px] text-muted-foreground">
+                      {price.format(model.inputPrice)} in / {price.format(model.outputPrice)} out
+                    </span>
+                  {/if}
+                </DropdownMenu.RadioItem>
+              {/each}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      {/snippet}
+    </PromptInput>
+    {#if modelsFailed}
+      <p role="alert" class="px-2 text-xs text-destructive">
+        Couldn’t load models. Using OpenRouter Free.
+      </p>
+    {/if}
   </div>
 </section>

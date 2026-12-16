@@ -15,10 +15,11 @@ export const generateForm = command(
     apiKey: z.string().trim().min(1).max(256),
     prompt: z.string().trim().min(1).max(2000),
     draft: draftRows,
+    modelId: z.string().max(256).regex(/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/i).optional(),
   }),
-  async ({ apiKey, prompt, draft }) => {
+  async ({ apiKey, prompt, draft, modelId }) => {
     const abortSignal = AbortSignal.timeout(45_000);
-    const model = openRouterModel(apiKey);
+    const model = openRouterModel(apiKey, modelId);
 
     for (let attempt = 0; attempt < 2; attempt++) {
       let streamError: unknown;
@@ -58,8 +59,11 @@ export const generateForm = command(
           if (error.statusCode === 401 || error.statusCode === 403) {
             return { error: "OpenRouter rejected this key. Check it or use a different key.", reason: "invalid_key", canRetry: false };
           }
+          if (error.statusCode === 402) {
+            return { error: "Insufficient OpenRouter credits. Choose a free model or add credits.", reason: "insufficient_credits" };
+          }
           if (error.statusCode === 429) {
-            return { error: "OpenRouter’s free models are rate-limited. Try again shortly.", reason: "rate_limit" };
+            return { error: "The selected model is rate-limited. Try again shortly.", reason: "rate_limit" };
           }
         }
         if (NoObjectGeneratedError.isInstance(error) && error.finishReason === "length") {
@@ -67,7 +71,7 @@ export const generateForm = command(
         }
         if (NoObjectGeneratedError.isInstance(error) || NoOutputGeneratedError.isInstance(error)) {
           if (attempt === 0) continue;
-          return { error: "The free model couldn’t return a valid form after retrying. Try again.", reason: "invalid_output" };
+          return { error: "The model couldn’t return a valid form after retrying. Try again.", reason: "invalid_output" };
         }
         break;
       }
