@@ -90,13 +90,22 @@
     }
   }
 
-  async function useKey(event: SubmitEvent) {
+  function handleKeyFieldKeydown(event: KeyboardEvent) {
+    if (event.key !== "Enter" || event.isComposing) return;
     event.preventDefault();
+    void useKey();
+  }
+
+  async function useKey() {
     if (keyPending) return;
     const saved = savedOpenRouterKey.current;
     const enteredKey = keyInput.trim();
     if (!passphrase.trim() || (!saved && !enteredKey)) {
       keyError = "enter your key and a passphrase";
+      return;
+    }
+    if (!saved && passphrase.length < 12) {
+      keyError = "use at least 12 characters for your passphrase";
       return;
     }
 
@@ -324,18 +333,20 @@
           </Button>
         </Item.Actions>
       {:else}
-        <form class="grid w-full gap-2" onsubmit={useKey}>
+        <fieldset class="grid min-w-0 w-full gap-2" aria-label="OpenRouter key storage">
           {#if !hasSavedKey}
             <Input
               type="password"
               aria-label="openrouter api key"
               placeholder="paste api key"
+              autocomplete="off"
               data-1p-ignore
               spellcheck={false}
               maxlength={256}
               required
               disabled={keyPending}
               bind:value={keyInput}
+              onkeydown={handleKeyFieldKeydown}
               class="h-8 pointer-coarse:text-base"
             />
           {/if}
@@ -346,12 +357,14 @@
               : "encryption passphrase"}
             aria-invalid={keyError ? true : undefined}
             placeholder={hasSavedKey ? "passphrase" : "create a passphrase"}
-            autocomplete={hasSavedKey ? "current-password" : "new-password"}
+            autocomplete="off"
+            data-1p-ignore
             minlength={hasSavedKey ? undefined : 12}
             maxlength={256}
             required
             disabled={keyPending}
             bind:value={passphrase}
+            onkeydown={handleKeyFieldKeydown}
             class="h-8 pointer-coarse:text-base"
           />
           {#if keyError}
@@ -363,11 +376,12 @@
           {/if}
           <div class="flex flex-wrap items-center gap-1">
             <Button
-              type="submit"
+              type="button"
               size="sm"
               variant="default"
               class="rounded-full"
               disabled={keyPending}
+              onclick={useKey}
             >
               {keyPending
                 ? "working…"
@@ -397,7 +411,7 @@
               </Button>
             {/if}
           </div>
-        </form>
+        </fieldset>
       {/if}
     </Item.Root>
 
@@ -433,7 +447,7 @@
             align="start"
             side="top"
             aria-label="Generation model"
-            class="no-scrollbar scroll-fade max-h-[min(16rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] scrollbar-none [--scroll-fade-size:0.5rem]"
+            class="no-scrollbar scroll-fade max-h-[min(16rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-none scrollbar-none [--scroll-fade-size:0.5rem]"
           >
             {#if modelsPending}
               <p role="status" class="px-2 py-1 text-xs text-muted-foreground">
@@ -444,11 +458,11 @@
                 USD per million tokens
               </p>
             {/if}
-            <DropdownMenu.RadioGroup bind:value={modelId}>
+            <DropdownMenu.RadioGroup bind:value={modelId} class="space-y-0.5">
               <DropdownMenu.RadioItem
                 value={defaultModelId}
                 closeOnSelect
-                class="justify-between py-1 text-xs"
+                class="justify-between rounded-md py-1.5 text-xs"
               >
                 {defaultModelName}
                 <Badge
@@ -468,7 +482,7 @@
                   value={model.id}
                   textValue={model.name}
                   closeOnSelect
-                  class="min-h-8 justify-between gap-2 py-1 text-xs leading-tight"
+                  class="min-h-8 justify-between gap-3 rounded-md py-1.5 text-xs leading-tight"
                 >
                   <span class="min-w-0">
                     <span class="block">{model.name}</span>
