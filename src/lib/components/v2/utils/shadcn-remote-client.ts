@@ -153,17 +153,17 @@ ${indent([heading, control, description, error(name)].filter(Boolean).join('\n')
       const control = `<${component}
   ${inputName('checkbox')}
   value="on"
-${formatProps([spa ? '' : `checked={${ref}.value() ?? false}`, ...props, checkbox ? `aria-labelledby="${name}-title"` : '', required, disabled])}
+${formatProps([spa ? '' : `checked={${ref}.value() ?? false}`, ...props, `aria-labelledby="${name}-title"`, required, disabled])}
 />`;
-      if (!checkbox) return wrap(control);
+      const content = `<Field.Content>
+  <Field.Title id="${name}-title">${label}</Field.Title>${description ? `\n  ${description}` : ''}
+</Field.Content>`;
+      const children = checkbox ? [control, content] : [content, control];
 
       return `<div class="space-y-1.5">
   <Field.Label for="${name}">
     <Field.Field orientation="horizontal" data-invalid={${hasError(name)} || undefined}${disabled ? ' data-disabled="true"' : ''}>
-${indent(control, 6)}
-      <Field.Content>
-        <Field.Title id="${name}-title">${label}</Field.Title>${description ? `\n${indent(description, 8)}` : ''}
-      </Field.Content>
+${indent(children.join('\n'), 6)}
     </Field.Field>
   </Field.Label>
 ${indent(error(name), 2)}

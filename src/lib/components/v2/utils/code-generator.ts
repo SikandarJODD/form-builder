@@ -528,43 +528,28 @@ ${feedback()}
 `;
   }
 
-  // Switch
-  if (type === 'boolean' && category === 'switch') {
-    return `    <Field.Field orientation="horizontal">
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-      <Switch
-        id="${named_id}"
-        name="${named_id}"
-        bind:checked={$formData.${named_id}}
-        ${invalid}
-      />
-${feedback()}
-    </Field.Field>
-`;
-  }
-
-  // Checkbox
-  if (type === 'boolean' && category === 'checkbox') {
+  if (type === 'boolean' && (category === 'switch' || category === 'checkbox')) {
+    const component = category === 'switch' ? 'Switch' : 'Checkbox';
     const hasError = `Boolean($errors.${named_id}?.length)`;
     const descriptionId = description ? `${named_id}-description` : '';
     const errorId = `${named_id}-error`;
-    return `    <div class="space-y-1.5">
-      <Field.Label for="${named_id}">
-        <Field.Field orientation="horizontal" data-invalid={${hasError} || undefined}${field.disabled ? ' data-disabled="true"' : ''}>
-          <Checkbox
+    const control = `          <${component}
             id="${named_id}"
             name="${named_id}"
             bind:checked={$formData.${named_id}}
             ${invalid}
             aria-labelledby="${named_id}-title"
             aria-describedby={${hasError} ? "${descriptionId ? `${descriptionId} ` : ''}${errorId}" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}${field.disabled ? '\n            disabled' : ''}
-          />
-          <Field.Content>
+          />`;
+    const content = `          <Field.Content>
             <Field.Title id="${named_id}-title">${label}</Field.Title>${description ? `\n            <Field.Description id="${descriptionId}">${description}</Field.Description>` : ''}
-          </Field.Content>
+          </Field.Content>`;
+    const children = category === 'switch' ? [content, control] : [control, content];
+
+    return `    <div class="space-y-1.5">
+      <Field.Label for="${named_id}">
+        <Field.Field orientation="horizontal" data-invalid={${hasError} || undefined}${field.disabled ? ' data-disabled="true"' : ''}>
+${children.join('\n')}
         </Field.Field>
       </Field.Label>
       <Field.Error id="${errorId}" errors={$errors.${named_id}?.map((message) => ({ message }))} />

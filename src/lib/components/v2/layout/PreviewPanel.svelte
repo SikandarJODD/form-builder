@@ -371,67 +371,73 @@
                       </p>
                     {/if}
                   </div>
+                {:else if globalFormState.mode !== "remote" && (field.category === "checkbox" || field.category === "switch")}
+                  {@const isSwitch = field.category === "switch"}
+                  {@const Control = isSwitch ? Switch : Checkbox}
+                  {@const controlId = `preview-${field.category}-${field.id}`}
+                  {@const controlError = field.id ? validationErrors[field.id] : undefined}
+                  {#snippet toggle()}
+                    <Control
+                      id={controlId}
+                      name={field.named_id}
+                      disabled={field.disabled}
+                      checked={field.id ? fieldValues[field.id] || false : false}
+                      onCheckedChange={(checked) =>
+                        field.id && handleFieldChange(field.id, checked, field)}
+                      aria-invalid={Boolean(controlError)}
+                      aria-labelledby={`${controlId}-title`}
+                      aria-describedby={[
+                        field.description && `${controlId}-description`,
+                        controlError && `${controlId}-error`,
+                      ].filter(Boolean).join(" ") || undefined}
+                    />
+                  {/snippet}
+                  <div class="space-y-1.5">
+                    <Field.Label for={controlId}>
+                      <Field.Field
+                        orientation="horizontal"
+                        data-disabled={field.disabled || undefined}
+                        data-invalid={Boolean(controlError) || undefined}
+                      >
+                        {#if !isSwitch}{@render toggle()}{/if}
+                        <Field.Content>
+                          <Field.Title id={`${controlId}-title`}>{field.label}</Field.Title>
+                          {#if field.description}
+                            <Field.Description id={`${controlId}-description`}>
+                              {field.description}
+                            </Field.Description>
+                          {/if}
+                        </Field.Content>
+                        {#if isSwitch}{@render toggle()}{/if}
+                      </Field.Field>
+                    </Field.Label>
+                    {#if controlError}
+                      <Field.Error id={`${controlId}-error`}>{controlError}</Field.Error>
+                    {/if}
+                  </div>
                 {:else if field.category === "checkbox"}
                   {@const checkboxId = `preview-checkbox-${field.id}`}
                   {@const checkboxError = field.id ? validationErrors[field.id] : undefined}
-                  {#if globalFormState.mode !== "remote"}
-                    <div class="space-y-1.5">
-                      <Field.Label for={checkboxId}>
-                        <Field.Field
-                          orientation="horizontal"
-                          data-disabled={field.disabled || undefined}
-                          data-invalid={Boolean(checkboxError) || undefined}
-                        >
-                          <Checkbox
-                            id={checkboxId}
-                            name={field.named_id}
-                            disabled={field.disabled}
-                            checked={field.id ? fieldValues[field.id] || false : false}
-                            onCheckedChange={(checked) =>
-                              field.id && handleFieldChange(field.id, checked, field)}
-                            aria-invalid={Boolean(checkboxError)}
-                            aria-labelledby={`${checkboxId}-title`}
-                            aria-describedby={[
-                              field.description && `${checkboxId}-description`,
-                              checkboxError && `${checkboxId}-error`,
-                            ].filter(Boolean).join(" ") || undefined}
-                          />
-                          <Field.Content>
-                            <Field.Title id={`${checkboxId}-title`}>{field.label}</Field.Title>
-                            {#if field.description}
-                              <Field.Description id={`${checkboxId}-description`}>
-                                {field.description}
-                              </Field.Description>
-                            {/if}
-                          </Field.Content>
-                        </Field.Field>
-                      </Field.Label>
+                  <div class="flex items-start gap-2 p-4 border rounded-lg">
+                    <Checkbox
+                      id={checkboxId}
+                      disabled={field.disabled}
+                      checked={field.id ? fieldValues[field.id] || false : false}
+                      onCheckedChange={(checked) =>
+                        field.id && handleFieldChange(field.id, checked, field)}
+                    />
+                    <div class="flex-1">
+                      <Label for={checkboxId}>{field.label}</Label>
                       {#if checkboxError}
-                        <Field.Error id={`${checkboxId}-error`}>{checkboxError}</Field.Error>
+                        <p class="text-xs text-destructive flex items-center gap-1 mt-1">
+                          <AlertCircle class="h-3 w-3" />
+                          {checkboxError}
+                        </p>
+                      {:else if field.description}
+                        <p class="text-xs text-muted-foreground">{field.description}</p>
                       {/if}
                     </div>
-                  {:else}
-                    <div class="flex items-start gap-2 p-4 border rounded-lg">
-                      <Checkbox
-                        id={checkboxId}
-                        disabled={field.disabled}
-                        checked={field.id ? fieldValues[field.id] || false : false}
-                        onCheckedChange={(checked) =>
-                          field.id && handleFieldChange(field.id, checked, field)}
-                      />
-                      <div class="flex-1">
-                        <Label for={checkboxId}>{field.label}</Label>
-                        {#if checkboxError}
-                          <p class="text-xs text-destructive flex items-center gap-1 mt-1">
-                            <AlertCircle class="h-3 w-3" />
-                            {checkboxError}
-                          </p>
-                        {:else if field.description}
-                          <p class="text-xs text-muted-foreground">{field.description}</p>
-                        {/if}
-                      </div>
-                    </div>
-                  {/if}
+                  </div>
                 {:else if field.category === "switch"}
                   <div
                     class="flex items-center justify-between p-4 border rounded-lg"
