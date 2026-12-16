@@ -274,6 +274,13 @@
         >
           Plain SvelteKit
         </Tabs.Trigger>
+        <Tabs.Trigger
+          value="shadcn-spa"
+          data-s-event="format:shadcn-spa"
+          class="rounded-full text-xs cursor-pointer"
+        >
+          Shadcn + SPA
+        </Tabs.Trigger>
       </Tabs.List>
     </Tabs.Root>
   </div>

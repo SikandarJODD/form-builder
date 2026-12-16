@@ -1,14 +1,22 @@
 <script lang="ts">
-  import { toBuilderRows, type FormDraft } from "#lib/ai/form-output.ts";
+  import {
+    applyContentEdits,
+    toBuilderRows,
+    toFormDraft,
+  } from "#lib/ai/form-output.ts";
   import { generateForm } from "#lib/ai/generate-form.remote.ts";
   import {
     decryptKey,
     encryptKey,
     savedOpenRouterKey,
   } from "#lib/ai/key-storage.ts";
+  import { listModels } from "#lib/ai/models.remote.ts";
+  import { defaultModelId } from "#lib/ai/openrouter.ts";
+  import { Badge } from "#lib/components/spell/badge/index.js";
   import * as Bubble from "#lib/components/ui/bubble/index.js";
-  import { Button } from "#lib/components/ui/button/index.js";
+  import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
+  import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
   import * as Empty from "#lib/components/ui/empty/index.js";
   import { Input } from "#lib/components/ui/input/index.js";
   import * as Item from "#lib/components/ui/item/index.js";
@@ -16,6 +24,7 @@
   import * as MessageScroller from "#lib/components/ui/message-scroller/index.js";
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
   import * as Trace from "#lib/components/ui/trace/index.js";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import LayoutList from "@lucide/svelte/icons/layout-list";
   import Sparkles from "@lucide/svelte/icons/sparkles";
@@ -30,6 +39,19 @@
 
   let prompt = $state("");
   let pending = $state(false);
+  let modelId = $state(defaultModelId);
+  let models = $state<Awaited<ReturnType<typeof listModels>>>([]);
+  let modelsPending = $state(false);
+  let modelsFailed = $state(false);
+  const defaultModelName = "OpenRouter Free";
+  const modelName = $derived(
+    models.find((model) => model.id === modelId)?.name ?? defaultModelName,
+  );
+  const price = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 6,
+  });
   let requestError = $state<{ message: string; canRetry: boolean } | null>(
     null,
   );
@@ -48,16 +70,42 @@
   //   { role: "user", text: "Can people bring a guest?" },
   //   { role: "assistant", text: "I added a checkbox for bringing a guest." },
   // ]);
-  let draft = $state.raw<FormDraft>([]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
+  const hasForm = $derived(formV2.rows.some((row) => row.fields.length > 0));
 
-  async function useKey(event: SubmitEvent) {
+  async function loadModels(open: boolean) {
+    if (!open || modelsPending || models.length > 0) return;
+    const retry = modelsFailed;
+    modelsPending = true;
+    modelsFailed = false;
+    try {
+      const catalog = listModels();
+      if (retry) await catalog.refresh();
+      models = await catalog;
+    } catch {
+      modelId = defaultModelId;
+      modelsFailed = true;
+    } finally {
+      modelsPending = false;
+    }
+  }
+
+  function handleKeyFieldKeydown(event: KeyboardEvent) {
+    if (event.key !== "Enter" || event.isComposing) return;
     event.preventDefault();
+    void useKey();
+  }
+
+  async function useKey() {
     if (keyPending) return;
     const saved = savedOpenRouterKey.current;
     const enteredKey = keyInput.trim();
     if (!passphrase.trim() || (!saved && !enteredKey)) {
       keyError = "enter your key and a passphrase";
+      return;
+    }
+    if (!saved && passphrase.length < 12) {
+      keyError = "use at least 12 characters for your passphrase";
       return;
     }
 
@@ -125,7 +173,10 @@
       trackEvent("ai:prompt-sent", { prompt_topic: promptTopic(text) });
     }
     try {
-      const result = await generateForm({ apiKey, prompt: text, draft });
+      const startingRows = JSON.stringify(formV2.rows);
+      const startingFormId = formV2.currentFormId;
+      const draft = toFormDraft(formV2.rows);
+      const result = await generateForm({ apiKey, prompt: text, draft, modelId });
       if (!result.output) {
         requestError = {
           message: result.error,
@@ -134,16 +185,28 @@
         trackEvent("ai:generation-failed", { reason: result.reason });
         return;
       }
-      if (result.output.rows.length) {
-        const rows = toBuilderRows(result.output.rows);
+      const { edits, rows: generatedRows, message } = result.output;
+      if (edits?.length || generatedRows.length) {
+        if (
+          formV2.currentFormId !== startingFormId ||
+          JSON.stringify(formV2.rows) !== startingRows
+        ) {
+          requestError = {
+            message: "The form changed while AI was working. Retry to use the latest form.",
+            canRetry: true,
+          };
+          return;
+        }
+        const rows = edits?.length
+          ? applyContentEdits(formV2.rows, edits)
+          : toBuilderRows(generatedRows);
         formV2.rows = rows;
-        draft = result.output.rows;
         const fieldCount = rows
           .flatMap((row) => row.fields)
           .filter((field) => field.category !== "display").length;
         trackEvent("ai:generation-succeeded", { field_count: String(fieldCount) });
       }
-      messages.push({ text: result.output.message, role: "assistant" });
+      messages.push({ text: message, role: "assistant" });
       if (prompt.trim() === text) prompt = "";
     } catch {
       requestError = {
@@ -175,12 +238,11 @@
                 <Empty.Media variant="icon" class="mb-1">
                   <Sparkles aria-hidden="true" strokeWidth={1.5} />
                 </Empty.Media>
-                <Empty.Title class="text-sm">generate a form</Empty.Title>
+                <Empty.Title class="text-sm">
+                  {hasForm ? "edit your form" : "generate a form"}
+                </Empty.Title>
                 <Empty.Description class="text-xs">
-                  What should your form ask?
-                </Empty.Description>
-                <Empty.Description class="text-xs">
-                  Form generation is free with <code>openrouter/free</code>.
+                  {hasForm ? "What would you like to change?" : "What should your form ask?"}
                 </Empty.Description>
               </Empty.Header>
             </Empty.Root>
@@ -211,7 +273,9 @@
                 {#if pending}
                   <Trace.Line status="running" role="status">
                     <Trace.Icon><CoolSpinner /></Trace.Icon>
-                    <Trace.Title class="text-xs">generating form…</Trace.Title>
+                    <Trace.Title class="text-xs">
+                      {hasForm ? "updating form…" : "generating form…"}
+                    </Trace.Title>
                   </Trace.Line>
                 {:else if requestError}
                   <Trace.Line status="error" role="alert" class="items-start">
@@ -252,7 +316,7 @@
         <Item.Title class="text-xs">Openrouter API Key</Item.Title>
         {#if apiKey}
           <Item.Description class="text-xs">
-            ready · openrouter/free
+            ready
           </Item.Description>
         {/if}
       </Item.Content>
@@ -269,18 +333,20 @@
           </Button>
         </Item.Actions>
       {:else}
-        <form class="grid w-full gap-2" onsubmit={useKey}>
+        <fieldset class="grid min-w-0 w-full gap-2" aria-label="OpenRouter key storage">
           {#if !hasSavedKey}
             <Input
               type="password"
               aria-label="openrouter api key"
               placeholder="paste api key"
+              autocomplete="off"
               data-1p-ignore
               spellcheck={false}
               maxlength={256}
               required
               disabled={keyPending}
               bind:value={keyInput}
+              onkeydown={handleKeyFieldKeydown}
               class="h-8 pointer-coarse:text-base"
             />
           {/if}
@@ -291,12 +357,14 @@
               : "encryption passphrase"}
             aria-invalid={keyError ? true : undefined}
             placeholder={hasSavedKey ? "passphrase" : "create a passphrase"}
-            autocomplete={hasSavedKey ? "current-password" : "new-password"}
+            autocomplete="off"
+            data-1p-ignore
             minlength={hasSavedKey ? undefined : 12}
             maxlength={256}
             required
             disabled={keyPending}
             bind:value={passphrase}
+            onkeydown={handleKeyFieldKeydown}
             class="h-8 pointer-coarse:text-base"
           />
           {#if keyError}
@@ -308,11 +376,12 @@
           {/if}
           <div class="flex flex-wrap items-center gap-1">
             <Button
-              type="submit"
+              type="button"
               size="sm"
               variant="default"
               class="rounded-full"
               disabled={keyPending}
+              onclick={useKey}
             >
               {keyPending
                 ? "working…"
@@ -342,7 +411,7 @@
               </Button>
             {/if}
           </div>
-        </form>
+        </fieldset>
       {/if}
     </Item.Root>
 
@@ -351,11 +420,94 @@
       {pending}
       disabled={!apiKey}
       placeholder={apiKey
-        ? "describe your form…"
+        ? hasForm
+          ? "describe what to change…"
+          : "describe your form…"
         : hasSavedKey
           ? "enter your passphrase first"
           : "add your api key first"}
       onSend={send}
-    />
+    >
+      {#snippet actions()}
+        <DropdownMenu.Root onOpenChange={loadModels}>
+          <DropdownMenu.Trigger
+            type="button"
+            disabled={pending}
+            aria-label={`Model: ${modelName}`}
+            class={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              class: "max-w-full gap-1.5 rounded-full px-2 text-xs",
+            })}
+          >
+            <span class="truncate">{modelName}</span>
+            <ChevronDown class="size-3.5" aria-hidden="true" />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content
+            align="start"
+            side="top"
+            aria-label="Generation model"
+            class="no-scrollbar scroll-fade max-h-[min(16rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-none scrollbar-none [--scroll-fade-size:0.5rem]"
+          >
+            {#if modelsPending}
+              <p role="status" class="px-2 py-1 text-xs text-muted-foreground">
+                Loading models…
+              </p>
+            {:else if models.length}
+              <p class="px-2 py-1 text-xs text-muted-foreground">
+                USD per million tokens
+              </p>
+            {/if}
+            <DropdownMenu.RadioGroup bind:value={modelId} class="space-y-0.5">
+              <DropdownMenu.RadioItem
+                value={defaultModelId}
+                closeOnSelect
+                class="justify-between rounded-md py-1.5 text-xs"
+              >
+                {defaultModelName}
+                <Badge
+                  variant="emerald"
+                  class="shrink-0 rounded-full py-0.5 font-mono text-[10px]"
+                  aria-hidden="true"
+                >
+                  Free
+                </Badge>
+              </DropdownMenu.RadioItem>
+              {#if models.length}
+                <DropdownMenu.Separator class="my-0.5" />
+              {/if}
+              {#each models as model (model.id)}
+                {@const isFree = model.inputPrice === 0 && model.outputPrice === 0}
+                <DropdownMenu.RadioItem
+                  value={model.id}
+                  textValue={model.name}
+                  closeOnSelect
+                  class="min-h-8 justify-between gap-3 rounded-md py-1.5 text-xs leading-tight"
+                >
+                  <span class="min-w-0">
+                    <span class="block">{model.name}</span>
+                    <span class="block text-[11px] text-muted-foreground">{model.provider}</span>
+                  </span>
+                  {#if isFree}
+                    <Badge variant="emerald" class="shrink-0 rounded-full py-0.5 font-mono text-[10px]">
+                      Free
+                    </Badge>
+                  {:else}
+                    <span class="max-w-[50%] shrink-0 text-right font-mono text-[11px] text-muted-foreground">
+                      {price.format(model.inputPrice)} in / {price.format(model.outputPrice)} out
+                    </span>
+                  {/if}
+                </DropdownMenu.RadioItem>
+              {/each}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      {/snippet}
+    </PromptInput>
+    {#if modelsFailed}
+      <p role="alert" class="px-2 text-xs text-destructive">
+        Couldn’t load models. Using OpenRouter Free.
+      </p>
+    {/if}
   </div>
 </section>

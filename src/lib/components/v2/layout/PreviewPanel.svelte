@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { formV2 } from "../state/form-v2.svelte";
+  import { formV2, type InputTypeV2 } from "../state/form-v2.svelte";
+  import { globalFormState } from "../state/global-state.svelte";
+  import { getOptions } from "../utils/field-code-utils.ts";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
   import Button from "#lib/components/ui/button/button.svelte";
   import Input from "#lib/components/ui/input/input.svelte";
   import Label from "#lib/components/ui/label/label.svelte";
+  import * as Field from "#lib/components/ui/field/index.ts";
   import Textarea from "#lib/components/ui/textarea/textarea.svelte";
   import Checkbox from "#lib/components/ui/checkbox/checkbox.svelte";
   import Switch from "#lib/components/ui/switch/switch.svelte";
@@ -13,11 +16,9 @@
   import Slider from "#lib/components/ui/slider/slider.svelte";
   import Eye from "@lucide/svelte/icons/eye";
   import Trash2 from "@lucide/svelte/icons/trash-2";
-  import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
   import AlertCircle from "@lucide/svelte/icons/alert-circle";
   import { toast } from "svelte-sonner";
-  import { cn } from "#lib/utils.ts";
   // New component imports
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
@@ -35,13 +36,14 @@
   let validationErrors: Record<string, string> = $state({});
   let fieldValues: Record<string, any> = $state({});
   let showValidation = $state(false);
+  let demoSuccess = $state(false);
+  const spa = $derived(globalFormState.mode === "shadcn-spa");
 
   // State for file uploads in preview (keyed by field id)
   let uploadedFiles: Record<string, File[]> = $state({});
 
   // State for combobox (keyed by field id)
   let comboboxOpen: Record<string, boolean> = $state({});
-  let comboboxValues: Record<string, string> = $state({});
 
   // Sample options for combobox preview
   const comboboxOptions = [
@@ -54,7 +56,14 @@
 
   // Validate a field
   function validateField(field: any) {
-    const value = fieldValues[field.id];
+    const value = field.type === "file"
+      ? uploadedFiles[field.id]
+      : fieldValues[field.id] ?? (spa && field.type === "slider" ? field.min ?? 0 : undefined);
+
+    if (spa && field.disabled) {
+      delete validationErrors[field.id];
+      return true;
+    }
 
     // Required validation
     if (field.required) {
@@ -64,13 +73,13 @@
 
       if (isBooleanField) {
         // For boolean fields, only undefined/null means not set
-        if (value === undefined || value === null) {
+        if (spa ? value !== true : value === undefined || value === null) {
           validationErrors[field.id] = `${field.label} is required`;
           return false;
         }
       } else {
         // For other fields, check for empty values
-        if (value === undefined || value === null || value === "") {
+        if (value === undefined || value === null || value === "" || (spa && Array.isArray(value) && value.length === 0)) {
           validationErrors[field.id] = `${field.label} is required`;
           return false;
         }
@@ -103,11 +112,16 @@
     }
 
     // Password validation (basic)
-    if (field.type === "password" && value && field.required) {
+    if (!spa && field.type === "password" && value && field.required) {
       if (value.length < 8) {
         validationErrors[field.id] = "Password must be at least 8 characters";
         return false;
       }
+    }
+
+    if (spa && field.type === "input-otp" && value && !/^\d{6}$/.test(value)) {
+      validationErrors[field.id] = "OTP must be 6 digits.";
+      return false;
     }
 
     // Clear error if valid
@@ -117,6 +131,7 @@
 
   // Handle field value change
   function handleFieldChange(fieldId: string, value: any, field: any) {
+    demoSuccess = false;
     fieldValues[fieldId] = value;
     if (showValidation) {
       validateField(field);
@@ -135,6 +150,10 @@
     });
 
     const errorCount = Object.keys(validationErrors).length;
+    if (spa) {
+      demoSuccess = errorCount === 0;
+      return;
+    }
     if (errorCount > 0) {
       toast.error("Validation errors", {
         description: `Found ${errorCount} error(s). Check the form fields.`,
@@ -201,17 +220,19 @@
     }
   }
 
-  function handleFileUpload(fieldId: string) {
+  function handleFileUpload(fieldId: string, field: InputTypeV2) {
     return async (files: File[]) => {
       uploadedFiles[fieldId] = [...(uploadedFiles[fieldId] || []), ...files];
+      if (spa) handleFieldChange(fieldId, uploadedFiles[fieldId], field);
       toast.success(`Uploaded ${files.length} file(s)`);
     };
   }
 
-  function removeFile(fieldId: string, index: number) {
+  function removeFile(fieldId: string, index: number, field: InputTypeV2) {
     uploadedFiles[fieldId] = uploadedFiles[fieldId].filter(
       (_, i) => i !== index,
     );
+    if (spa) handleFieldChange(fieldId, uploadedFiles[fieldId], field);
   }
 </script>
 
@@ -254,11 +275,19 @@
       </div>
     {:else}
       <!-- Form Preview -->
-      <form class="p-4 space-y-4">
+      <form
+        class="p-4 space-y-4"
+        novalidate={spa}
+        onsubmit={(event) => {
+          if (!spa) return;
+          event.preventDefault();
+          testValidation();
+        }}
+      >
         {#each formV2.rows as row (row.id)}
           <div class="flex gap-4">
             {#each row.fields as field (field.id)}
-              <div class={row.fields.length > 1 ? "flex-1" : "w-full"}>
+              <div class={row.fields.length > 1 ? "min-w-0 flex-1" : "w-full"}>
                 {#if field.type === "h1"}
                   <h1 class="text-2xl font-bold">{field.label}</h1>
                 {:else if field.type === "h2"}
@@ -342,31 +371,70 @@
                       </p>
                     {/if}
                   </div>
+                {:else if globalFormState.mode !== "remote" && (field.category === "checkbox" || field.category === "switch")}
+                  {@const isSwitch = field.category === "switch"}
+                  {@const Control = isSwitch ? Switch : Checkbox}
+                  {@const controlId = `preview-${field.category}-${field.id}`}
+                  {@const controlError = field.id ? validationErrors[field.id] : undefined}
+                  {#snippet toggle()}
+                    <Control
+                      id={controlId}
+                      name={field.named_id}
+                      disabled={field.disabled}
+                      checked={field.id ? fieldValues[field.id] || false : false}
+                      onCheckedChange={(checked) =>
+                        field.id && handleFieldChange(field.id, checked, field)}
+                      aria-invalid={Boolean(controlError)}
+                      aria-labelledby={`${controlId}-title`}
+                      aria-describedby={[
+                        field.description && `${controlId}-description`,
+                        controlError && `${controlId}-error`,
+                      ].filter(Boolean).join(" ") || undefined}
+                    />
+                  {/snippet}
+                  <div class="space-y-1.5">
+                    <Field.Label for={controlId}>
+                      <Field.Field
+                        orientation="horizontal"
+                        data-disabled={field.disabled || undefined}
+                        data-invalid={Boolean(controlError) || undefined}
+                      >
+                        {#if !isSwitch}{@render toggle()}{/if}
+                        <Field.Content>
+                          <Field.Title id={`${controlId}-title`}>{field.label}</Field.Title>
+                          {#if field.description}
+                            <Field.Description id={`${controlId}-description`}>
+                              {field.description}
+                            </Field.Description>
+                          {/if}
+                        </Field.Content>
+                        {#if isSwitch}{@render toggle()}{/if}
+                      </Field.Field>
+                    </Field.Label>
+                    {#if controlError}
+                      <Field.Error id={`${controlId}-error`}>{controlError}</Field.Error>
+                    {/if}
+                  </div>
                 {:else if field.category === "checkbox"}
                   {@const checkboxId = `preview-checkbox-${field.id}`}
+                  {@const checkboxError = field.id ? validationErrors[field.id] : undefined}
                   <div class="flex items-start gap-2 p-4 border rounded-lg">
                     <Checkbox
                       id={checkboxId}
                       disabled={field.disabled}
-                      checked={field.id
-                        ? fieldValues[field.id] || false
-                        : false}
+                      checked={field.id ? fieldValues[field.id] || false : false}
                       onCheckedChange={(checked) =>
                         field.id && handleFieldChange(field.id, checked, field)}
                     />
                     <div class="flex-1">
                       <Label for={checkboxId}>{field.label}</Label>
-                      {#if field.id && validationErrors[field.id]}
-                        <p
-                          class="text-xs text-destructive flex items-center gap-1 mt-1"
-                        >
+                      {#if checkboxError}
+                        <p class="text-xs text-destructive flex items-center gap-1 mt-1">
                           <AlertCircle class="h-3 w-3" />
-                          {validationErrors[field.id]}
+                          {checkboxError}
                         </p>
                       {:else if field.description}
-                        <p class="text-xs text-muted-foreground">
-                          {field.description}
-                        </p>
+                        <p class="text-xs text-muted-foreground">{field.description}</p>
                       {/if}
                     </div>
                   </div>
@@ -399,30 +467,41 @@
                     />
                   </div>
                 {:else if field.type === "select"}
+                  {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-select-${fieldId}`}
+                  {@const options = getOptions(field)}
+                  {@const selected = fieldValues[fieldId]}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
                         </span>{/if}
                     </Label>
-                    <Select.Root type="single">
-                      <Select.Trigger disabled={field.disabled}>
-                        {field.placeholder || "Select..."}
+                    <Select.Root
+                      {...(field.multiple
+                        ? {
+                            type: "multiple" as const,
+                            value: Array.isArray(selected) ? selected : [],
+                            onValueChange: (value: string[]) => handleFieldChange(fieldId, value, field),
+                          }
+                        : {
+                            type: "single" as const,
+                            value: typeof selected === "string" ? selected : "",
+                            onValueChange: (value: string) => handleFieldChange(fieldId, value, field),
+                          })}
+                    >
+                      <Select.Trigger id={triggerId} class="w-full" disabled={field.disabled} aria-invalid={!!validationErrors[fieldId]}>
+                        <span class="truncate">
+                          {options.filter((option) =>
+                            Array.isArray(selected) ? selected.includes(option.value) : selected === option.value,
+                          ).map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                        </span>
                       </Select.Trigger>
-                      <Select.Content>
-                        {#if field.options && field.options.length > 0}
-                          {#each field.options as option}
-                            <Select.Item
-                              value={option.value}
-                              label={option.label}
-                            />
-                          {/each}
-                        {:else}
-                          <Select.Item value="option1" label="Option 1" />
-                          <Select.Item value="option2" label="Option 2" />
-                          <Select.Item value="option3" label="Option 3" />
-                        {/if}
+                      <Select.Content align="start">
+                        {#each options as option, index (index)}
+                          <Select.Item value={option.value} label={option.label} />
+                        {/each}
                       </Select.Content>
                     </Select.Root>
                     {#if field.description}
@@ -433,12 +512,15 @@
                   </div>
                 {:else if field.type === "combobox"}
                   {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-combobox-${fieldId}`}
+                  {@const value = fieldValues[fieldId]}
+                  {@const selected = Array.isArray(value) ? value : [value]}
                   {@const options =
                     field.options && field.options.length > 0
                       ? field.options
                       : comboboxOptions}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
@@ -449,51 +531,55 @@
                       onOpenChange={(isOpen) =>
                         (comboboxOpen[fieldId] = isOpen)}
                     >
-                      <Popover.Trigger>
+                      <Popover.Trigger id={triggerId}>
                         {#snippet child({ props })}
                           <Button
                             {...props}
+                            type="button"
                             variant="outline"
                             role="combobox"
                             aria-expanded={comboboxOpen[fieldId] ?? false}
                             disabled={field.disabled}
-                            class="w-full justify-between"
+                            class="w-full justify-between text-left"
                           >
-                            {comboboxValues[fieldId]
-                              ? options.find(
-                                  (opt) =>
-                                    opt.value === comboboxValues[fieldId],
-                                )?.label
-                              : field.placeholder || "Select..."}
+                            <span class="truncate">
+                              {options.filter((option) => selected.includes(option.value))
+                                .map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                            </span>
                             <ChevronsUpDown
-                              class="ml-2 h-4 w-4 shrink-0 opacity-50"
+                              class="size-4 shrink-0 opacity-50"
+                              aria-hidden="true"
                             />
                           </Button>
                         {/snippet}
                       </Popover.Trigger>
-                      <Popover.Content class="w-50 p-0">
+                      <Popover.Content
+                        align="start"
+                        class="w-(--bits-popover-anchor-width) max-w-(--bits-popover-content-available-width) p-0"
+                      >
                         <Command.Root>
                           <Command.Input placeholder="Search..." />
                           <Command.List>
                             <Command.Empty>No option found.</Command.Empty>
                             <Command.Group>
-                              {#each options as option}
+                              {#each options as option, index (index)}
                                 <Command.Item
                                   value={option.value}
+                                  keywords={[option.label]}
+                                  data-checked={selected.includes(option.value)}
                                   onSelect={() => {
-                                    comboboxValues[fieldId] = option.value;
-                                    comboboxOpen[fieldId] = false;
+                                    if (field.multiple) {
+                                      const next = selected.includes(option.value)
+                                        ? selected.filter((value: string) => value !== option.value)
+                                        : [...selected, option.value];
+                                      handleFieldChange(fieldId, next, field);
+                                    } else {
+                                      handleFieldChange(fieldId, option.value, field);
+                                      comboboxOpen[fieldId] = false;
+                                    }
                                   }}
                                 >
-                                  <Check
-                                    class={cn(
-                                      "mr-2 h-4 w-4",
-                                      comboboxValues[fieldId] === option.value
-                                        ? "opacity-100"
-                                        : "opacity-0",
-                                    )}
-                                  />
-                                  {option.label}
+                                  <span class="truncate">{option.label}</span>
                                 </Command.Item>
                               {/each}
                             </Command.Group>
@@ -508,6 +594,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "slider"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-3">
                     <Label>
                       {field.label}
@@ -518,9 +605,10 @@
                     <Slider
                       type="single"
                       disabled={field.disabled}
-                      value={50}
-                      min={field.min || 0}
-                      max={field.max || 100}
+                      value={fieldValues[fieldId] ?? (spa ? field.min ?? 0 : 50)}
+                      min={field.min ?? 0}
+                      max={field.max ?? 100}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -529,59 +617,73 @@
                     {/if}
                   </div>
                 {:else if field.type === "radio"}
-                  <div class="space-y-2">
-                    <Label>
-                      {field.label}
-                      {#if field.required}<span class="text-destructive">
-                          *
-                        </span>{/if}
-                    </Label>
+                  {@const fieldId = field.id ?? ""}
+                  {@const groupId = `preview-radio-${fieldId}`}
+                  {@const options = getOptions(field)}
+                  {@const radioError = validationErrors[fieldId]}
+                  {#snippet radioOptions(shadcn: boolean)}
                     <RadioGroup.Root
-                      value={field.options?.[0]?.value || "option1"}
+                      disabled={field.disabled}
+                      value={fieldValues[fieldId] ?? (shadcn ? "" : options[0]?.value ?? "")}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}
+                      aria-labelledby={shadcn ? `${groupId}-legend` : undefined}
+                      aria-required={shadcn && field.required ? true : undefined}
+                      aria-invalid={shadcn && Boolean(radioError)}
+                      aria-describedby={shadcn ? [
+                        field.description && `${groupId}-description`,
+                        radioError && `${groupId}-error`,
+                      ].filter(Boolean).join(" ") || undefined : undefined}
                     >
-                      {#if field.options && field.options.length > 0}
-                        {#each field.options as option, index}
+                      {#each options as option, index (index)}
+                        {@const optionId = `${groupId}-${index}`}
+                        {#if shadcn}
+                          <Field.Field orientation="horizontal">
+                            <RadioGroup.Item value={option.value} id={optionId} />
+                            <Field.Label for={optionId} class="font-normal">{option.label}</Field.Label>
+                          </Field.Field>
+                        {:else}
                           <div class="flex items-center space-x-2">
-                            <RadioGroup.Item
-                              value={option.value}
-                              id={`${field.id}-${option.id}`}
-                            />
-                            <Label for={`${field.id}-${option.id}`}>
-                              {option.label}
-                            </Label>
+                            <RadioGroup.Item value={option.value} id={optionId} />
+                            <Label for={optionId}>{option.label}</Label>
                           </div>
-                        {/each}
-                      {:else}
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option1" id="r1" />
-                          <Label for="r1">Option 1</Label>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option2" id="r2" />
-                          <Label for="r2">Option 2</Label>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                          <RadioGroup.Item value="option3" id="r3" />
-                          <Label for="r3">Option 3</Label>
-                        </div>
-                      {/if}
+                        {/if}
+                      {/each}
                     </RadioGroup.Root>
-                    {#if field.description}
-                      <p class="text-xs text-muted-foreground">
-                        {field.description}
-                      </p>
-                    {/if}
-                  </div>
+                  {/snippet}
+                  {#if globalFormState.mode !== "remote"}
+                    <Field.Set class="w-full min-w-0 max-w-xs">
+                      <Field.Legend id={`${groupId}-legend`} variant="label">
+                        {field.label}
+                        {#if field.required}<span class="text-destructive" aria-hidden="true">*</span>{/if}
+                      </Field.Legend>
+                      {#if field.description}
+                        <Field.Description id={`${groupId}-description`}>{field.description}</Field.Description>
+                      {/if}
+                      {@render radioOptions(true)}
+                      {#if radioError}<Field.Error id={`${groupId}-error`}>{radioError}</Field.Error>{/if}
+                    </Field.Set>
+                  {:else}
+                    <div class="space-y-2">
+                      <Label>
+                        {field.label}
+                        {#if field.required}<span class="text-destructive">*</span>{/if}
+                      </Label>
+                      {@render radioOptions(false)}
+                      {#if field.description}<p class="text-xs text-muted-foreground">{field.description}</p>{/if}
+                    </div>
+                  {/if}
                 {:else if field.type === "date-picker"}
                   {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-date-${fieldId}`}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
                         </span>{/if}
                     </Label>
                     <DatePicker
+                      id={triggerId}
                       placeholder={field.placeholder}
                       disabled={field.disabled}
                       onValueChange={(date) =>
@@ -598,6 +700,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "input-otp"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -605,7 +708,8 @@
                           *
                         </span>{/if}
                     </Label>
-                    <InputOTP.Root maxlength={6} disabled={field.disabled}>
+                    <InputOTP.Root maxlength={6} disabled={field.disabled}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}>
                       {#snippet children({ cells })}
                         <InputOTP.Group>
                           {#each cells.slice(0, 3) as cell}
@@ -627,6 +731,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "phone"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -637,6 +742,11 @@
                     <PhoneInput
                       country="IN"
                       placeholder={field.placeholder || "Enter phone number"}
+                      disabled={field.disabled}
+                      bind:value={
+                        () => fieldValues[fieldId] ?? "",
+                        (value) => handleFieldChange(fieldId, value, field)
+                      }
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -669,6 +779,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "tags-input"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -678,6 +789,11 @@
                     </Label>
                     <TagsInput
                       placeholder={field.placeholder || "Add tag..."}
+                      disabled={field.disabled}
+                      bind:value={
+                        () => fieldValues[fieldId] ?? [],
+                        (value) => handleFieldChange(fieldId, value, field)
+                      }
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -695,7 +811,8 @@
                         </span>{/if}
                     </Label>
                     <FileDropZone
-                      onUpload={handleFileUpload(fieldId)}
+                      onUpload={handleFileUpload(fieldId, field)}
+                      disabled={field.disabled}
                       maxFileSize={10 * MEGABYTE}
                       accept="image/*"
                       maxFiles={4}
@@ -715,7 +832,7 @@
                             </span>
                             <button
                               type="button"
-                              onclick={() => removeFile(fieldId, i)}
+                              onclick={() => removeFile(fieldId, i, field)}
                               class="text-destructive hover:text-destructive/80"
                             >
                               <Trash2 class="h-4 w-4" />
@@ -750,6 +867,9 @@
                     {/if}
                   </div>
                 {/if}
+                {#if spa && field.id && validationErrors[field.id] && ['select', 'combobox', 'slider', 'input-otp', 'phone', 'tags-input', 'file'].includes(field.type)}
+                  <p role="alert" class="mt-1 text-xs text-destructive">{validationErrors[field.id]}</p>
+                {/if}
               </div>
             {/each}
           </div>
@@ -758,6 +878,9 @@
         <!-- Submit Button -->
         {#if formV2.allFields.length > 0}
           <Button type="submit" class="w-full">Submit</Button>
+        {/if}
+        {#if spa && demoSuccess}
+          <p role="status" class="text-sm">Demo validation passed.</p>
         {/if}
       </form>
     {/if}

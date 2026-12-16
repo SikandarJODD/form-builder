@@ -2,18 +2,21 @@
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
   import * as InputGroup from "#lib/components/ui/input-group/index.js";
+  import type { Snippet } from "svelte";
 
   let {
     value = $bindable(""),
     disabled = false,
     pending = false,
     placeholder = "describe your form…",
+    actions,
     onSend,
   }: {
     value?: string;
     disabled?: boolean;
     pending?: boolean;
     placeholder?: string;
+    actions?: Snippet;
     onSend: (prompt: string) => void;
   } = $props();
 
@@ -43,11 +46,16 @@
       }}
     />
     <InputGroup.Addon align="block-end" class="justify-end">
+      {#if actions}
+        <div class="mr-auto min-w-0">
+          {@render actions()}
+        </div>
+      {/if}
       <InputGroup.Button
         type="submit"
         size="icon-sm"
         variant="default"
-        class="rounded-full"
+        class="shrink-0 rounded-full"
         disabled={!canSend}
         aria-label={pending ? "generating form" : "send prompt"}
       >

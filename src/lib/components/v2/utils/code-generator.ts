@@ -5,6 +5,7 @@ import type { ModeType } from './export-modes.ts';
 import { schemaOptions } from './schema-options.ts';
 import { escapeMarkup, getLocationKeys, getOptions } from './field-code-utils.ts';
 import { generateShadcnRemoteClient } from './shadcn-remote-client.ts';
+import { generateShadcnSpaClient } from './shadcn-spa-client.ts';
 
 export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'structure';
 export type ClientServerVariant = 'client' | 'server';
@@ -527,39 +528,32 @@ ${feedback()}
 `;
   }
 
-  // Switch
-  if (type === 'boolean' && category === 'switch') {
-    return `    <Field.Field orientation="horizontal">
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-      <Switch
-        id="${named_id}"
-        name="${named_id}"
-        bind:checked={$formData.${named_id}}
-        ${invalid}
-      />
-${feedback()}
-    </Field.Field>
-`;
-  }
+  if (type === 'boolean' && (category === 'switch' || category === 'checkbox')) {
+    const component = category === 'switch' ? 'Switch' : 'Checkbox';
+    const hasError = `Boolean($errors.${named_id}?.length)`;
+    const descriptionId = description ? `${named_id}-description` : '';
+    const errorId = `${named_id}-error`;
+    const control = `          <${component}
+            id="${named_id}"
+            name="${named_id}"
+            bind:checked={$formData.${named_id}}
+            ${invalid}
+            aria-labelledby="${named_id}-title"
+            aria-describedby={${hasError} ? "${descriptionId ? `${descriptionId} ` : ''}${errorId}" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}${field.disabled ? '\n            disabled' : ''}
+          />`;
+    const content = `          <Field.Content>
+            <Field.Title id="${named_id}-title">${label}</Field.Title>${description ? `\n            <Field.Description id="${descriptionId}">${description}</Field.Description>` : ''}
+          </Field.Content>`;
+    const children = category === 'switch' ? [content, control] : [control, content];
 
-  // Checkbox
-  if (type === 'boolean' && category === 'checkbox') {
-    return `    <Field.Field orientation="horizontal">
-      <Checkbox
-        id="${named_id}"
-        name="${named_id}"
-        bind:checked={$formData.${named_id}}
-        ${invalid}
-      />
-      <Field.Content>
-        <Field.Label for="${named_id}">${label}</Field.Label>
-        <Field.Description>${description}</Field.Description>
-      </Field.Content>
-${feedback()}
-    </Field.Field>
+    return `    <div class="space-y-1.5">
+      <Field.Label for="${named_id}">
+        <Field.Field orientation="horizontal" data-invalid={${hasError} || undefined}${field.disabled ? ' data-disabled="true"' : ''}>
+${children.join('\n')}
+        </Field.Field>
+      </Field.Label>
+      <Field.Error id="${errorId}" errors={$errors.${named_id}?.map((message) => ({ message }))} />
+    </div>
 `;
   }
 
@@ -595,17 +589,24 @@ ${feedback()}
     const radioItemsCode = options.map((opt, index) =>
       `        <Field.Field orientation="horizontal">
           <RadioGroup.Item id="${named_id}-${index}" value="${escapeMarkup(opt.value)}" />
-          <Field.Label for="${named_id}-${index}">${escapeMarkup(opt.label)}</Field.Label>
+          <Field.Label for="${named_id}-${index}" class="font-normal">${escapeMarkup(opt.label)}</Field.Label>
         </Field.Field>`
     ).join('\n');
 
-    return `    <Field.Set>
-      <Field.Legend>${label}</Field.Legend>
-      <Field.Description>${description}</Field.Description>
-      <RadioGroup.Root name="${named_id}" bind:value={$formData.${named_id}}>
+    const descriptionId = description ? `${named_id}-description` : '';
+    const errorId = `${named_id}-error`;
+    return `    <Field.Set class="w-full min-w-0 max-w-xs">
+      <Field.Legend id="${named_id}-legend" variant="label">${label}</Field.Legend>${description ? `\n      <Field.Description id="${descriptionId}">${description}</Field.Description>` : ''}
+      <RadioGroup.Root
+        name="${named_id}"
+        bind:value={$formData.${named_id}}
+        aria-labelledby="${named_id}-legend"
+        aria-describedby={Boolean($errors.${named_id}?.length) ? "${descriptionId ? `${descriptionId} ` : ''}${errorId}" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}
+        ${invalid}${field.required ? '\n        aria-required="true"' : ''}${field.disabled ? '\n        disabled' : ''}
+      >
 ${radioItemsCode}
       </RadioGroup.Root>
-${feedback()}
+      <Field.Error id="${errorId}" errors={$errors.${named_id}?.map((message) => ({ message }))} />
     </Field.Set>
 `;
   }
@@ -954,26 +955,8 @@ ${hint}${feedback(name)}
 }
 
 // Generate JSON export
-export function generateJSON(fields: InputTypeV2[]): string {
-  const exportData = {
-    version: '2.0',
-    fields: fields.map(f => ({
-      id: f.id,
-      name: f.name,
-      type: f.type,
-      category: f.category,
-      named_id: f.named_id,
-      label: f.label,
-      placeholder: f.placeholder,
-      description: f.description,
-      required: f.required,
-      disabled: f.disabled,
-      position: f.position,
-      multiple: f.multiple,
-      options: f.options,
-    }))
-  };
-  return JSON.stringify(exportData, null, 2);
+export function generateJSON(rows: FieldRow[]): string {
+  return JSON.stringify(rows, null, 2);
 }
 
 // Get install command based on package manager
@@ -1055,12 +1038,13 @@ export function generateInstallCommand(fields: InputTypeV2[], schemaType: Schema
   const deps = mode === 'superforms' ? ['sveltekit-superforms', pkg] : [pkg];
   if (imports.has('Combobox')) deps.push('@lucide/svelte');
   if (imports.has('InputOTP')) deps.push('bits-ui');
+  const uiAlias = mode === 'shadcn-spa' ? '$lib/components/ui' : '#lib/components/ui';
 
   let command = `${installCmd} ${deps.join(' ')}
 
 # Initialize shadcn-svelte if it isn't configured yet
 ${runnerCmd} shadcn-svelte@latest init
-# Use #lib/components/ui as the UI alias in components.json, or match the imports to your alias
+# Use ${uiAlias} as the UI alias in components.json, or match the imports to your alias
 ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
 
   if (imports.has('TagsInput')) {
@@ -1069,11 +1053,22 @@ ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
     command += `${runnerCmd} jsrepo@latest add @ieedan/shadcn-svelte-extras/tags-input\n`;
   }
 
-  return mode === 'shadcn-remote' ? `${command.trim()}\n${remoteSetup}` : command.trim();
+  if (mode === 'shadcn-remote') return `${command.trim()}\n${remoteSetup}`;
+  if (mode === 'shadcn-spa') {
+    command += '\n# Import Form from ./form.svelte and pass onSubmit={save} to connect your API.\n';
+    command += '# Your save function receives validated values and should throw if submission fails.\n';
+  }
+  return command.trim();
 }
 
 // Generate file structure ASCII diagram
 export function generateFileStructure(mode: ModeType): string {
+  if (mode === 'shadcn-spa') {
+    return `📁 your-form/
+├── form.svelte
+└── schema.ts`;
+  }
+
   if (mode === 'superforms') {
     return `📁 your-route/
 ├── +page.svelte
@@ -1103,7 +1098,7 @@ export function generateAllCode(
 
       let base = (field.named_id || 'field').replace(/[^a-zA-Z0-9_]/g, '_');
       if (!/^[a-zA-Z_]/.test(base) || base in Object.prototype) base = `field_${base}`;
-      if (mode !== 'superforms' && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
+      if ((mode === 'remote' || mode === 'shadcn-remote') && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
       let name = base;
       let keys = field.type === 'location-input' ? getLocationKeys({ ...field, named_id: name }) : [name];
       for (let suffix = 2; usedNames.has(name) || keys.some(key => usedNames.has(key)); suffix++) {
@@ -1117,18 +1112,31 @@ export function generateAllCode(
   }));
   const fields = rows.flatMap(r => r.fields);
   const exportFields = exportRows.flatMap(row => row.fields);
+  let client: string;
+  let server: string;
+  switch (mode) {
+    case 'superforms':
+      client = generateSuperformsClient(exportRows, schemaType);
+      server = generateSuperformsServer(schemaType, exportFields);
+      break;
+    case 'shadcn-remote':
+      client = generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields));
+      server = generateRemoteServer();
+      break;
+    case 'shadcn-spa':
+      client = generateShadcnSpaClient(exportRows, getUniqueImports(exportFields), schemaType);
+      server = '';
+      break;
+    default:
+      client = generateRemoteClient(exportRows);
+      server = generateRemoteServer();
+  }
 
   return {
     schema: generateSchema(exportFields, schemaType, mode),
-    client: mode === 'superforms'
-      ? generateSuperformsClient(exportRows, schemaType)
-      : mode === 'shadcn-remote'
-        ? generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields))
-        : generateRemoteClient(exportRows),
-    server: mode === 'superforms'
-      ? generateSuperformsServer(schemaType, exportFields)
-      : generateRemoteServer(),
-    json: generateJSON(fields),
+    client,
+    server,
+    json: generateJSON(rows),
     install: generateInstallCommand(fields, schemaType, mode, packageManager),
     structure: generateFileStructure(mode),
   };

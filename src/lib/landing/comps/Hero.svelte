@@ -1,6 +1,10 @@
 <script lang="ts">
   import Button from "#lib/components/ui/button/button.svelte";
   import HeartIcon from "@lucide/svelte/icons/heart";
+  import ListChecksIcon from "@lucide/svelte/icons/list-checks";
+  import PanelsTopLeftIcon from "@lucide/svelte/icons/panels-top-left";
+  import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
+  import SparklesIcon from "@lucide/svelte/icons/sparkles";
   import { onMount } from "svelte";
   import { Motion } from "motion-start";
   import NumberTicker from "#lib/components/magicui/NumberTicker/NumberTicker.svelte";
@@ -8,6 +12,37 @@
   import Sponsor from "#lib/components/icons/sponsor.svelte";
 
   const ease = [0.16, 1, 0.3, 1];
+  const featureChips = [
+    {
+      label: "Generate with AI",
+      icon: SparklesIcon,
+      placement: "-top-7 right-full mr-4 -rotate-12",
+      colors:
+        "border-green-500 bg-green-100 text-green-500 dark:bg-green-900/40 dark:text-green-400",
+    },
+    {
+      label: "shadcn + SPA forms",
+      icon: PanelsTopLeftIcon,
+      placement: "-top-7 left-full ml-4 rotate-12 flex-row-reverse",
+      colors:
+        "border-teal-500 bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400",
+    },
+    {
+      label: "Customize fields",
+      icon: SlidersHorizontalIcon,
+      placement: "top-24 right-full mr-16 -rotate-12",
+      colors:
+        "border-yellow-500 bg-yellow-100/80 text-yellow-500 dark:bg-yellow-900/30 dark:text-yellow-400",
+    },
+    {
+      label: "Schema validation",
+      icon: ListChecksIcon,
+      placement: "top-24 left-full ml-16 rotate-12 flex-row-reverse",
+      colors:
+        "border-orange-500 bg-orange-100 text-orange-500 dark:bg-orange-900/40 dark:text-orange-400",
+    },
+  ];
+  let showFeatureChips = $state(false);
   let stats = $state({
     stars: 0,
     lastUpdate: "",
@@ -68,7 +103,7 @@
       width={40}
       height={40}
       strokeDashArray="4 2"
-      class="mask-[radial-gradient(400px_circle_at_center,white,transparent)]"
+      class="mask-[radial-gradient(500px_circle_at_center,white,transparent)]"
     />
     <div class="mx-auto md:max-w-2xl py-24 sm:py-48 lg:py-50">
       <div class="mb-4 sm:mb-8 sm:flex sm:justify-center">
@@ -77,7 +112,23 @@
         </div>
       </div>
       <div class="text-center">
-        <div>
+        <div class="relative">
+          <ul
+            class="hidden xl:block"
+            style:visibility={showFeatureChips ? undefined : "hidden"}
+          >
+            {#each featureChips as chip, index (chip.label)}
+              <Motion.li
+                class="absolute flex items-center gap-1 whitespace-nowrap rounded-t-sm border-b border-dashed px-2 py-0.5 text-sm opacity-0 motion-reduce:transform-none! {chip.placement} {chip.colors}"
+                initial={{ opacity: 0, y: 8 }}
+                animate={showFeatureChips ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                transition={{ delay: index * 0.05, duration: 0.3, ease }}
+              >
+                <chip.icon class="size-3.5" aria-hidden="true" />
+                {chip.label}
+              </Motion.li>
+            {/each}
+          </ul>
           {@render heroTitle()}
         </div>
         <div class="mt-6 flex items-center justify-center gap-x-2">
@@ -211,6 +262,11 @@
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay: 0.8, duration: 0.8, ease }}
+    onUpdate={({ opacity }) => {
+      if (typeof opacity === "number" && opacity >= 0.94) {
+        showFeatureChips = true;
+      }
+    }}
   >
     <Button
       variant="default"
