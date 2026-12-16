@@ -32,13 +32,15 @@
 
   const schema = $derived(globalFormState.schema);
   const mode = $derived(globalFormState.mode);
+  const spa = $derived(mode === "shadcn-spa");
+  const selectedTab = $derived(spa && activeTab === "server" ? "client" : activeTab);
   const serverFile = $derived(
     mode === "superforms" ? "+page.server.ts" : "form.remote.ts",
   );
-  const tabs = $derived([
+  const allTabs = $derived([
     {
       id: "client",
-      label: "+page.svelte",
+      label: spa ? "form.svelte" : "+page.svelte",
       language: "svelte",
       icon: SvelteIcon,
     },
@@ -54,7 +56,7 @@
       language: "typescript",
       icon: TypeScriptIcon,
     },
-    { id: "json", label: "form.json", language: "json", icon: JsonIcon },
+    { id: "json", label: spa ? "Builder JSON" : "form.json", language: "json", icon: JsonIcon },
     { id: "install", label: "Install", language: "bash", icon: InstallIcon },
     {
       id: "structure",
@@ -68,25 +70,26 @@
     language: string;
     icon: typeof SvelteIcon;
   }[]);
+  const tabs = $derived(allTabs.filter((tab) => !spa || tab.id !== "server"));
 
   const generated = $derived(
     generateAllCode(formV2.rows, schema, mode, packageManager.value),
   );
   let formattedSchema = $state.raw<{ source: string; code: string }>();
   const schemaSource = $derived(
-    activeTab === "schema" ? generated.schema : undefined,
+    selectedTab === "schema" ? generated.schema : undefined,
   );
   const formattingSchema = $derived(
     schemaSource !== undefined && formattedSchema?.source !== schemaSource,
   );
   const code = $derived(
-    activeTab === "schema"
+    selectedTab === "schema"
       ? (formattingSchema ? "" : formattedSchema?.code ?? "")
-      : generated[activeTab],
+      : generated[selectedTab],
   );
   const lines = useHighlightedCode(
     () => code,
-    () => tabs.find((tab) => tab.id === activeTab)?.language ?? "text",
+    () => tabs.find((tab) => tab.id === selectedTab)?.language ?? "text",
   );
 
   watch(() => schemaSource, (source) => {
@@ -105,7 +108,11 @@
   });
 </script>
 
-<Tabs.Root bind:value={activeTab} class="absolute inset-0 min-w-0 gap-1 p-2">
+<Tabs.Root
+  value={selectedTab}
+  onValueChange={(value) => (activeTab = value as CodeTab)}
+  class="absolute inset-0 min-w-0 gap-1 p-2"
+>
   <Tabs.List
     aria-label="Generated code files"
     class="h-auto w-full shrink-0 flex-wrap justify-start gap-1 px-1"
@@ -123,7 +130,7 @@
 
   {#each tabs as tab (tab.id)}
     <Tabs.Content value={tab.id} class="min-h-0 min-w-0">
-      {#if activeTab === tab.id}
+      {#if selectedTab === tab.id}
         <CodeBlock.Root size="sm" class="h-full">
           <CodeBlock.Header class="group-data-[size=sm]/code-block:pt-1">
             <CodeBlock.Title class="font-mono">

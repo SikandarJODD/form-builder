@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { formV2 } from "../state/form-v2.svelte";
+  import { formV2, type InputTypeV2 } from "../state/form-v2.svelte";
+  import { globalFormState } from "../state/global-state.svelte";
+  import { getOptions } from "../utils/field-code-utils.ts";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
   import Button from "#lib/components/ui/button/button.svelte";
   import Input from "#lib/components/ui/input/input.svelte";
@@ -35,13 +37,14 @@
   let validationErrors: Record<string, string> = $state({});
   let fieldValues: Record<string, any> = $state({});
   let showValidation = $state(false);
+  let demoSuccess = $state(false);
+  const spa = $derived(globalFormState.mode === "shadcn-spa");
 
   // State for file uploads in preview (keyed by field id)
   let uploadedFiles: Record<string, File[]> = $state({});
 
   // State for combobox (keyed by field id)
   let comboboxOpen: Record<string, boolean> = $state({});
-  let comboboxValues: Record<string, string> = $state({});
 
   // Sample options for combobox preview
   const comboboxOptions = [
@@ -54,7 +57,14 @@
 
   // Validate a field
   function validateField(field: any) {
-    const value = fieldValues[field.id];
+    const value = field.type === "file"
+      ? uploadedFiles[field.id]
+      : fieldValues[field.id] ?? (spa && field.type === "slider" ? field.min ?? 0 : undefined);
+
+    if (spa && field.disabled) {
+      delete validationErrors[field.id];
+      return true;
+    }
 
     // Required validation
     if (field.required) {
@@ -64,13 +74,13 @@
 
       if (isBooleanField) {
         // For boolean fields, only undefined/null means not set
-        if (value === undefined || value === null) {
+        if (spa ? value !== true : value === undefined || value === null) {
           validationErrors[field.id] = `${field.label} is required`;
           return false;
         }
       } else {
         // For other fields, check for empty values
-        if (value === undefined || value === null || value === "") {
+        if (value === undefined || value === null || value === "" || (spa && Array.isArray(value) && value.length === 0)) {
           validationErrors[field.id] = `${field.label} is required`;
           return false;
         }
@@ -103,11 +113,16 @@
     }
 
     // Password validation (basic)
-    if (field.type === "password" && value && field.required) {
+    if (!spa && field.type === "password" && value && field.required) {
       if (value.length < 8) {
         validationErrors[field.id] = "Password must be at least 8 characters";
         return false;
       }
+    }
+
+    if (spa && field.type === "input-otp" && value && !/^\d{6}$/.test(value)) {
+      validationErrors[field.id] = "OTP must be 6 digits.";
+      return false;
     }
 
     // Clear error if valid
@@ -117,6 +132,7 @@
 
   // Handle field value change
   function handleFieldChange(fieldId: string, value: any, field: any) {
+    demoSuccess = false;
     fieldValues[fieldId] = value;
     if (showValidation) {
       validateField(field);
@@ -135,6 +151,10 @@
     });
 
     const errorCount = Object.keys(validationErrors).length;
+    if (spa) {
+      demoSuccess = errorCount === 0;
+      return;
+    }
     if (errorCount > 0) {
       toast.error("Validation errors", {
         description: `Found ${errorCount} error(s). Check the form fields.`,
@@ -201,17 +221,19 @@
     }
   }
 
-  function handleFileUpload(fieldId: string) {
+  function handleFileUpload(fieldId: string, field: InputTypeV2) {
     return async (files: File[]) => {
       uploadedFiles[fieldId] = [...(uploadedFiles[fieldId] || []), ...files];
+      if (spa) handleFieldChange(fieldId, uploadedFiles[fieldId], field);
       toast.success(`Uploaded ${files.length} file(s)`);
     };
   }
 
-  function removeFile(fieldId: string, index: number) {
+  function removeFile(fieldId: string, index: number, field: InputTypeV2) {
     uploadedFiles[fieldId] = uploadedFiles[fieldId].filter(
       (_, i) => i !== index,
     );
+    if (spa) handleFieldChange(fieldId, uploadedFiles[fieldId], field);
   }
 </script>
 
@@ -254,7 +276,15 @@
       </div>
     {:else}
       <!-- Form Preview -->
-      <form class="p-4 space-y-4">
+      <form
+        class="p-4 space-y-4"
+        novalidate={spa}
+        onsubmit={(event) => {
+          if (!spa) return;
+          event.preventDefault();
+          testValidation();
+        }}
+      >
         {#each formV2.rows as row (row.id)}
           <div class="flex gap-4">
             {#each row.fields as field (field.id)}
@@ -399,6 +429,9 @@
                     />
                   </div>
                 {:else if field.type === "select"}
+                  {@const fieldId = field.id ?? ""}
+                  {@const options = getOptions(field)}
+                  {@const selected = fieldValues[fieldId]}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -406,23 +439,28 @@
                           *
                         </span>{/if}
                     </Label>
-                    <Select.Root type="single">
-                      <Select.Trigger disabled={field.disabled}>
-                        {field.placeholder || "Select..."}
+                    <Select.Root
+                      {...(field.multiple
+                        ? {
+                            type: "multiple" as const,
+                            value: Array.isArray(selected) ? selected : [],
+                            onValueChange: (value: string[]) => handleFieldChange(fieldId, value, field),
+                          }
+                        : {
+                            type: "single" as const,
+                            value: typeof selected === "string" ? selected : "",
+                            onValueChange: (value: string) => handleFieldChange(fieldId, value, field),
+                          })}
+                    >
+                      <Select.Trigger disabled={field.disabled} aria-invalid={!!validationErrors[fieldId]}>
+                        {options.filter((option) =>
+                          Array.isArray(selected) ? selected.includes(option.value) : selected === option.value,
+                        ).map((option) => option.label).join(", ") || field.placeholder || "Select..."}
                       </Select.Trigger>
                       <Select.Content>
-                        {#if field.options && field.options.length > 0}
-                          {#each field.options as option}
-                            <Select.Item
-                              value={option.value}
-                              label={option.label}
-                            />
-                          {/each}
-                        {:else}
-                          <Select.Item value="option1" label="Option 1" />
-                          <Select.Item value="option2" label="Option 2" />
-                          <Select.Item value="option3" label="Option 3" />
-                        {/if}
+                        {#each options as option, index (index)}
+                          <Select.Item value={option.value} label={option.label} />
+                        {/each}
                       </Select.Content>
                     </Select.Root>
                     {#if field.description}
@@ -433,6 +471,8 @@
                   </div>
                 {:else if field.type === "combobox"}
                   {@const fieldId = field.id ?? ""}
+                  {@const value = fieldValues[fieldId]}
+                  {@const selected = Array.isArray(value) ? value : [value]}
                   {@const options =
                     field.options && field.options.length > 0
                       ? field.options
@@ -453,18 +493,15 @@
                         {#snippet child({ props })}
                           <Button
                             {...props}
+                            type="button"
                             variant="outline"
                             role="combobox"
                             aria-expanded={comboboxOpen[fieldId] ?? false}
                             disabled={field.disabled}
                             class="w-full justify-between"
                           >
-                            {comboboxValues[fieldId]
-                              ? options.find(
-                                  (opt) =>
-                                    opt.value === comboboxValues[fieldId],
-                                )?.label
-                              : field.placeholder || "Select..."}
+                            {options.filter((option) => selected.includes(option.value))
+                              .map((option) => option.label).join(", ") || field.placeholder || "Select..."}
                             <ChevronsUpDown
                               class="ml-2 h-4 w-4 shrink-0 opacity-50"
                             />
@@ -477,18 +514,25 @@
                           <Command.List>
                             <Command.Empty>No option found.</Command.Empty>
                             <Command.Group>
-                              {#each options as option}
+                              {#each options as option, index (index)}
                                 <Command.Item
                                   value={option.value}
                                   onSelect={() => {
-                                    comboboxValues[fieldId] = option.value;
-                                    comboboxOpen[fieldId] = false;
+                                    if (field.multiple) {
+                                      const next = selected.includes(option.value)
+                                        ? selected.filter((value: string) => value !== option.value)
+                                        : [...selected, option.value];
+                                      handleFieldChange(fieldId, next, field);
+                                    } else {
+                                      handleFieldChange(fieldId, option.value, field);
+                                      comboboxOpen[fieldId] = false;
+                                    }
                                   }}
                                 >
                                   <Check
                                     class={cn(
                                       "mr-2 h-4 w-4",
-                                      comboboxValues[fieldId] === option.value
+                                      selected.includes(option.value)
                                         ? "opacity-100"
                                         : "opacity-0",
                                     )}
@@ -508,6 +552,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "slider"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-3">
                     <Label>
                       {field.label}
@@ -518,9 +563,10 @@
                     <Slider
                       type="single"
                       disabled={field.disabled}
-                      value={50}
-                      min={field.min || 0}
-                      max={field.max || 100}
+                      value={fieldValues[fieldId] ?? (spa ? field.min ?? 0 : 50)}
+                      min={field.min ?? 0}
+                      max={field.max ?? 100}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -529,6 +575,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "radio"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-2">
                     <Label>
                       {field.label}
@@ -537,7 +584,9 @@
                         </span>{/if}
                     </Label>
                     <RadioGroup.Root
-                      value={field.options?.[0]?.value || "option1"}
+                      disabled={field.disabled}
+                      value={fieldValues[fieldId] ?? (spa ? "" : field.options?.[0]?.value || "option1")}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}
                     >
                       {#if field.options && field.options.length > 0}
                         {#each field.options as option, index}
@@ -598,6 +647,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "input-otp"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -605,7 +655,8 @@
                           *
                         </span>{/if}
                     </Label>
-                    <InputOTP.Root maxlength={6} disabled={field.disabled}>
+                    <InputOTP.Root maxlength={6} disabled={field.disabled}
+                      onValueChange={(value) => handleFieldChange(fieldId, value, field)}>
                       {#snippet children({ cells })}
                         <InputOTP.Group>
                           {#each cells.slice(0, 3) as cell}
@@ -627,6 +678,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "phone"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -637,6 +689,11 @@
                     <PhoneInput
                       country="IN"
                       placeholder={field.placeholder || "Enter phone number"}
+                      disabled={field.disabled}
+                      bind:value={
+                        () => fieldValues[fieldId] ?? "",
+                        (value) => handleFieldChange(fieldId, value, field)
+                      }
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -669,6 +726,7 @@
                     {/if}
                   </div>
                 {:else if field.type === "tags-input"}
+                  {@const fieldId = field.id ?? ""}
                   <div class="space-y-1.5">
                     <Label>
                       {field.label}
@@ -678,6 +736,11 @@
                     </Label>
                     <TagsInput
                       placeholder={field.placeholder || "Add tag..."}
+                      disabled={field.disabled}
+                      bind:value={
+                        () => fieldValues[fieldId] ?? [],
+                        (value) => handleFieldChange(fieldId, value, field)
+                      }
                     />
                     {#if field.description}
                       <p class="text-xs text-muted-foreground">
@@ -695,7 +758,8 @@
                         </span>{/if}
                     </Label>
                     <FileDropZone
-                      onUpload={handleFileUpload(fieldId)}
+                      onUpload={handleFileUpload(fieldId, field)}
+                      disabled={field.disabled}
                       maxFileSize={10 * MEGABYTE}
                       accept="image/*"
                       maxFiles={4}
@@ -715,7 +779,7 @@
                             </span>
                             <button
                               type="button"
-                              onclick={() => removeFile(fieldId, i)}
+                              onclick={() => removeFile(fieldId, i, field)}
                               class="text-destructive hover:text-destructive/80"
                             >
                               <Trash2 class="h-4 w-4" />
@@ -750,6 +814,9 @@
                     {/if}
                   </div>
                 {/if}
+                {#if spa && field.id && validationErrors[field.id] && ['select', 'combobox', 'slider', 'radio', 'input-otp', 'phone', 'tags-input', 'file'].includes(field.type)}
+                  <p role="alert" class="mt-1 text-xs text-destructive">{validationErrors[field.id]}</p>
+                {/if}
               </div>
             {/each}
           </div>
@@ -758,6 +825,9 @@
         <!-- Submit Button -->
         {#if formV2.allFields.length > 0}
           <Button type="submit" class="w-full">Submit</Button>
+        {/if}
+        {#if spa && demoSuccess}
+          <p role="status" class="text-sm">Demo validation passed.</p>
         {/if}
       </form>
     {/if}

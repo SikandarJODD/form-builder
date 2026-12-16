@@ -22,7 +22,7 @@ const fieldError = (name: string) => `<Field.Error id="${name}-error" errors={${
 
 export function generateShadcnRemoteClient(rows: FieldRow[], components: ReadonlySet<string>): string {
   const fields = rows.flatMap((row) => row.fields);
-  const imports = [...components].map((component) => componentImports[component]);
+  const { imports, markup } = renderShadcnFields(rows, components);
   const tagFields = fields.filter((field) => field.type === 'tags-input');
   if (tagFields.length) imports.push("import { untrack } from 'svelte';");
 
@@ -45,15 +45,6 @@ ${fieldNames.map((name) => `    ${name}: ${fieldRef(name)},`).join('\n')}
       .map(({ named_id = 'field' }) => `let open_${named_id} = $state(false);`),
   ];
 
-  const markup = rows.flatMap((row) => {
-    const controls = row.fields.map(renderField);
-    if (controls.length < 2) return controls;
-    return [
-      `<div class="grid gap-4 sm:grid-cols-2">
-${indent(controls.join('\n\n'), 2)}
-</div>`,
-    ];
-  }).join('\n\n');
   const enctype = fields.some((field) => field.type === 'file') ? '\n  enctype="multipart/form-data"' : '';
 
   return `<script lang="ts">
@@ -69,7 +60,7 @@ ${indent(controls.join('\n\n'), 2)}
   class="space-y-4"
 >
   <Field.Group>
-${indent(markup, 4)}
+${markup}
   </Field.Group>
 
   <Button type="submit" disabled={submitForm.pending > 0}>
@@ -80,6 +71,21 @@ ${indent(markup, 4)}
 {#if submitForm.result}
   <p role="status" class="mt-4 text-sm">{submitForm.result.message}</p>
 {/if}`;
+}
+
+export function renderShadcnFields(rows: FieldRow[], components: ReadonlySet<string>, spa = false) {
+  const imports = [...components].map((component) => {
+    const statement = componentImports[component];
+    return spa ? statement.replaceAll('#lib/', '$lib/') : statement;
+  });
+  const markup = rows.flatMap((row) => {
+    const controls = row.fields.map((field) => renderField(field, spa));
+    if (controls.length < 2) return controls;
+    return [`<div class="grid gap-4 sm:grid-cols-2">
+${indent(controls.join('\n\n'), 2)}
+</div>`];
+  }).join('\n\n');
+  return { imports, markup: indent(markup, 4) };
 }
 
 function indent(code: string, spaces: number): string {
@@ -95,7 +101,7 @@ function formatOptions(field: InputTypeV2): string {
   return `[\n${options.join('\n')}\n]`;
 }
 
-function renderField(field: InputTypeV2): string {
+function renderField(field: InputTypeV2, spa: boolean): string {
   const { type, named_id: name = 'field' } = field;
   const label = escapeMarkup(field.label);
   const description = field.description
@@ -104,14 +110,25 @@ function renderField(field: InputTypeV2): string {
   const disabled = field.disabled ? 'disabled' : '';
   const required = field.required ? 'required' : '';
   const ref = fieldRef(name);
-  const invalid = `aria-invalid={Boolean(${ref}.issues()?.length)}`;
-  const describedBy = `aria-describedby="${field.description ? name + '-description ' : ''}${name}-error"`;
+  const inputName = (type: string) => spa ? `name="${name}"` : `name={${ref}.as('${type}').name}`;
+  const hasError = (key: string) => spa ? `Boolean(errors.${key})` : `Boolean(${fieldRef(key)}.issues()?.length)`;
+  const error = (key: string) => spa
+    ? `{#if errors.${key}}\n  <Field.Error id="${key}-error">{errors.${key}}</Field.Error>\n{/if}`
+    : fieldError(key);
+  const invalid = `aria-invalid={${hasError(name)}}`;
+  const descriptionId = field.description ? `${name}-description` : '';
+  const describedBy = spa
+    ? `aria-describedby={errors.${name} ? "${descriptionId ? descriptionId + ' ' : ''}${name}-error" : ${descriptionId ? JSON.stringify(descriptionId) : 'undefined'}}`
+    : `aria-describedby="${descriptionId ? descriptionId + ' ' : ''}${name}-error"`;
   const props = [`id="${name}"`, describedBy, invalid];
   const placeholder = field.placeholder ? `placeholder="${escapeMarkup(field.placeholder)}"` : '';
 
   function nativeInput(component: 'Input' | 'Textarea', inputType: string, ...extra: string[]): string {
+    const control = spa
+      ? [`name="${name}"`, ...(component === 'Input' ? [`type="${inputType.split(' ')[0]}"`] : []), inputType === 'file multiple' ? 'multiple' : '']
+      : [`{...${ref}.as('${inputType}')}`];
     return `<${component}
-${formatProps([`{...${ref}.as('${inputType}')}`, ...props, ...extra, required, disabled])}
+${formatProps([...control, ...props, ...extra, required, disabled])}
 />`;
   }
 
@@ -124,8 +141,8 @@ ${formatProps([`{...${ref}.as('${inputType}')}`, ...props, ...extra, required, d
   }
 
   function wrap(control: string, heading = `<Field.Label for="${name}">${label}</Field.Label>`): string {
-    return `<Field.Field data-invalid={Boolean(${ref}.issues()?.length)}>
-${indent([heading, control, description, fieldError(name)].filter(Boolean).join('\n'), 2)}
+    return `<Field.Field data-invalid={${spa ? `${hasError(name)} || undefined` : hasError(name)}}>
+${indent([heading, control, description, error(name)].filter(Boolean).join('\n'), 2)}
 </Field.Field>`;
   }
 
@@ -133,26 +150,24 @@ ${indent([heading, control, description, fieldError(name)].filter(Boolean).join(
     case 'boolean': {
       const component = field.category === 'switch' ? 'Switch' : 'Checkbox';
       return wrap(`<${component}
-  name={${ref}.as('checkbox').name}
+  ${inputName('checkbox')}
   value="on"
-  checked={${ref}.value() ?? false}
-${formatProps([...props, required, disabled])}
+${formatProps([spa ? '' : `checked={${ref}.value() ?? false}`, ...props, required, disabled])}
 />`);
     }
     case 'select': {
       const selectType = field.multiple ? 'multiple' : 'single';
       const inputType = field.multiple ? 'select multiple' : 'select';
       return wrap(`{@const options = ${formatOptions(field)}}
-{@const selected = ${ref}.as('${inputType}').value ?? ${field.multiple ? '[]' : "''"}}
+{@const selected = ${spa ? `value_${name}` : `${ref}.as('${inputType}').value ?? ${field.multiple ? '[]' : "''"}`}}
 {@const selectedLabel = options
   .filter((option) => ${field.multiple ? 'selected.includes(option.value)' : 'selected === option.value'})
   .map((option) => option.label)
   .join(', ')}
 <Select.Root
   type="${selectType}"
-  name={${ref}.as('${inputType}').name}
-  value={selected}
-${formatProps([`onValueChange={(value) => ${ref}.set(value)}`, required, disabled])}
+  ${inputName(inputType)}
+${formatProps([...(spa ? [`bind:value={value_${name}}`] : ['value={selected}', `onValueChange={(value) => ${ref}.set(value)}`]), required, disabled])}
 >
   <Select.Trigger
 ${formatProps(props, 4)}
@@ -175,40 +190,32 @@ ${formatProps(props, 4)}
       return `<Field.Set>
 ${indent([`<Field.Legend>${label}</Field.Legend>`, description].filter(Boolean).join('\n'), 2)}
   <RadioGroup.Root
-    name={${ref}.as('text').name}
-    value={${ref}.value() ?? ''}
-    onValueChange={(value) => ${ref}.set(value)}
-${formatProps([...props, required, disabled], 4)}
+    ${inputName('text')}
+${formatProps([...(spa ? [] : [`value={${ref}.value() ?? ''}`, `onValueChange={(value) => ${ref}.set(value)}`]), ...props, required, disabled], 4)}
   >
 ${items.join('\n')}
   </RadioGroup.Root>
-  ${fieldError(name)}
+${indent(error(name), 2)}
 </Field.Set>`;
     }
     case 'slider': {
       const min = Number.isFinite(field.min) ? field.min : 0;
       const max = Number.isFinite(field.max) ? field.max : 100;
-      const value = `${ref}.value() ?? ${min}`;
+      const value = spa ? `value_${name}` : `${ref}.value() ?? ${min}`;
       return wrap(`<Slider
   type="single"
   min={${min}}
   max={${max}}
-  value={${value}}
-  onValueChange={(value) => ${ref}.set(value)}
-${formatProps([`aria-labelledby="${name}-label"`, ...props, disabled])}
+${formatProps([...(spa ? [`bind:value={${value}}`] : [`value={${value}}`, `onValueChange={(value) => ${ref}.set(value)}`]), `aria-labelledby="${name}-label"`, ...props, disabled])}
 />
-<input {...${ref}.as('hidden', ${value})}${disabled ? ' disabled' : ''} />`,
+<input ${spa ? `type="hidden" name="${name}" value={${value}}` : `{...${ref}.as('hidden', ${value})}`}${disabled ? ' disabled' : ''} />`,
       `<span id="${name}-label" class="text-sm font-medium">${label} {${value}}</span>`);
     }
     case 'input-otp':
       return wrap(`<InputOTP.Root
   inputId="${name}"
-  name={${ref}.as('text').name}
-  value={${ref}.value() ?? ''}
-  onValueChange={(value) => ${ref}.set(value)}
-  maxlength={6}
-  pattern={REGEXP_ONLY_DIGITS}
-${formatProps([describedBy, invalid, required, disabled])}
+  ${inputName('text')}
+${formatProps([...(spa ? [] : [`value={${ref}.value() ?? ''}`, `onValueChange={(value) => ${ref}.set(value)}`]), 'maxlength={6}', 'pattern={REGEXP_ONLY_DIGITS}', describedBy, invalid, required, disabled])}
 >
   {#snippet children({ cells })}
     <InputOTP.Group>
@@ -224,7 +231,7 @@ ${formatProps([...props, placeholder, disabled, `bind:value={tags_${name}}`])}
 />
 {#each tags_${name} as tag (tag)}
   <input
-${formatProps(['type="hidden"', `name={${ref}.as('select multiple').name}`, 'value={tag}', disabled], 4)}
+${formatProps(['type="hidden"', inputName('select multiple'), 'value={tag}', disabled], 4)}
   />
 {/each}`);
     case 'location-input': {
@@ -233,16 +240,20 @@ ${formatProps(['type="hidden"', `name={${ref}.as('select multiple').name}`, 'val
         `<Field.Field>
   <Field.Label for="${key}">${text}</Field.Label>
   <Input
-${formatProps([`{...${fieldRef(key)}.as('text')}`, `id="${key}"`, `aria-describedby="${key}-error"`, required, disabled], 4)}
+${formatProps([
+  spa ? `name="${key}"` : `{...${fieldRef(key)}.as('text')}`, `id="${key}"`,
+  spa ? `aria-describedby={errors.${key} ? "${key}-error" : undefined}` : `aria-describedby="${key}-error"`,
+  spa ? `aria-invalid={${hasError(key)}}` : '', required, disabled,
+], 4)}
   />
-  ${fieldError(key)}
+${indent(error(key), 2)}
 </Field.Field>`);
       return `<Field.Set>
 ${indent([`<Field.Legend>${label}</Field.Legend>`, description, ...inputs].filter(Boolean).join('\n\n'), 2)}
 </Field.Set>`;
     }
     case 'combobox':
-      return wrap(renderCombobox(field, props, disabled));
+      return wrap(renderCombobox(field, props, disabled, spa));
     case 'textarea':
       return wrap(nativeInput('Textarea', 'text', placeholder));
     case 'file':
@@ -254,19 +265,20 @@ ${indent([`<Field.Legend>${label}</Field.Legend>`, description, ...inputs].filte
   }
 }
 
-function renderCombobox(field: InputTypeV2, props: string[], disabled: string): string {
+function renderCombobox(field: InputTypeV2, props: string[], disabled: string, spa: boolean): string {
   const { named_id: name = 'field', multiple } = field;
   const ref = fieldRef(name);
   const selectType = multiple ? 'select multiple' : 'select';
+  const setValue = (value: string) => spa ? `value_${name} = ${value};` : `${ref}.set(${value});`;
   const select = multiple
     ? `const next = selected.includes(option.value)
   ? selected.filter((value) => value !== option.value)
   : [...selected, option.value];
-${ref}.set(next);`
-    : `${ref}.set(option.value);
+${setValue('next')}`
+    : `${setValue('option.value')}
 open_${name} = false;`;
   const hiddenInput = `<input
-${formatProps(['type="hidden"', `name={${ref}.as('${selectType}').name}`, multiple ? '{value}' : "value={selected[0] ?? ''}", disabled])}
+${formatProps(['type="hidden"', spa ? `name="${name}"` : `name={${ref}.as('${selectType}').name}`, multiple ? '{value}' : "value={selected[0] ?? ''}", disabled])}
 />`;
   const hidden = multiple
     ? `{#each selected as value (value)}
@@ -274,8 +286,12 @@ ${indent(hiddenInput, 2)}
 {/each}`
     : hiddenInput;
 
+  const selection = spa
+    ? (multiple ? `value_${name}` : `[value_${name}]`)
+    : (multiple ? `${ref}.as('select multiple').value ?? []` : `[${ref}.value() ?? '']`);
+
   return `{@const options = ${formatOptions(field)}}
-{@const selected = ${multiple ? `${ref}.as('select multiple').value ?? []` : `[${ref}.value() ?? '']`}}
+{@const selected = ${selection}}
 {@const selectedLabel = options
   .filter((option) => selected.includes(option.value))
   .map((option) => option.label)

@@ -5,6 +5,7 @@ import type { ModeType } from './export-modes.ts';
 import { schemaOptions } from './schema-options.ts';
 import { escapeMarkup, getLocationKeys, getOptions } from './field-code-utils.ts';
 import { generateShadcnRemoteClient } from './shadcn-remote-client.ts';
+import { generateShadcnSpaClient } from './shadcn-spa-client.ts';
 
 export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'structure';
 export type ClientServerVariant = 'client' | 'server';
@@ -1055,12 +1056,13 @@ export function generateInstallCommand(fields: InputTypeV2[], schemaType: Schema
   const deps = mode === 'superforms' ? ['sveltekit-superforms', pkg] : [pkg];
   if (imports.has('Combobox')) deps.push('@lucide/svelte');
   if (imports.has('InputOTP')) deps.push('bits-ui');
+  const uiAlias = mode === 'shadcn-spa' ? '$lib/components/ui' : '#lib/components/ui';
 
   let command = `${installCmd} ${deps.join(' ')}
 
 # Initialize shadcn-svelte if it isn't configured yet
 ${runnerCmd} shadcn-svelte@latest init
-# Use #lib/components/ui as the UI alias in components.json, or match the imports to your alias
+# Use ${uiAlias} as the UI alias in components.json, or match the imports to your alias
 ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
 
   if (imports.has('TagsInput')) {
@@ -1069,11 +1071,22 @@ ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
     command += `${runnerCmd} jsrepo@latest add @ieedan/shadcn-svelte-extras/tags-input\n`;
   }
 
-  return mode === 'shadcn-remote' ? `${command.trim()}\n${remoteSetup}` : command.trim();
+  if (mode === 'shadcn-remote') return `${command.trim()}\n${remoteSetup}`;
+  if (mode === 'shadcn-spa') {
+    command += '\n# Import Form from ./form.svelte and pass onSubmit={save} to connect your API.\n';
+    command += '# Your save function receives validated values and should throw if submission fails.\n';
+  }
+  return command.trim();
 }
 
 // Generate file structure ASCII diagram
 export function generateFileStructure(mode: ModeType): string {
+  if (mode === 'shadcn-spa') {
+    return `📁 your-form/
+├── form.svelte
+└── schema.ts`;
+  }
+
   if (mode === 'superforms') {
     return `📁 your-route/
 ├── +page.svelte
@@ -1103,7 +1116,7 @@ export function generateAllCode(
 
       let base = (field.named_id || 'field').replace(/[^a-zA-Z0-9_]/g, '_');
       if (!/^[a-zA-Z_]/.test(base) || base in Object.prototype) base = `field_${base}`;
-      if (mode !== 'superforms' && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
+      if ((mode === 'remote' || mode === 'shadcn-remote') && field.type === 'password' && !base.startsWith('_')) base = `_${base}`;
       let name = base;
       let keys = field.type === 'location-input' ? getLocationKeys({ ...field, named_id: name }) : [name];
       for (let suffix = 2; usedNames.has(name) || keys.some(key => usedNames.has(key)); suffix++) {
@@ -1117,17 +1130,30 @@ export function generateAllCode(
   }));
   const fields = rows.flatMap(r => r.fields);
   const exportFields = exportRows.flatMap(row => row.fields);
+  let client: string;
+  let server: string;
+  switch (mode) {
+    case 'superforms':
+      client = generateSuperformsClient(exportRows, schemaType);
+      server = generateSuperformsServer(schemaType, exportFields);
+      break;
+    case 'shadcn-remote':
+      client = generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields));
+      server = generateRemoteServer();
+      break;
+    case 'shadcn-spa':
+      client = generateShadcnSpaClient(exportRows, getUniqueImports(exportFields), schemaType);
+      server = '';
+      break;
+    default:
+      client = generateRemoteClient(exportRows);
+      server = generateRemoteServer();
+  }
 
   return {
     schema: generateSchema(exportFields, schemaType, mode),
-    client: mode === 'superforms'
-      ? generateSuperformsClient(exportRows, schemaType)
-      : mode === 'shadcn-remote'
-        ? generateShadcnRemoteClient(exportRows, getUniqueImports(exportFields))
-        : generateRemoteClient(exportRows),
-    server: mode === 'superforms'
-      ? generateSuperformsServer(schemaType, exportFields)
-      : generateRemoteServer(),
+    client,
+    server,
     json: generateJSON(fields),
     install: generateInstallCommand(fields, schemaType, mode, packageManager),
     structure: generateFileStructure(mode),

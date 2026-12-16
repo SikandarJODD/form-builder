@@ -1,4 +1,4 @@
-const exportModes = ['shadcn-remote', 'superforms', 'remote'] as const;
+const exportModes = ['shadcn-remote', 'superforms', 'remote', 'shadcn-spa'] as const;
 
 export type ModeType = (typeof exportModes)[number];
 export const defaultExportMode = exportModes[0];
