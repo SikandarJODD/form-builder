@@ -16,11 +16,9 @@
   import Slider from "#lib/components/ui/slider/slider.svelte";
   import Eye from "@lucide/svelte/icons/eye";
   import Trash2 from "@lucide/svelte/icons/trash-2";
-  import Check from "@lucide/svelte/icons/check";
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
   import AlertCircle from "@lucide/svelte/icons/alert-circle";
   import { toast } from "svelte-sonner";
-  import { cn } from "#lib/utils.ts";
   // New component imports
   import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
   import * as InputOTP from "#lib/components/ui/input-otp/index.ts";
@@ -289,7 +287,7 @@
         {#each formV2.rows as row (row.id)}
           <div class="flex gap-4">
             {#each row.fields as field (field.id)}
-              <div class={row.fields.length > 1 ? "flex-1" : "w-full"}>
+              <div class={row.fields.length > 1 ? "min-w-0 flex-1" : "w-full"}>
                 {#if field.type === "h1"}
                   <h1 class="text-2xl font-bold">{field.label}</h1>
                 {:else if field.type === "h2"}
@@ -464,10 +462,11 @@
                   </div>
                 {:else if field.type === "select"}
                   {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-select-${fieldId}`}
                   {@const options = getOptions(field)}
                   {@const selected = fieldValues[fieldId]}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
@@ -486,12 +485,14 @@
                             onValueChange: (value: string) => handleFieldChange(fieldId, value, field),
                           })}
                     >
-                      <Select.Trigger disabled={field.disabled} aria-invalid={!!validationErrors[fieldId]}>
-                        {options.filter((option) =>
-                          Array.isArray(selected) ? selected.includes(option.value) : selected === option.value,
-                        ).map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                      <Select.Trigger id={triggerId} class="w-full" disabled={field.disabled} aria-invalid={!!validationErrors[fieldId]}>
+                        <span class="truncate">
+                          {options.filter((option) =>
+                            Array.isArray(selected) ? selected.includes(option.value) : selected === option.value,
+                          ).map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                        </span>
                       </Select.Trigger>
-                      <Select.Content>
+                      <Select.Content align="start">
                         {#each options as option, index (index)}
                           <Select.Item value={option.value} label={option.label} />
                         {/each}
@@ -505,6 +506,7 @@
                   </div>
                 {:else if field.type === "combobox"}
                   {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-combobox-${fieldId}`}
                   {@const value = fieldValues[fieldId]}
                   {@const selected = Array.isArray(value) ? value : [value]}
                   {@const options =
@@ -512,7 +514,7 @@
                       ? field.options
                       : comboboxOptions}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
@@ -523,7 +525,7 @@
                       onOpenChange={(isOpen) =>
                         (comboboxOpen[fieldId] = isOpen)}
                     >
-                      <Popover.Trigger>
+                      <Popover.Trigger id={triggerId}>
                         {#snippet child({ props })}
                           <Button
                             {...props}
@@ -532,17 +534,23 @@
                             role="combobox"
                             aria-expanded={comboboxOpen[fieldId] ?? false}
                             disabled={field.disabled}
-                            class="w-full justify-between"
+                            class="w-full justify-between text-left"
                           >
-                            {options.filter((option) => selected.includes(option.value))
-                              .map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                            <span class="truncate">
+                              {options.filter((option) => selected.includes(option.value))
+                                .map((option) => option.label).join(", ") || field.placeholder || "Select..."}
+                            </span>
                             <ChevronsUpDown
-                              class="ml-2 h-4 w-4 shrink-0 opacity-50"
+                              class="size-4 shrink-0 opacity-50"
+                              aria-hidden="true"
                             />
                           </Button>
                         {/snippet}
                       </Popover.Trigger>
-                      <Popover.Content class="w-50 p-0">
+                      <Popover.Content
+                        align="start"
+                        class="w-(--bits-popover-anchor-width) max-w-(--bits-popover-content-available-width) p-0"
+                      >
                         <Command.Root>
                           <Command.Input placeholder="Search..." />
                           <Command.List>
@@ -551,6 +559,8 @@
                               {#each options as option, index (index)}
                                 <Command.Item
                                   value={option.value}
+                                  keywords={[option.label]}
+                                  data-checked={selected.includes(option.value)}
                                   onSelect={() => {
                                     if (field.multiple) {
                                       const next = selected.includes(option.value)
@@ -563,15 +573,7 @@
                                     }
                                   }}
                                 >
-                                  <Check
-                                    class={cn(
-                                      "mr-2 h-4 w-4",
-                                      selected.includes(option.value)
-                                        ? "opacity-100"
-                                        : "opacity-0",
-                                    )}
-                                  />
-                                  {option.label}
+                                  <span class="truncate">{option.label}</span>
                                 </Command.Item>
                               {/each}
                             </Command.Group>
@@ -657,14 +659,16 @@
                   </div>
                 {:else if field.type === "date-picker"}
                   {@const fieldId = field.id ?? ""}
+                  {@const triggerId = `preview-date-${fieldId}`}
                   <div class="space-y-1.5">
-                    <Label>
+                    <Label for={triggerId}>
                       {field.label}
                       {#if field.required}<span class="text-destructive">
                           *
                         </span>{/if}
                     </Label>
                     <DatePicker
+                      id={triggerId}
                       placeholder={field.placeholder}
                       disabled={field.disabled}
                       onValueChange={(date) =>
