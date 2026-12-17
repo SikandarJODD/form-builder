@@ -1,0 +1,33 @@
+[
+	{
+		"name": "location-input",
+		"title": "Location input",
+		"type": "registry:block",
+		"description": "Search for a country, then choose a state where available.",
+		"dependencies": [
+			"@lucide/svelte",
+			"runed"
+		],
+		"registryDependencies": [
+			"button",
+			"popover",
+			"command",
+			"scroll-area"
+		],
+		"relativeUrl": "location-input.json"
+	},
+	{
+		"name": "password-input",
+		"title": "Password input",
+		"type": "registry:block",
+		"description": "A password field with a button to show or hide its value.",
+		"dependencies": [
+			"@lucide/svelte"
+		],
+		"registryDependencies": [
+			"input",
+			"label"
+		],
+		"relativeUrl": "password-input.json"
+	}
+]

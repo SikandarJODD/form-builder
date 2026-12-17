@@ -2,10 +2,8 @@
   import { slide } from "svelte/transition";
   let navs = [
     { name: "Home", url: "/" },
-    // {
-    //   name: "Templates",
-    //   url: "/templates",
-    // },
+    { name: "Docs", url: "/docs/intro" },
+    { name: "Components", url: "/components/location-input" },
   ];
   import Button from "#lib/components/ui/button/button.svelte";
 
@@ -46,7 +44,7 @@
             />
           </svg>
         </a>
-        <div class="hidden sm:ml-6 sm:flex justify-between w-full items-center">
+        <div class="hidden lg:ml-6 lg:flex justify-between w-full items-center">
           <div class="flex space-x-4">
             {#each navs as nav}
               <a href={nav.url}>
@@ -135,10 +133,10 @@
           </div>
         </div>
       </div>
-      <div class="hidden sm:ml-2 sm:block">
+      <div class="hidden lg:ml-2 lg:block">
         {@render socials()}
       </div>
-      <div class="-mr-2 flex sm:hidden">
+      <div class="-mr-2 flex lg:hidden">
         <!-- Mobile menu button -->
         <Button
           onclick={() => (isMobileMenu = !isMobileMenu)}
@@ -185,7 +183,7 @@
 
   <!-- Mobile menu, show/hide based on menu state. -->
   {#if isMobileMenu}
-    <div transition:slide class="sm:hidden" id="mobile-menu">
+    <div transition:slide class="lg:hidden" id="mobile-menu">
       <div class="space-y-1 px-2">
         <!-- Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" -->
         {#each navs as nav}

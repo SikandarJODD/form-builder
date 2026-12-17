@@ -1048,9 +1048,8 @@ ${runnerCmd} shadcn-svelte@latest init
 ${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
 
   if (imports.has('TagsInput')) {
-    command += `\n# Install Tags Input into src/lib/components/ui with jsrepo\n`;
-    command += `# Configure component paths as shown at https://www.shadcn-svelte-extras.com/docs/installation\n`;
-    command += `${runnerCmd} jsrepo@latest add @ieedan/shadcn-svelte-extras/tags-input\n`;
+    command += `\n# Add Tags Input to src/lib/components/ui using the upstream installation guide:\n`;
+    command += `# https://shadcn-svelte-extras.com/docs/components/tags-input\n`;
   }
 
   if (mode === 'shadcn-remote') return `${command.trim()}\n${remoteSetup}`;

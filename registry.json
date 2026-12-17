@@ -1,0 +1,1090 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "bhide-svelte",
+  "homepage": "https://bhide.dev",
+  "items": [
+    {
+      "name": "location-input",
+      "type": "registry:block",
+      "title": "Location input",
+      "description": "Search for a country, then choose a state where available.",
+      "dependencies": [
+        "@lucide/svelte",
+        "runed"
+      ],
+      "registryDependencies": [
+        "button",
+        "popover",
+        "command",
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "src/lib/components/main/location-selector/index.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/location-selector/index.ts"
+        },
+        {
+          "path": "src/lib/components/main/location-selector/location-selector.svelte",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/location-selector/location-selector.svelte"
+        },
+        {
+          "path": "src/lib/components/main/location-selector/types.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/location-selector/types.ts"
+        },
+        {
+          "path": "src/lib/components/main/location-selector/state-data.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/location-selector/state-data.ts"
+        },
+        {
+          "path": "src/lib/data/countries.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/countries.json"
+        },
+        {
+          "path": "src/lib/data/states/1.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/1.json"
+        },
+        {
+          "path": "src/lib/data/states/10.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/10.json"
+        },
+        {
+          "path": "src/lib/data/states/100.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/100.json"
+        },
+        {
+          "path": "src/lib/data/states/101.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/101.json"
+        },
+        {
+          "path": "src/lib/data/states/102.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/102.json"
+        },
+        {
+          "path": "src/lib/data/states/103.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/103.json"
+        },
+        {
+          "path": "src/lib/data/states/104.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/104.json"
+        },
+        {
+          "path": "src/lib/data/states/105.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/105.json"
+        },
+        {
+          "path": "src/lib/data/states/106.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/106.json"
+        },
+        {
+          "path": "src/lib/data/states/107.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/107.json"
+        },
+        {
+          "path": "src/lib/data/states/108.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/108.json"
+        },
+        {
+          "path": "src/lib/data/states/109.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/109.json"
+        },
+        {
+          "path": "src/lib/data/states/11.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/11.json"
+        },
+        {
+          "path": "src/lib/data/states/111.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/111.json"
+        },
+        {
+          "path": "src/lib/data/states/112.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/112.json"
+        },
+        {
+          "path": "src/lib/data/states/113.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/113.json"
+        },
+        {
+          "path": "src/lib/data/states/114.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/114.json"
+        },
+        {
+          "path": "src/lib/data/states/115.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/115.json"
+        },
+        {
+          "path": "src/lib/data/states/116.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/116.json"
+        },
+        {
+          "path": "src/lib/data/states/117.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/117.json"
+        },
+        {
+          "path": "src/lib/data/states/118.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/118.json"
+        },
+        {
+          "path": "src/lib/data/states/119.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/119.json"
+        },
+        {
+          "path": "src/lib/data/states/12.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/12.json"
+        },
+        {
+          "path": "src/lib/data/states/120.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/120.json"
+        },
+        {
+          "path": "src/lib/data/states/121.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/121.json"
+        },
+        {
+          "path": "src/lib/data/states/122.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/122.json"
+        },
+        {
+          "path": "src/lib/data/states/123.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/123.json"
+        },
+        {
+          "path": "src/lib/data/states/124.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/124.json"
+        },
+        {
+          "path": "src/lib/data/states/125.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/125.json"
+        },
+        {
+          "path": "src/lib/data/states/126.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/126.json"
+        },
+        {
+          "path": "src/lib/data/states/127.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/127.json"
+        },
+        {
+          "path": "src/lib/data/states/129.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/129.json"
+        },
+        {
+          "path": "src/lib/data/states/130.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/130.json"
+        },
+        {
+          "path": "src/lib/data/states/131.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/131.json"
+        },
+        {
+          "path": "src/lib/data/states/132.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/132.json"
+        },
+        {
+          "path": "src/lib/data/states/133.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/133.json"
+        },
+        {
+          "path": "src/lib/data/states/134.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/134.json"
+        },
+        {
+          "path": "src/lib/data/states/135.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/135.json"
+        },
+        {
+          "path": "src/lib/data/states/137.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/137.json"
+        },
+        {
+          "path": "src/lib/data/states/139.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/139.json"
+        },
+        {
+          "path": "src/lib/data/states/14.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/14.json"
+        },
+        {
+          "path": "src/lib/data/states/140.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/140.json"
+        },
+        {
+          "path": "src/lib/data/states/142.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/142.json"
+        },
+        {
+          "path": "src/lib/data/states/143.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/143.json"
+        },
+        {
+          "path": "src/lib/data/states/144.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/144.json"
+        },
+        {
+          "path": "src/lib/data/states/145.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/145.json"
+        },
+        {
+          "path": "src/lib/data/states/146.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/146.json"
+        },
+        {
+          "path": "src/lib/data/states/147.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/147.json"
+        },
+        {
+          "path": "src/lib/data/states/149.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/149.json"
+        },
+        {
+          "path": "src/lib/data/states/15.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/15.json"
+        },
+        {
+          "path": "src/lib/data/states/150.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/150.json"
+        },
+        {
+          "path": "src/lib/data/states/151.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/151.json"
+        },
+        {
+          "path": "src/lib/data/states/152.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/152.json"
+        },
+        {
+          "path": "src/lib/data/states/153.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/153.json"
+        },
+        {
+          "path": "src/lib/data/states/154.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/154.json"
+        },
+        {
+          "path": "src/lib/data/states/155.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/155.json"
+        },
+        {
+          "path": "src/lib/data/states/156.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/156.json"
+        },
+        {
+          "path": "src/lib/data/states/157.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/157.json"
+        },
+        {
+          "path": "src/lib/data/states/158.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/158.json"
+        },
+        {
+          "path": "src/lib/data/states/159.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/159.json"
+        },
+        {
+          "path": "src/lib/data/states/16.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/16.json"
+        },
+        {
+          "path": "src/lib/data/states/160.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/160.json"
+        },
+        {
+          "path": "src/lib/data/states/161.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/161.json"
+        },
+        {
+          "path": "src/lib/data/states/165.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/165.json"
+        },
+        {
+          "path": "src/lib/data/states/166.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/166.json"
+        },
+        {
+          "path": "src/lib/data/states/167.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/167.json"
+        },
+        {
+          "path": "src/lib/data/states/168.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/168.json"
+        },
+        {
+          "path": "src/lib/data/states/169.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/169.json"
+        },
+        {
+          "path": "src/lib/data/states/17.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/17.json"
+        },
+        {
+          "path": "src/lib/data/states/170.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/170.json"
+        },
+        {
+          "path": "src/lib/data/states/171.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/171.json"
+        },
+        {
+          "path": "src/lib/data/states/172.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/172.json"
+        },
+        {
+          "path": "src/lib/data/states/173.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/173.json"
+        },
+        {
+          "path": "src/lib/data/states/174.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/174.json"
+        },
+        {
+          "path": "src/lib/data/states/176.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/176.json"
+        },
+        {
+          "path": "src/lib/data/states/177.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/177.json"
+        },
+        {
+          "path": "src/lib/data/states/178.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/178.json"
+        },
+        {
+          "path": "src/lib/data/states/179.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/179.json"
+        },
+        {
+          "path": "src/lib/data/states/18.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/18.json"
+        },
+        {
+          "path": "src/lib/data/states/181.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/181.json"
+        },
+        {
+          "path": "src/lib/data/states/182.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/182.json"
+        },
+        {
+          "path": "src/lib/data/states/183.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/183.json"
+        },
+        {
+          "path": "src/lib/data/states/185.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/185.json"
+        },
+        {
+          "path": "src/lib/data/states/186.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/186.json"
+        },
+        {
+          "path": "src/lib/data/states/188.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/188.json"
+        },
+        {
+          "path": "src/lib/data/states/19.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/19.json"
+        },
+        {
+          "path": "src/lib/data/states/191.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/191.json"
+        },
+        {
+          "path": "src/lib/data/states/192.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/192.json"
+        },
+        {
+          "path": "src/lib/data/states/193.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/193.json"
+        },
+        {
+          "path": "src/lib/data/states/194.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/194.json"
+        },
+        {
+          "path": "src/lib/data/states/195.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/195.json"
+        },
+        {
+          "path": "src/lib/data/states/196.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/196.json"
+        },
+        {
+          "path": "src/lib/data/states/197.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/197.json"
+        },
+        {
+          "path": "src/lib/data/states/198.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/198.json"
+        },
+        {
+          "path": "src/lib/data/states/199.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/199.json"
+        },
+        {
+          "path": "src/lib/data/states/20.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/20.json"
+        },
+        {
+          "path": "src/lib/data/states/200.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/200.json"
+        },
+        {
+          "path": "src/lib/data/states/201.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/201.json"
+        },
+        {
+          "path": "src/lib/data/states/202.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/202.json"
+        },
+        {
+          "path": "src/lib/data/states/203.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/203.json"
+        },
+        {
+          "path": "src/lib/data/states/204.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/204.json"
+        },
+        {
+          "path": "src/lib/data/states/206.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/206.json"
+        },
+        {
+          "path": "src/lib/data/states/207.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/207.json"
+        },
+        {
+          "path": "src/lib/data/states/208.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/208.json"
+        },
+        {
+          "path": "src/lib/data/states/209.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/209.json"
+        },
+        {
+          "path": "src/lib/data/states/21.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/21.json"
+        },
+        {
+          "path": "src/lib/data/states/210.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/210.json"
+        },
+        {
+          "path": "src/lib/data/states/212.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/212.json"
+        },
+        {
+          "path": "src/lib/data/states/213.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/213.json"
+        },
+        {
+          "path": "src/lib/data/states/214.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/214.json"
+        },
+        {
+          "path": "src/lib/data/states/215.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/215.json"
+        },
+        {
+          "path": "src/lib/data/states/216.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/216.json"
+        },
+        {
+          "path": "src/lib/data/states/217.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/217.json"
+        },
+        {
+          "path": "src/lib/data/states/218.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/218.json"
+        },
+        {
+          "path": "src/lib/data/states/219.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/219.json"
+        },
+        {
+          "path": "src/lib/data/states/22.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/22.json"
+        },
+        {
+          "path": "src/lib/data/states/220.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/220.json"
+        },
+        {
+          "path": "src/lib/data/states/222.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/222.json"
+        },
+        {
+          "path": "src/lib/data/states/223.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/223.json"
+        },
+        {
+          "path": "src/lib/data/states/224.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/224.json"
+        },
+        {
+          "path": "src/lib/data/states/225.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/225.json"
+        },
+        {
+          "path": "src/lib/data/states/226.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/226.json"
+        },
+        {
+          "path": "src/lib/data/states/228.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/228.json"
+        },
+        {
+          "path": "src/lib/data/states/229.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/229.json"
+        },
+        {
+          "path": "src/lib/data/states/23.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/23.json"
+        },
+        {
+          "path": "src/lib/data/states/230.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/230.json"
+        },
+        {
+          "path": "src/lib/data/states/231.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/231.json"
+        },
+        {
+          "path": "src/lib/data/states/232.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/232.json"
+        },
+        {
+          "path": "src/lib/data/states/233.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/233.json"
+        },
+        {
+          "path": "src/lib/data/states/234.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/234.json"
+        },
+        {
+          "path": "src/lib/data/states/235.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/235.json"
+        },
+        {
+          "path": "src/lib/data/states/236.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/236.json"
+        },
+        {
+          "path": "src/lib/data/states/237.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/237.json"
+        },
+        {
+          "path": "src/lib/data/states/239.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/239.json"
+        },
+        {
+          "path": "src/lib/data/states/24.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/24.json"
+        },
+        {
+          "path": "src/lib/data/states/240.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/240.json"
+        },
+        {
+          "path": "src/lib/data/states/242.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/242.json"
+        },
+        {
+          "path": "src/lib/data/states/245.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/245.json"
+        },
+        {
+          "path": "src/lib/data/states/246.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/246.json"
+        },
+        {
+          "path": "src/lib/data/states/247.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/247.json"
+        },
+        {
+          "path": "src/lib/data/states/248.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/248.json"
+        },
+        {
+          "path": "src/lib/data/states/25.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/25.json"
+        },
+        {
+          "path": "src/lib/data/states/26.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/26.json"
+        },
+        {
+          "path": "src/lib/data/states/27.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/27.json"
+        },
+        {
+          "path": "src/lib/data/states/28.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/28.json"
+        },
+        {
+          "path": "src/lib/data/states/29.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/29.json"
+        },
+        {
+          "path": "src/lib/data/states/3.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/3.json"
+        },
+        {
+          "path": "src/lib/data/states/31.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/31.json"
+        },
+        {
+          "path": "src/lib/data/states/33.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/33.json"
+        },
+        {
+          "path": "src/lib/data/states/34.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/34.json"
+        },
+        {
+          "path": "src/lib/data/states/35.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/35.json"
+        },
+        {
+          "path": "src/lib/data/states/36.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/36.json"
+        },
+        {
+          "path": "src/lib/data/states/37.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/37.json"
+        },
+        {
+          "path": "src/lib/data/states/38.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/38.json"
+        },
+        {
+          "path": "src/lib/data/states/39.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/39.json"
+        },
+        {
+          "path": "src/lib/data/states/4.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/4.json"
+        },
+        {
+          "path": "src/lib/data/states/40.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/40.json"
+        },
+        {
+          "path": "src/lib/data/states/42.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/42.json"
+        },
+        {
+          "path": "src/lib/data/states/43.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/43.json"
+        },
+        {
+          "path": "src/lib/data/states/44.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/44.json"
+        },
+        {
+          "path": "src/lib/data/states/45.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/45.json"
+        },
+        {
+          "path": "src/lib/data/states/48.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/48.json"
+        },
+        {
+          "path": "src/lib/data/states/49.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/49.json"
+        },
+        {
+          "path": "src/lib/data/states/50.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/50.json"
+        },
+        {
+          "path": "src/lib/data/states/51.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/51.json"
+        },
+        {
+          "path": "src/lib/data/states/53.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/53.json"
+        },
+        {
+          "path": "src/lib/data/states/54.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/54.json"
+        },
+        {
+          "path": "src/lib/data/states/55.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/55.json"
+        },
+        {
+          "path": "src/lib/data/states/56.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/56.json"
+        },
+        {
+          "path": "src/lib/data/states/57.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/57.json"
+        },
+        {
+          "path": "src/lib/data/states/58.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/58.json"
+        },
+        {
+          "path": "src/lib/data/states/59.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/59.json"
+        },
+        {
+          "path": "src/lib/data/states/6.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/6.json"
+        },
+        {
+          "path": "src/lib/data/states/60.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/60.json"
+        },
+        {
+          "path": "src/lib/data/states/61.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/61.json"
+        },
+        {
+          "path": "src/lib/data/states/62.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/62.json"
+        },
+        {
+          "path": "src/lib/data/states/63.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/63.json"
+        },
+        {
+          "path": "src/lib/data/states/64.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/64.json"
+        },
+        {
+          "path": "src/lib/data/states/65.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/65.json"
+        },
+        {
+          "path": "src/lib/data/states/66.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/66.json"
+        },
+        {
+          "path": "src/lib/data/states/67.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/67.json"
+        },
+        {
+          "path": "src/lib/data/states/68.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/68.json"
+        },
+        {
+          "path": "src/lib/data/states/69.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/69.json"
+        },
+        {
+          "path": "src/lib/data/states/7.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/7.json"
+        },
+        {
+          "path": "src/lib/data/states/70.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/70.json"
+        },
+        {
+          "path": "src/lib/data/states/73.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/73.json"
+        },
+        {
+          "path": "src/lib/data/states/74.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/74.json"
+        },
+        {
+          "path": "src/lib/data/states/75.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/75.json"
+        },
+        {
+          "path": "src/lib/data/states/79.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/79.json"
+        },
+        {
+          "path": "src/lib/data/states/80.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/80.json"
+        },
+        {
+          "path": "src/lib/data/states/81.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/81.json"
+        },
+        {
+          "path": "src/lib/data/states/82.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/82.json"
+        },
+        {
+          "path": "src/lib/data/states/83.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/83.json"
+        },
+        {
+          "path": "src/lib/data/states/85.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/85.json"
+        },
+        {
+          "path": "src/lib/data/states/87.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/87.json"
+        },
+        {
+          "path": "src/lib/data/states/90.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/90.json"
+        },
+        {
+          "path": "src/lib/data/states/92.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/92.json"
+        },
+        {
+          "path": "src/lib/data/states/93.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/93.json"
+        },
+        {
+          "path": "src/lib/data/states/94.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/94.json"
+        },
+        {
+          "path": "src/lib/data/states/95.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/95.json"
+        },
+        {
+          "path": "src/lib/data/states/97.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/97.json"
+        },
+        {
+          "path": "src/lib/data/states/98.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/98.json"
+        },
+        {
+          "path": "src/lib/data/states/99.json",
+          "type": "registry:file",
+          "target": "~/src/lib/data/states/99.json"
+        }
+      ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:block",
+      "title": "Password input",
+      "description": "A password field with a button to show or hide its value.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "input",
+        "label"
+      ],
+      "files": [
+        {
+          "path": "src/lib/components/main/password-input/index.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/password-input/index.ts"
+        },
+        {
+          "path": "src/lib/components/main/password-input/password-input.svelte",
+          "type": "registry:file",
+          "target": "~/src/lib/components/main/password-input/password-input.svelte"
+        }
+      ]
+    }
+  ]
+}
