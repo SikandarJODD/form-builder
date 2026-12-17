@@ -21,6 +21,7 @@ const modelEntry = z.object({
     output_modalities: z.array(z.string()),
   }),
   supported_parameters: z.array(z.string()),
+  context_length: z.number().int().positive().nullish(),
   pricing: z.object({ prompt: tokenPrice, completion: tokenPrice }),
 });
 
@@ -30,6 +31,8 @@ type CatalogModel = {
   provider: string;
   inputPrice: number;
   outputPrice: number;
+  contextLimit?: number;
+  supportsReasoning: boolean;
 };
 
 let cache: { models: CatalogModel[]; expiresAt: number } | undefined;
@@ -55,7 +58,7 @@ async function fetchModels() {
   for (const entry of data) {
     const parsed = modelEntry.safeParse(entry);
     if (!parsed.success) continue;
-    const { id, name, architecture, supported_parameters, pricing } =
+    const { id, name, architecture, supported_parameters, context_length, pricing } =
       parsed.data;
     if (
       id.endsWith(":batch") ||
@@ -82,6 +85,8 @@ async function fetchModels() {
       provider: separator < 0 ? provider : name.slice(0, separator),
       inputPrice: pricing.prompt * 1_000_000,
       outputPrice: pricing.completion * 1_000_000,
+      contextLimit: context_length ?? undefined,
+      supportsReasoning: supported_parameters.includes("reasoning"),
     });
     providerCounts.set(provider, providerCount + 1);
     if (models.length === providerCounts.size * maxModelsPerProvider) break;

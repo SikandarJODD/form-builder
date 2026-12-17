@@ -4,6 +4,8 @@ import {
   NoOutputGeneratedError,
   Output,
   streamText,
+  toUIMessageChunk,
+  type UIMessageChunk,
 } from "ai";
 import { z } from "zod";
 import { draftRows, formOutput } from "./form-output";
@@ -14,16 +16,18 @@ export const generateFormInput = z.object({
   prompt: z.string().trim().min(1).max(2000),
   draft: draftRows,
   modelId: z.string().max(256).regex(/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/i).optional(),
+  enableReasoning: z.boolean().optional(),
 });
 
 export type GenerateFormResult = Awaited<ReturnType<typeof generateForm>>;
 
 export async function generateForm(
-  { apiKey, prompt, draft, modelId }: z.infer<typeof generateFormInput>,
+  { apiKey, prompt, draft, modelId, enableReasoning }: z.infer<typeof generateFormInput>,
   requestSignal: AbortSignal,
+  write: (chunk: UIMessageChunk) => void,
 ) {
   const abortSignal = AbortSignal.any([requestSignal, AbortSignal.timeout(45_000)]);
-  const model = openRouterModel(apiKey, modelId);
+  const model = openRouterModel(apiKey, modelId, enableReasoning);
 
   for (let attempt = 0; attempt < 2; attempt++) {
     let streamError: unknown;
@@ -46,6 +50,11 @@ export async function generateForm(
         maxOutputTokens: 6000,
         maxRetries: 0,
         abortSignal,
+        onChunk: ({ chunk }) => {
+          if (chunk.type !== "reasoning-delta") return;
+          const part = toUIMessageChunk(chunk, { sendReasoning: true });
+          if (part) write(part);
+        },
         onError: ({ error }) => {
           streamError = error;
         },
@@ -53,7 +62,12 @@ export async function generateForm(
 
       const output = await result.output;
       if (streamError) throw streamError;
-      return { output };
+      const { inputTokens, outputTokens, outputTokenDetails } = await result.usage;
+      const reasoning = outputTokenDetails.reasoningTokens;
+      const usage = inputTokens !== undefined && outputTokens !== undefined
+        ? { input: inputTokens, output: Math.max(0, outputTokens - (reasoning ?? 0)), reasoning }
+        : undefined;
+      return { output, usage };
     } catch (cause) {
       const error = streamError ?? cause;
       if (requestSignal.aborted) {
@@ -77,7 +91,10 @@ export async function generateForm(
         return { error: "The model ran out of space. Try asking for a shorter form.", reason: "output_limit", canRetry: false };
       }
       if (NoObjectGeneratedError.isInstance(error) || NoOutputGeneratedError.isInstance(error)) {
-        if (attempt === 0) continue;
+        if (attempt === 0) {
+          write({ type: "data-reasoning-reset", data: null });
+          continue;
+        }
         return { error: "The model couldn’t return a valid form after retrying. Try again.", reason: "invalid_output" };
       }
       break;

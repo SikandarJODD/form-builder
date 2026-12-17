@@ -11,6 +11,7 @@
     pending = false,
     placeholder = "describe your form…",
     actions,
+    trailingActions,
     onSend,
     onStop,
   }: {
@@ -19,6 +20,7 @@
     pending?: boolean;
     placeholder?: string;
     actions?: Snippet;
+    trailingActions?: Snippet;
     onSend: (prompt: string) => void;
     onStop?: () => void;
   } = $props();
@@ -54,6 +56,7 @@
           {@render actions()}
         </div>
       {/if}
+      {@render trailingActions?.()}
       {#if pending && onStop}
         <InputGroup.Button
           type="button"

@@ -18,6 +18,7 @@
   import * as Bubble from "#lib/components/ui/bubble/index.js";
   import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
+  import Context from "#lib/components/ui/context/context.svelte";
   import { CopyButton } from "#lib/components/ui/copy-button/index.js";
   import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
   import * as Empty from "#lib/components/ui/empty/index.js";
@@ -27,13 +28,16 @@
   import * as MessageScroller from "#lib/components/ui/message-scroller/index.js";
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
   import * as Trace from "#lib/components/ui/trace/index.js";
+  import Brain from "@lucide/svelte/icons/brain";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
+  import FilePlus from "@lucide/svelte/icons/file-plus";
   import LayoutList from "@lucide/svelte/icons/layout-list";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import { formV2 } from "../state/form-v2.svelte";
   import { cn } from "cn";
+  import { parseJsonEventStream, uiMessageChunkSchema } from "ai";
 
   let apiKey = $state("");
   let keyInput = $state("");
@@ -51,9 +55,10 @@
   let modelsPending = $state(false);
   let modelsFailed = $state(false);
   const defaultModelName = "OpenRouter Free";
-  const modelName = $derived(
-    models.find((model) => model.id === modelId)?.name ?? defaultModelName,
-  );
+  const selectedModel = $derived(models.find((model) => model.id === modelId));
+  const modelName = $derived(selectedModel?.name ?? defaultModelName);
+  let reasoning = $state("");
+  let lastUsage = $state<{ modelId: string; input: number; output: number; reasoning?: number } | null>(null);
   const price = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -64,7 +69,7 @@
     canRetry: boolean;
     messageIndex: number;
   } | null>(null);
-  let messages = $state<{ text: string; role: "user" | "assistant" }[]>([]);
+  let messages = $state<{ text: string; role: "user" | "assistant"; reasoning?: string }[]>([]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
   const hasForm = $derived(formV2.rows.some((row) => row.fields.length > 0));
 
@@ -158,6 +163,7 @@
   function stopGeneration() {
     activeRequest?.abort();
     activeRequest = null;
+    reasoning = "";
   }
 
   function startFresh() {
@@ -165,6 +171,7 @@
     modelSelectorOpen = false;
     stopGeneration();
     messages = [];
+    lastUsage = null;
     prompt = "";
     requestError = null;
     formV2.reset();
@@ -187,6 +194,7 @@
         : messages.length
     );
     activeRequest = controller;
+    reasoning = "";
     requestError = null;
     if (messageIndex === messages.length) messages.push({ text, role: "user" });
     if (retryIndex === undefined) {
@@ -196,15 +204,48 @@
       const startingRows = JSON.stringify(formV2.rows);
       const startingFormId = formV2.currentFormId;
       const draft = toFormDraft(formV2.rows);
+      const requestModelId = modelId;
       const response = await fetch(resolve("/api/ai/generate-form"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ apiKey, prompt: text, draft, modelId }),
+        body: JSON.stringify({
+          apiKey,
+          prompt: text,
+          draft,
+          modelId: requestModelId,
+          enableReasoning: selectedModel?.supportsReasoning,
+        }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error("Form generation request failed");
-      const result: GenerateFormResult = await response.json();
-      if (controller.signal.aborted) return;
+      if (!response.ok || !response.body) throw new Error("Form generation request failed");
+      const stream = parseJsonEventStream({ stream: response.body, schema: uiMessageChunkSchema });
+      const reader = stream.getReader();
+      let result: GenerateFormResult | undefined;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (controller.signal.aborted) return;
+          if (done) break;
+          if (!value.success) throw value.error;
+          const part = value.value;
+          switch (part.type) {
+            case "reasoning-delta":
+              reasoning += part.delta;
+              break;
+            case "data-reasoning-reset":
+              reasoning = "";
+              break;
+            case "data-form-result":
+              result = part.data as GenerateFormResult;
+              break;
+            case "error":
+              throw new Error(part.errorText);
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      if (!result) throw new Error("Form generation ended without a result");
       if (!result.output) {
         requestError = {
           message: result.error,
@@ -214,6 +255,7 @@
         trackEvent("ai:generation-failed", { reason: result.reason });
         return;
       }
+      lastUsage = result.usage ? { modelId: requestModelId, ...result.usage } : null;
       const { edits, rows: generatedRows, message } = result.output;
       if (edits?.length || generatedRows.length) {
         if (
@@ -236,7 +278,7 @@
           .filter((field) => field.category !== "display").length;
         trackEvent("ai:generation-succeeded", { field_count: String(fieldCount) });
       }
-      const reply = { text: message, role: "assistant" } as const;
+      const reply = { text: message, role: "assistant", reasoning: reasoning.trim() } as const;
       if (messages[messageIndex]?.role === "assistant") {
         messages[messageIndex] = reply;
       } else {
@@ -252,10 +294,27 @@
       };
       trackEvent("ai:generation-failed", { reason: "request_error" });
     } finally {
-      if (activeRequest === controller) activeRequest = null;
+      if (activeRequest === controller) {
+        activeRequest = null;
+        reasoning = "";
+      }
     }
   }
 </script>
+
+{#snippet reasoningTrace(text: string, running = false)}
+  <Trace.Collapsible open={running}>
+    <Trace.CollapsibleTrigger type="button">
+      <Trace.Line status={running ? "running" : undefined}>
+        <Trace.Icon><Brain /></Trace.Icon>
+        <Trace.Title class="text-xs">{running ? "Reasoning…" : "Reasoning"}</Trace.Title>
+      </Trace.Line>
+    </Trace.CollapsibleTrigger>
+    <Trace.CollapsibleContent class="whitespace-pre-wrap text-xs">
+      {text}
+    </Trace.CollapsibleContent>
+  </Trace.Collapsible>
+{/snippet}
 
 <section
   class="flex h-full min-h-0 min-w-0 flex-col"
@@ -289,6 +348,9 @@
             <MessageScroller.Item messageId={String(index)}>
               <Message.Root align={message.role === "user" ? "end" : "start"}>
                 <Message.Content class="gap-0.5">
+                  {#if message.reasoning}
+                    {@render reasoningTrace(message.reasoning)}
+                  {/if}
                   <Bubble.Root
                     variant={message.role === "user" ? "secondary" : "muted"}
                     class="max-w-[95%]"
@@ -300,11 +362,12 @@
                     </Bubble.Content>
                   </Bubble.Root>
                   <Message.Footer class="gap-0.5 px-0">
-                    <CopyButton text={message.text} size="icon-sm" title="Copy message" />
+                    <CopyButton text={message.text} size="icon-xs" class="size-8" title="Copy message" />
                     {#if message.role === "assistant"}
                       <Button
                         type="button"
-                        size="icon-sm"
+                        size="icon-xs"
+                        class="size-8"
                         variant="ghost"
                         aria-label="Retry response"
                         title="Retry response"
@@ -324,7 +387,9 @@
           {#if pending || requestError}
             <MessageScroller.Item messageId="generation-status" class="pr-2">
               <Trace.Root class="gap-1">
-                {#if pending}
+                {#if pending && reasoning.trim()}
+                  {@render reasoningTrace(reasoning, true)}
+                {:else if pending}
                   <Trace.Line status="running" role="status">
                     <Trace.Icon><CoolSpinner /></Trace.Icon>
                     <Trace.Title class="text-xs">
@@ -370,9 +435,10 @@
         }}
       >
         <AlertDialog.Trigger
-          class={buttonVariants({ variant: "secondary", size: "sm", class: "rounded-full" })}
+          class={buttonVariants({ variant: "secondary", size: "sm", class: "rounded-full text-muted-foreground" })}
           disabled={!hasForm && !messages.length && !prompt && !pending}
         >
+          <FilePlus class="size-3.5" aria-hidden="true" />
           Start fresh
         </AlertDialog.Trigger>
         <AlertDialog.Content class="p-4">
@@ -513,6 +579,15 @@
       onSend={send}
       onStop={stopGeneration}
     >
+      {#snippet trailingActions()}
+        <Context
+          variant="ghost"
+          class="rounded-full text-muted-foreground"
+          side="top"
+          limit={selectedModel?.contextLimit}
+          usage={lastUsage?.modelId === modelId ? lastUsage : undefined}
+        />
+      {/snippet}
       {#snippet actions()}
         <DropdownMenu.Root bind:open={modelSelectorOpen} onOpenChange={loadModels}>
           <DropdownMenu.Trigger
@@ -534,7 +609,7 @@
             aria-label="Model selector"
             class="no-scrollbar scroll-fade max-h-[min(20rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-none scrollbar-none [--scroll-fade-size:0.5rem]"
           >
-            <div class="sticky top-0 z-10 flex items-center justify-between gap-2 bg-popover px-2 py-1 text-xs">
+            <div class="flex items-center justify-between gap-2 px-2 py-1 text-xs">
               <span class="font-medium">Model selector</span>
               <span class="text-muted-foreground">USD / 1M tokens</span>
             </div>
