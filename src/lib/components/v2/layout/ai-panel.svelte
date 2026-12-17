@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import {
     applyContentEdits,
     toBuilderRows,
     toFormDraft,
   } from "#lib/ai/form-output.ts";
-  import { generateForm } from "#lib/ai/generate-form.remote.ts";
+  import type { GenerateFormResult } from "#lib/ai/generate-form.server.ts";
   import {
     decryptKey,
     encryptKey,
@@ -13,9 +14,12 @@
   import { listModels } from "#lib/ai/models.remote.ts";
   import { defaultModelId } from "#lib/ai/openrouter.ts";
   import { Badge } from "#lib/components/spell/badge/index.js";
+  import * as AlertDialog from "#lib/components/ui/alert-dialog/index.js";
   import * as Bubble from "#lib/components/ui/bubble/index.js";
   import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
+  import Context from "#lib/components/ui/context/context.svelte";
+  import { CopyButton } from "#lib/components/ui/copy-button/index.js";
   import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
   import * as Empty from "#lib/components/ui/empty/index.js";
   import { Input } from "#lib/components/ui/input/index.js";
@@ -24,12 +28,16 @@
   import * as MessageScroller from "#lib/components/ui/message-scroller/index.js";
   import PromptInput from "#lib/components/ui/prompt-input/prompt-input.svelte";
   import * as Trace from "#lib/components/ui/trace/index.js";
+  import Brain from "@lucide/svelte/icons/brain";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
+  import FilePlus from "@lucide/svelte/icons/file-plus";
   import LayoutList from "@lucide/svelte/icons/layout-list";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import { formV2 } from "../state/form-v2.svelte";
   import { cn } from "cn";
+  import { parseJsonEventStream, uiMessageChunkSchema } from "ai";
 
   let apiKey = $state("");
   let keyInput = $state("");
@@ -38,38 +46,30 @@
   let keyPending = $state(false);
 
   let prompt = $state("");
-  let pending = $state(false);
+  let activeRequest = $state<AbortController | null>(null);
+  const pending = $derived(activeRequest !== null);
   let modelId = $state(defaultModelId);
+  let modelSelectorOpen = $state(false);
+  let resetOpen = $state(false);
   let models = $state<Awaited<ReturnType<typeof listModels>>>([]);
   let modelsPending = $state(false);
   let modelsFailed = $state(false);
   const defaultModelName = "OpenRouter Free";
-  const modelName = $derived(
-    models.find((model) => model.id === modelId)?.name ?? defaultModelName,
-  );
+  const selectedModel = $derived(models.find((model) => model.id === modelId));
+  const modelName = $derived(selectedModel?.name ?? defaultModelName);
+  let reasoning = $state("");
+  let lastUsage = $state<{ modelId: string; input: number; output: number; reasoning?: number } | null>(null);
   const price = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 6,
   });
-  let requestError = $state<{ message: string; canRetry: boolean } | null>(
-    null,
-  );
-  let messages = $state<{ text: string; role: "user" | "assistant" }[]>([]);
-  // let messages = $state<{ text: string; role: "user" | "assistant" }[]>([
-  //   { role: "user", text: "Make a signup form for a pottery workshop." },
-  //   { role: "assistant", text: "I added name, email, and a session picker." },
-  //   {
-  //     role: "user",
-  //     text: "Add an optional field for accessibility requests and leave enough room for people to explain what they need.",
-  //   },
-  //   {
-  //     role: "assistant",
-  //     text: "I added a full-width field for accessibility requests below the session picker.",
-  //   },
-  //   { role: "user", text: "Can people bring a guest?" },
-  //   { role: "assistant", text: "I added a checkbox for bringing a guest." },
-  // ]);
+  let requestError = $state<{
+    message: string;
+    canRetry: boolean;
+    messageIndex: number;
+  } | null>(null);
+  let messages = $state<{ text: string; role: "user" | "assistant"; reasoning?: string }[]>([]);
   const hasSavedKey = $derived(Boolean(savedOpenRouterKey.current));
   const hasForm = $derived(formV2.rows.some((row) => row.fields.length > 0));
 
@@ -160,31 +160,102 @@
     return "other";
   }
 
-  async function send(text: string, fromRetryButton = false) {
-    if (!apiKey || pending) return;
+  function stopGeneration() {
+    activeRequest?.abort();
+    activeRequest = null;
+    reasoning = "";
+  }
 
-    const lastMessage = messages.at(-1);
-    const isRetry =
-      requestError && lastMessage?.role === "user" && lastMessage.text === text;
-    pending = true;
+  function startFresh() {
+    resetOpen = false;
+    modelSelectorOpen = false;
+    stopGeneration();
+    messages = [];
+    lastUsage = null;
+    prompt = "";
     requestError = null;
-    if (!isRetry) messages.push({ text, role: "user" });
-    if (!fromRetryButton) {
+    formV2.reset();
+  }
+
+  function retryMessage(index: number) {
+    const userIndex = messages[index]?.role === "assistant" ? index - 1 : index;
+    const userMessage = messages[userIndex];
+    if (userMessage?.role === "user") void send(userMessage.text, index);
+  }
+
+  async function send(text: string, retryIndex?: number) {
+    if (!apiKey || activeRequest) return;
+
+    const controller = new AbortController();
+    const lastMessage = messages.at(-1);
+    const messageIndex = retryIndex ?? (
+      lastMessage?.role === "user" && lastMessage.text === text
+        ? messages.length - 1
+        : messages.length
+    );
+    activeRequest = controller;
+    reasoning = "";
+    requestError = null;
+    if (messageIndex === messages.length) messages.push({ text, role: "user" });
+    if (retryIndex === undefined) {
       trackEvent("ai:prompt-sent", { prompt_topic: promptTopic(text) });
     }
     try {
       const startingRows = JSON.stringify(formV2.rows);
       const startingFormId = formV2.currentFormId;
       const draft = toFormDraft(formV2.rows);
-      const result = await generateForm({ apiKey, prompt: text, draft, modelId });
+      const requestModelId = modelId;
+      const response = await fetch(resolve("/api/ai/generate-form"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          apiKey,
+          prompt: text,
+          draft,
+          modelId: requestModelId,
+          enableReasoning: selectedModel?.supportsReasoning,
+        }),
+        signal: controller.signal,
+      });
+      if (!response.ok || !response.body) throw new Error("Form generation request failed");
+      const stream = parseJsonEventStream({ stream: response.body, schema: uiMessageChunkSchema });
+      const reader = stream.getReader();
+      let result: GenerateFormResult | undefined;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (controller.signal.aborted) return;
+          if (done) break;
+          if (!value.success) throw value.error;
+          const part = value.value;
+          switch (part.type) {
+            case "reasoning-delta":
+              reasoning += part.delta;
+              break;
+            case "data-reasoning-reset":
+              reasoning = "";
+              break;
+            case "data-form-result":
+              result = part.data as GenerateFormResult;
+              break;
+            case "error":
+              throw new Error(part.errorText);
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      if (!result) throw new Error("Form generation ended without a result");
       if (!result.output) {
         requestError = {
           message: result.error,
           canRetry: result.canRetry ?? true,
+          messageIndex,
         };
         trackEvent("ai:generation-failed", { reason: result.reason });
         return;
       }
+      lastUsage = result.usage ? { modelId: requestModelId, ...result.usage } : null;
       const { edits, rows: generatedRows, message } = result.output;
       if (edits?.length || generatedRows.length) {
         if (
@@ -194,6 +265,7 @@
           requestError = {
             message: "The form changed while AI was working. Retry to use the latest form.",
             canRetry: true,
+            messageIndex,
           };
           return;
         }
@@ -206,19 +278,43 @@
           .filter((field) => field.category !== "display").length;
         trackEvent("ai:generation-succeeded", { field_count: String(fieldCount) });
       }
-      messages.push({ text: message, role: "assistant" });
+      const reply = { text: message, role: "assistant", reasoning: reasoning.trim() } as const;
+      if (messages[messageIndex]?.role === "assistant") {
+        messages[messageIndex] = reply;
+      } else {
+        messages.push(reply);
+      }
       if (prompt.trim() === text) prompt = "";
     } catch {
+      if (controller.signal.aborted) return;
       requestError = {
         message: "couldn’t reach the generator.",
         canRetry: true,
+        messageIndex,
       };
       trackEvent("ai:generation-failed", { reason: "request_error" });
     } finally {
-      pending = false;
+      if (activeRequest === controller) {
+        activeRequest = null;
+        reasoning = "";
+      }
     }
   }
 </script>
+
+{#snippet reasoningTrace(text: string, running = false)}
+  <Trace.Collapsible open={running} class={running ? undefined : "mb-1.5"}>
+    <Trace.CollapsibleTrigger type="button">
+      <Trace.Line status={running ? "running" : undefined}>
+        <Trace.Icon><Brain /></Trace.Icon>
+        <Trace.Title class="text-xs">{running ? "Reasoning…" : "Reasoning"}</Trace.Title>
+      </Trace.Line>
+    </Trace.CollapsibleTrigger>
+    <Trace.CollapsibleContent class="whitespace-pre-wrap text-xs">
+      {text}
+    </Trace.CollapsibleContent>
+  </Trace.Collapsible>
+{/snippet}
 
 <section
   class="flex h-full min-h-0 min-w-0 flex-col"
@@ -233,9 +329,9 @@
           class="gap-2.5 py-3 pl-2"
         >
           {#if messages.length === 0}
-            <Empty.Root class="flex-1 gap-3 p-2 md:p-3">
-              <Empty.Header class="gap-1.5">
-                <Empty.Media variant="icon" class="mb-1">
+            <Empty.Root class="flex-1 gap-2 p-2">
+              <Empty.Header class="gap-1">
+                <Empty.Media variant="icon" class="mb-0.5">
                   <Sparkles aria-hidden="true" strokeWidth={1.5} />
                 </Empty.Media>
                 <Empty.Title class="text-sm">
@@ -251,7 +347,10 @@
           {#each messages as message, index (index)}
             <MessageScroller.Item messageId={String(index)}>
               <Message.Root align={message.role === "user" ? "end" : "start"}>
-                <Message.Content>
+                <Message.Content class="gap-0.5">
+                  {#if message.reasoning}
+                    {@render reasoningTrace(message.reasoning)}
+                  {/if}
                   <Bubble.Root
                     variant={message.role === "user" ? "secondary" : "muted"}
                     class="max-w-[95%]"
@@ -262,6 +361,24 @@
                       {message.text}
                     </Bubble.Content>
                   </Bubble.Root>
+                  <Message.Footer class="gap-0.5 px-0">
+                    <CopyButton text={message.text} size="icon-xs" class="size-8" title="Copy message" />
+                    {#if message.role === "assistant"}
+                      <Button
+                        type="button"
+                        size="icon-xs"
+                        class="size-8"
+                        variant="ghost"
+                        aria-label="Retry response"
+                        title="Retry response"
+                        disabled={pending || !apiKey}
+                        data-s-event="ai:retry-clicked"
+                        onclick={() => retryMessage(index)}
+                      >
+                        <RotateCcw />
+                      </Button>
+                    {/if}
+                  </Message.Footer>
                 </Message.Content>
               </Message.Root>
             </MessageScroller.Item>
@@ -270,7 +387,9 @@
           {#if pending || requestError}
             <MessageScroller.Item messageId="generation-status" class="pr-2">
               <Trace.Root class="gap-1">
-                {#if pending}
+                {#if pending && reasoning.trim()}
+                  {@render reasoningTrace(reasoning, true)}
+                {:else if pending}
                   <Trace.Line status="running" role="status">
                     <Trace.Icon><CoolSpinner /></Trace.Icon>
                     <Trace.Title class="text-xs">
@@ -284,15 +403,16 @@
                       {requestError.message}
                     </Trace.Title>
                   </Trace.Line>
-                  {@const lastMessage = messages.at(-1)}
-                  {#if requestError.canRetry && lastMessage?.role === "user"}
+                  {#if requestError.canRetry}
+                    {@const { messageIndex } = requestError}
                     <Button
                       type="button"
                       size="xs"
                       variant="outline"
                       class="self-start"
+                      disabled={!apiKey}
                       data-s-event="ai:retry-clicked"
-                      onclick={() => send(lastMessage.text, true)}
+                      onclick={() => retryMessage(messageIndex)}
                     >
                       retry
                     </Button>
@@ -307,6 +427,36 @@
   </MessageScroller.Provider>
 
   <div class="flex max-h-full shrink-0 flex-col gap-1 p-2.5">
+    <div class="flex justify-end">
+      <AlertDialog.Root
+        bind:open={resetOpen}
+        onOpenChange={(open) => {
+          if (open) modelSelectorOpen = false;
+        }}
+      >
+        <AlertDialog.Trigger
+          class={buttonVariants({ variant: "secondary", size: "sm", class: "rounded-full text-muted-foreground" })}
+          disabled={!hasForm && !messages.length && !prompt && !pending}
+        >
+          <FilePlus class="size-3.5" aria-hidden="true" />
+          Start fresh
+        </AlertDialog.Trigger>
+        <AlertDialog.Content class="p-4">
+          <AlertDialog.Header>
+            <AlertDialog.Title>Start fresh?</AlertDialog.Title>
+            <AlertDialog.Description>
+              This clears the chat and resets the active form to a blank draft.
+            </AlertDialog.Description>
+          </AlertDialog.Header>
+          <AlertDialog.Footer>
+            <AlertDialog.Cancel class="rounded-full">Cancel</AlertDialog.Cancel>
+            <AlertDialog.Action class="rounded-full" onclick={startFresh}>
+              Start fresh
+            </AlertDialog.Action>
+          </AlertDialog.Footer>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+    </div>
     <Item.Root
       variant="outline"
       size="xs"
@@ -427,13 +577,23 @@
           ? "enter your passphrase first"
           : "add your api key first"}
       onSend={send}
+      onStop={stopGeneration}
     >
+      {#snippet trailingActions()}
+        <Context
+          variant="ghost"
+          class="rounded-full text-muted-foreground"
+          side="top"
+          limit={selectedModel?.contextLimit}
+          usage={lastUsage?.modelId === modelId ? lastUsage : undefined}
+        />
+      {/snippet}
       {#snippet actions()}
-        <DropdownMenu.Root onOpenChange={loadModels}>
+        <DropdownMenu.Root bind:open={modelSelectorOpen} onOpenChange={loadModels}>
           <DropdownMenu.Trigger
             type="button"
             disabled={pending}
-            aria-label={`Model: ${modelName}`}
+            aria-label={`Model selector: ${modelName}`}
             class={buttonVariants({
               variant: "ghost",
               size: "sm",
@@ -446,16 +606,16 @@
           <DropdownMenu.Content
             align="start"
             side="top"
-            aria-label="Generation model"
-            class="no-scrollbar scroll-fade max-h-[min(16rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-none scrollbar-none [--scroll-fade-size:0.5rem]"
+            aria-label="Model selector"
+            class="no-scrollbar scroll-fade max-h-[min(20rem,var(--bits-dropdown-menu-content-available-height))] w-72 max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-none scrollbar-none [--scroll-fade-size:0.5rem]"
           >
+            <div class="flex items-center justify-between gap-2 px-2 py-1 text-xs">
+              <span class="font-medium">Model selector</span>
+              <span class="text-muted-foreground">USD / 1M tokens</span>
+            </div>
             {#if modelsPending}
               <p role="status" class="px-2 py-1 text-xs text-muted-foreground">
                 Loading models…
-              </p>
-            {:else if models.length}
-              <p class="px-2 py-1 text-xs text-muted-foreground">
-                USD per million tokens
               </p>
             {/if}
             <DropdownMenu.RadioGroup bind:value={modelId} class="space-y-0.5">
@@ -473,9 +633,6 @@
                   Free
                 </Badge>
               </DropdownMenu.RadioItem>
-              {#if models.length}
-                <DropdownMenu.Separator class="my-0.5" />
-              {/if}
               {#each models as model (model.id)}
                 {@const isFree = model.inputPrice === 0 && model.outputPrice === 0}
                 <DropdownMenu.RadioItem

@@ -3,8 +3,7 @@
   import { templates } from "../utils/templates";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.ts";
   import { savedFormsV2 } from "../state/form-v2.svelte";
-  import FileText from "@lucide/svelte/icons/file-text";
-  import Heart from "@lucide/svelte/icons/heart";
+  import LayoutList from "@lucide/svelte/icons/layout-list";
   import SavedFormItem from "../ui/SavedFormItem.svelte";
   import { fly, fade, scale } from "svelte/transition";
   import { flip } from "svelte/animate";
@@ -19,26 +18,21 @@
 
 <div class="flex h-full flex-col bg-background">
   <!-- Header -->
-  <div class="border-b p-4">
+  <div class="border-b px-4 py-3">
     <h3 class="font-semibold text-sm">Templates</h3>
     <p class="text-xs text-muted-foreground">Saved forms & templates</p>
   </div>
 
-  <ScrollArea class="min-h-0 flex-1" scrollbarYClasses="hidden">
+  <ScrollArea class="min-h-0 flex-1 p-3" scrollbarYClasses="hidden">
     <!-- Saved Forms Section -->
     {#if savedFormsV2.current.length > 0}
-      <div class="px-4 pt-4 pb-2" in:fade={{ duration: 200 }}>
-        <h3
-          class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          <Heart class="h-3.5 w-3.5" />
-          Saved Forms
-          <span class="ml-auto text-xs font-normal tabular-nums">
-            {savedFormsV2.current.length}
-          </span>
-        </h3>
-      </div>
-      <div class="px-2 pb-4">
+      <fieldset
+        class="mb-4 min-w-0 rounded-lg border bg-muted/35 p-2"
+        in:fade={{ duration: 200 }}
+      >
+        <legend class="ml-1 px-1.5 text-xs font-medium text-muted-foreground">
+          Saved forms
+        </legend>
         {#each savedFormsV2.current as form (form.id)}
           <div
             animate:flip={{ duration: 300 }}
@@ -48,47 +42,37 @@
             <SavedFormItem {form} />
           </div>
         {/each}
-      </div>
-
-      <!-- Separator -->
-      <div class="mx-4 mb-4 border-t"></div>
+      </fieldset>
     {/if}
 
     <!-- Templates Section -->
-    <div class={["px-4 pb-1", savedFormsV2.current.length > 0 ? "" : "pt-3"]}>
-      <h3
-        class="flex items-center gap-2 ml-0.5 text-[13px] font-mono text-muted-foreground"
-      >
+    <fieldset class="min-w-0 rounded-lg border bg-muted/35 p-2">
+      <legend class="ml-1 px-1.5 text-xs font-medium text-muted-foreground">
         Templates
-        <span class="ml-auto text-xs font-normal tabular-nums">
-          {templates.length}
-        </span>
-      </h3>
-    </div>
-    <div class="px-2 pb-4">
+      </legend>
       {#each templates as template, index (template.name)}
         <button
           onclick={() => handleTemplateClick(index)}
           in:fade={{ duration: 200, delay: Math.min(index * 30, 300) }}
-          class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent/50 cursor-pointer"
+          class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent focus-visible:bg-accent"
         >
           <!-- Template Icon -->
-          <div class="shrink-0 rounded-md bg-muted p-1.5">
-            <FileText class="h-4 w-4 text-muted-foreground" strokeWidth={1.6} />
+          <div class="shrink-0 rounded-md border bg-background p-1.5">
+            <LayoutList class="size-4 text-muted-foreground" strokeWidth={1.6} />
           </div>
 
           <!-- Template Info -->
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium truncate">{template.name}</p>
             <p class="text-xs text-muted-foreground mt-0.5">
-              {template.rows.reduce(
-                (count, row) => count + row.fields.length,
-                0,
-              )} fields
+              <span class="font-mono">
+                {template.rows.reduce((count, row) => count + row.fields.length, 0)}
+              </span>
+              fields
             </p>
           </div>
         </button>
       {/each}
-    </div>
+    </fieldset>
   </ScrollArea>
 </div>

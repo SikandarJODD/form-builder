@@ -67,7 +67,7 @@
 
 <div class="flex h-full flex-col">
   <!-- Panel Header -->
-  <div class="border-b p-4">
+  <div class="border-b px-4 py-3">
     <h3 class="font-semibold text-sm">Fields</h3>
     <p class="text-xs text-muted-foreground">Select Field For the Form</p>
   </div>
@@ -75,12 +75,10 @@
   <!-- Scrollable Fields List -->
   <ScrollArea class="min-h-0 flex-1 p-3">
     <!-- Field Elements -->
-    <div class="mb-6">
-      <h4
-        class="mb-2 text-xs font-medium text-muted-foreground font-mono ml-0.5"
-      >
+    <fieldset class="mb-4 min-w-0 rounded-lg border bg-muted/35 p-2">
+      <legend class="ml-1 px-1.5 text-xs font-medium text-muted-foreground">
         Field Elements
-      </h4>
+      </legend>
       <div class="grid grid-cols-2 gap-1.5">
         {#each formV2.availableFields as field}
           {@const Icon = getFieldIcon(field.category)}
@@ -99,15 +97,13 @@
           </Button>
         {/each}
       </div>
-    </div>
+    </fieldset>
 
     <!-- Display Elements -->
-    <div>
-      <h4
-        class="mb-2 text-xs font-medium text-muted-foreground ml-0.5 font-mono"
-      >
+    <fieldset class="min-w-0 rounded-lg border bg-muted/35 p-2">
+      <legend class="ml-1 px-1.5 text-xs font-medium text-muted-foreground">
         Display Elements
-      </h4>
+      </legend>
       <div class="grid grid-cols-2 gap-1.5">
         {#each formV2.displayElements as element}
           {@const Icon = getFieldIcon(element.type)}
@@ -126,6 +122,6 @@
           </Button>
         {/each}
       </div>
-    </div>
+    </fieldset>
   </ScrollArea>
 </div>

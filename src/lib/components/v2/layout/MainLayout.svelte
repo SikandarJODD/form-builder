@@ -105,9 +105,12 @@
   let showCode = $state(false);
   let aiPanel = $state.raw<Promise<typeof import("./ai-panel.svelte")>>();
 
-  watch(() => formV2.activeTab, (tab) => {
-    if (tab === "ai") aiPanel ??= import("./ai-panel.svelte");
-  });
+  watch(
+    () => formV2.activeTab,
+    (tab) => {
+      if (tab === "ai") aiPanel ??= import("./ai-panel.svelte");
+    },
+  );
 
   // Trigger functions for keyboard shortcuts
   function triggerSave() {
@@ -123,7 +126,9 @@
   <p {role} class="p-4 text-sm text-muted-foreground">{message}</p>
 {/snippet}
 
-<div class="flex h-[calc(100dvh-4rem-1px)] flex-col bg-background sm:h-[calc(100dvh-3.5rem-1px)]">
+<div
+  class="flex h-[calc(100dvh-4rem-1px)] flex-col bg-background sm:h-[calc(100dvh-3.5rem-1px)]"
+>
   <!-- Header -->
   <Header {showCode} onToggleCode={toggleCode} />
 
@@ -137,7 +142,10 @@
           {:then { default: AiPanel }}
             <AiPanel />
           {:catch}
-            {@render panelMessage("Could not load AI. Reload the page to try again.", "alert")}
+            {@render panelMessage(
+              "Could not load AI. Reload the page to try again.",
+              "alert",
+            )}
           {/await}
         </div>
       {/if}
@@ -147,7 +155,10 @@
         {:then { default: TemplatesPanel }}
           <TemplatesPanel />
         {:catch}
-          {@render panelMessage("Could not load templates. Reload the page to try again.", "alert")}
+          {@render panelMessage(
+            "Could not load templates. Reload the page to try again.",
+            "alert",
+          )}
         {/await}
       {:else if formV2.activeTab === "settings"}
         <div class="flex h-full items-center justify-center p-4">
@@ -169,7 +180,10 @@
         {:then { default: CodePanel }}
           <CodePanel />
         {:catch}
-          {@render panelMessage("Could not load the code preview. Reload the page to try again.", "alert")}
+          {@render panelMessage(
+            "Could not load the code preview. Reload the page to try again.",
+            "alert",
+          )}
         {/await}
       {:else}
         <EditorPanel />
@@ -179,7 +193,7 @@
     <Resizable.Handle withHandle />
 
     <!-- Preview Panel (Right) - Always shows live preview -->
-    <Resizable.Pane defaultSize={35} minSize={25} maxSize={55}>
+    <Resizable.Pane defaultSize={30} minSize={25} maxSize={38}>
       <PreviewPanel />
     </Resizable.Pane>
   </Resizable.PaneGroup>

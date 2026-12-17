@@ -86,12 +86,12 @@
 <button
   onclick={handleLoad}
   class={cn(
-    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent group relative",
+    "group relative flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent",
     isActive && "bg-accent",
   )}
 >
   <!-- Form Icon -->
-  <div class="shrink-0 rounded-md bg-muted p-1.5">
+  <div class="shrink-0 rounded-md border bg-background p-1.5">
     <FileText class="h-4 w-4 text-muted-foreground" strokeWidth={1.6} />
   </div>
 

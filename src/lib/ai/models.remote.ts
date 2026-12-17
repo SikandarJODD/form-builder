@@ -5,7 +5,12 @@ import { z } from "zod";
 const catalogUrl =
   "https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&supported_parameters=structured_outputs";
 const cacheDuration = 60 * 60 * 1000;
-const maxModelsPerProvider = 3; // Nine catalog models plus OpenRouter Free.
+const maxModelsPerProvider = 3;
+const museModels = new Set([
+  "meta/muse-ember-1.1",
+  "meta/muse-glimmer-30b",
+  "meta/muse-spark-1.3",
+]);
 
 const tokenPrice = z
   .string()
@@ -21,6 +26,7 @@ const modelEntry = z.object({
     output_modalities: z.array(z.string()),
   }),
   supported_parameters: z.array(z.string()),
+  context_length: z.number().int().positive().nullish(),
   pricing: z.object({ prompt: tokenPrice, completion: tokenPrice }),
 });
 
@@ -30,6 +36,8 @@ type CatalogModel = {
   provider: string;
   inputPrice: number;
   outputPrice: number;
+  contextLimit?: number;
+  supportsReasoning: boolean;
 };
 
 let cache: { models: CatalogModel[]; expiresAt: number } | undefined;
@@ -45,6 +53,7 @@ async function fetchModels() {
     .parse(await response.json());
   const models: CatalogModel[] = [];
   const providerCounts = new Map([
+    ["anthropic", 0],
     ["liquid", 0],
     ["meta", 0],
     ["nvidia", 0],
@@ -53,12 +62,13 @@ async function fetchModels() {
   for (const entry of data) {
     const parsed = modelEntry.safeParse(entry);
     if (!parsed.success) continue;
-    const { id, name, architecture, supported_parameters, pricing } =
+    const { id, name, architecture, supported_parameters, context_length, pricing } =
       parsed.data;
     if (
       id.endsWith(":batch") ||
       !architecture.input_modalities.includes("text") ||
       !architecture.output_modalities.includes("text") ||
+      !supported_parameters.includes("response_format") ||
       !supported_parameters.includes("structured_outputs")
     )
       continue;
@@ -67,6 +77,8 @@ async function fetchModels() {
     const providerCount = providerCounts.get(provider);
     if (
       !slug ||
+      (provider === "meta" && !museModels.has(id)) ||
+      (provider === "anthropic" && !slug.startsWith("claude-")) ||
       providerCount === undefined ||
       providerCount >= maxModelsPerProvider
     )
@@ -78,6 +90,8 @@ async function fetchModels() {
       provider: separator < 0 ? provider : name.slice(0, separator),
       inputPrice: pricing.prompt * 1_000_000,
       outputPrice: pricing.completion * 1_000_000,
+      contextLimit: context_length ?? undefined,
+      supportsReasoning: supported_parameters.includes("reasoning"),
     });
     providerCounts.set(provider, providerCount + 1);
     if (models.length === providerCounts.size * maxModelsPerProvider) break;
@@ -85,7 +99,10 @@ async function fetchModels() {
 
   if (models.length === 0)
     throw new Error("OpenRouter catalog returned no compatible models");
-  return models;
+  return [
+    ...models.filter((model) => museModels.has(model.id)),
+    ...models.filter((model) => !museModels.has(model.id)),
+  ];
 }
 
 export const listModels = query(async () => {
