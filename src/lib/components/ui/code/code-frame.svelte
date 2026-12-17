@@ -49,7 +49,7 @@
 		{#if isCollapsed}
 			<CodeBlockOverflow
 				bind:collapsed={isCollapsed}
-				class="max-h-[500px] overflow-auto data-[collapsed=true]:overflow-y-hidden"
+				class="max-h-[500px] overflow-auto scrollbar-none data-[collapsed=true]:overflow-y-hidden"
 			>
 				<Root class="min-h-50 rounded-none border-0 dark:bg-transparent">
 					<HighlightedCode
@@ -57,18 +57,19 @@
 						lang={code.lang}
 						highlight={code.highlight}
 						hideLines={code.hideLines}
+						class="scrollbar-none"
 					/>
 				</Root>
 			</CodeBlockOverflow>
 		{:else}
-			<div class="no-scrollbar max-h-[600px] overflow-x-hidden overflow-y-auto">
+			<div class="max-h-[600px] overflow-x-hidden overflow-y-auto scrollbar-none">
 				<Root class="bg-background h-auto rounded-none border-0">
 					<HighlightedCode
 						code={code.filecode}
 						lang={code.lang}
 						highlight={code.highlight}
 						hideLines={code.hideLines}
-						class="bg-background"
+						class="bg-background scrollbar-none"
 					/>
 				</Root>
 			</div>

@@ -16,6 +16,36 @@
 </` + `script>
 
 <PasswordInput bind:value={password} placeholder="Enter your password" />`;
+
+  const customLabel = `<script lang="ts">
+  import { PasswordInput } from "#lib/components/main/password-input/index.js";
+</` + `script>
+
+<PasswordInput
+  id="new-password"
+  name="newPassword"
+  label="New password"
+  desc="Use at least 12 characters."
+/>`;
+
+  const confirmPassword = `<script lang="ts">
+  import { PasswordInput } from "#lib/components/main/password-input/index.js";
+
+  let password = $state("");
+  let confirmation = $state("");
+  const passwordsDiffer = $derived(confirmation !== "" && password !== confirmation);
+</` + `script>
+
+<PasswordInput id="password" bind:value={password} />
+<PasswordInput
+  id="confirm-password"
+  name="confirmPassword"
+  label="Confirm password"
+  bind:value={confirmation}
+/>
+{#if passwordsDiffer}
+  <p role="status">Passwords do not match.</p>
+{/if}`;
 </script>
 
 <svelte:head>
@@ -42,5 +72,11 @@
   <section aria-labelledby="usage" class="mt-10 space-y-4">
     <Markdown.H2 id="usage" class="text-xl">Usage</Markdown.H2>
     <CodeFrame code={{ filename: "usage-code.svelte", filecode: usage, lang: "svelte" }} />
+
+    <Markdown.H3>Custom label and description</Markdown.H3>
+    <CodeFrame code={{ filename: "new-password.svelte", filecode: customLabel, lang: "svelte" }} />
+
+    <Markdown.H3>Confirm a password</Markdown.H3>
+    <CodeFrame code={{ filename: "confirm-password.svelte", filecode: confirmPassword, lang: "svelte" }} />
   </section>
 </article>

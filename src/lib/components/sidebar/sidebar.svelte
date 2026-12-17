@@ -6,8 +6,8 @@
 </script>
 
 <Sidebar.Root class="md:top-[57px] md:h-[calc(100svh-57px)]">
-  <SidebarHeader />
+  <!-- <SidebarHeader /> -->
   <SidebarContent />
   <SidebarFooter />
-  <Sidebar.Rail />
+  <!-- <Sidebar.Rail /> -->
 </Sidebar.Root>

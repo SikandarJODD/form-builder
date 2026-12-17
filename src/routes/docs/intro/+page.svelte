@@ -31,26 +31,30 @@
 
   <section aria-labelledby="components" class="mt-10">
     <Markdown.H2 id="components" class="text-xl">Components</Markdown.H2>
-    <Markdown.Paragraph>Most fields use shadcn-svelte. Install these additional fields from shadcn-svelte-extras.</Markdown.Paragraph>
+    <Markdown.Paragraph>Most fields use shadcn-svelte. The components below come from shadcn-svelte-extras.</Markdown.Paragraph>
 
-  <Markdown.Table class="text-sm" aria-label="Additional field components">
-    <Markdown.Thead>
-      <Markdown.Tr>
-        <Markdown.Th scope="col">Component</Markdown.Th>
-        <Markdown.Th scope="col">Installation</Markdown.Th>
-      </Markdown.Tr>
-    </Markdown.Thead>
-    <Markdown.Tbody>
-      {#each extras as component (component.url)}
+    <Markdown.Table class="text-sm" aria-label="Additional field components">
+      <Markdown.Thead>
         <Markdown.Tr>
-          <Markdown.Td>{component.name}</Markdown.Td>
-          <Markdown.Td><Markdown.Link href={component.url}>Install</Markdown.Link></Markdown.Td>
+          <Markdown.Th scope="col">Component</Markdown.Th>
+          <Markdown.Th scope="col">shadcn-svelte-extras component</Markdown.Th>
         </Markdown.Tr>
-      {/each}
-    </Markdown.Tbody>
-  </Markdown.Table>
+      </Markdown.Thead>
+      <Markdown.Tbody>
+        {#each extras as component (component.url)}
+          <Markdown.Tr>
+            <Markdown.Td>{component.name}</Markdown.Td>
+            <Markdown.Td>
+              <Markdown.Link href={component.url} aria-label={`${component.name} docs on shadcn-svelte-extras`}>
+                View docs
+              </Markdown.Link>
+            </Markdown.Td>
+          </Markdown.Tr>
+        {/each}
+      </Markdown.Tbody>
+    </Markdown.Table>
 
-  <Markdown.Paragraph>For our own components, see <Markdown.Link href="/components/location-input">Location input</Markdown.Link> and <Markdown.Link href="/components/password-input">Password input</Markdown.Link>.</Markdown.Paragraph>
+    <Markdown.Paragraph>For our own components, see <Markdown.Link href="/components/location-input">Location input</Markdown.Link> and <Markdown.Link href="/components/password-input">Password input</Markdown.Link>.</Markdown.Paragraph>
   </section>
 
   <section aria-labelledby="author" class="mt-10">

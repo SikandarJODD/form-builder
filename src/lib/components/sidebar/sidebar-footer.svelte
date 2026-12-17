@@ -3,6 +3,6 @@
   import * as Sidebar from "#lib/components/ui/sidebar/index.js";
 </script>
 
-<Sidebar.Footer class="border-t px-4 py-3">
+<Sidebar.Footer class="px-4 py-3">
   <BhideSvelteCard />
 </Sidebar.Footer>

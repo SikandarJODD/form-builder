@@ -39,6 +39,31 @@
   bind:selectedCountry={country}
   bind:selectedState={state}
 />`;
+
+  const defaultCountry = `<script lang="ts">
+  import { LocationSelector, type CountryProps } from "#lib/components/main/location-selector/index.js";
+  import countryData from "#lib/data/countries.json";
+
+  const countries = countryData as CountryProps[];
+  let country = $state<CountryProps | null>(
+    countries.find((country) => country.iso2 === "IN") ?? null
+  );
+</` + `script>
+
+<LocationSelector bind:selectedCountry={country} />`;
+
+  const disableEditing = `<script lang="ts">
+  import { LocationSelector } from "#lib/components/main/location-selector/index.js";
+
+  let disabled = $state(false);
+</` + `script>
+
+<label>
+  <input type="checkbox" bind:checked={disabled} />
+  Lock location
+</label>
+
+<LocationSelector {disabled} />`;
 </script>
 
 <svelte:head>
@@ -62,11 +87,6 @@
       Run this in your shadcn-svelte project to install the component and its data files.
     </Markdown.Paragraph>
     <PMCommand command="execute" args={["shadcn-svelte@latest", "add", `${page.url.origin}/r/location-input.json`]} />
-  </section>
-
-  <section aria-labelledby="usage" class="mt-10 space-y-4">
-    <Markdown.H2 id="usage" class="text-xl">Usage</Markdown.H2>
-    <CodeFrame code={{ filename: "usage-code.svelte", filecode: usage, lang: "svelte" }} />
   </section>
 
   <section aria-labelledby="downloads" class="mt-10 space-y-4">
@@ -99,5 +119,16 @@
         <Markdown.CodeSpan>states/</Markdown.CodeSpan> folder.
       </Markdown.ListItem>
     </Markdown.OrderedList>
+  </section>
+
+  <section aria-labelledby="usage" class="mt-10 space-y-4">
+    <Markdown.H2 id="usage" class="text-xl">Usage</Markdown.H2>
+    <CodeFrame code={{ filename: "usage-code.svelte", filecode: usage, lang: "svelte" }} />
+
+    <Markdown.H3>Preselect a country</Markdown.H3>
+    <CodeFrame code={{ filename: "default-country.svelte", filecode: defaultCountry, lang: "svelte" }} />
+
+    <Markdown.H3>Lock the selection</Markdown.H3>
+    <CodeFrame code={{ filename: "lock-location.svelte", filecode: disableEditing, lang: "svelte" }} />
   </section>
 </article>
