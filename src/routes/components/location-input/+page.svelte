@@ -1,7 +1,28 @@
 <script lang="ts">
+  import { asset, resolve } from "$app/paths";
   import { page } from "$app/state";
-  import ComponentDocs from "#lib/components/main/component-docs.svelte";
+  import Download from "@lucide/svelte/icons/download";
   import { LocationSelector } from "#lib/components/main/location-selector/index.js";
+  import * as Markdown from "#lib/components/markdown/index.js";
+  import { Button } from "#lib/components/ui/button/index.js";
+  import CodeFrame from "#lib/components/ui/code/code-frame.svelte";
+  import * as Item from "#lib/components/ui/item/index.js";
+  import { PMCommand } from "#lib/components/ui/pm-command/index.js";
+
+  const title = "Location input";
+  const description = "Search for a country, then choose a state where available.";
+  const downloads = [
+    {
+      filename: "countries.json",
+      href: resolve("/components/location-input/downloads/countries.json"),
+      description: "The full country list.",
+    },
+    {
+      filename: "states.zip",
+      href: asset("components/location-input/downloads/states.zip"),
+      description: "The states/ folder with one JSON file per supported country.",
+    },
+  ];
 
   const usage = `<script lang="ts">
   import {
@@ -20,11 +41,63 @@
 />`;
 </script>
 
-<ComponentDocs
-  title="Location input"
-  description="Search for a country, then choose a state where available."
-  installationUrl={`${page.url.origin}/r/location-input.json`}
-  {usage}
->
-  <LocationSelector />
-</ComponentDocs>
+<svelte:head>
+  <title>{title} · Form Builder</title>
+  <meta name="description" content={description} />
+</svelte:head>
+
+<article class="min-w-0">
+  <Markdown.H1>{title}</Markdown.H1>
+  <Markdown.Paragraph class="mt-3">{description}</Markdown.Paragraph>
+
+  <section aria-label="Preview" class="mt-8 flex min-h-56 items-center justify-center rounded-lg border p-5 sm:p-10">
+    <div class="w-full max-w-sm">
+      <LocationSelector />
+    </div>
+  </section>
+
+  <section aria-labelledby="installation" class="mt-10 space-y-4">
+    <Markdown.H2 id="installation" class="text-xl">Installation</Markdown.H2>
+    <Markdown.Paragraph class="text-sm">
+      Run this in your shadcn-svelte project to install the component and its data files.
+    </Markdown.Paragraph>
+    <PMCommand command="execute" args={["shadcn-svelte@latest", "add", `${page.url.origin}/r/location-input.json`]} />
+  </section>
+
+  <section aria-labelledby="usage" class="mt-10 space-y-4">
+    <Markdown.H2 id="usage" class="text-xl">Usage</Markdown.H2>
+    <CodeFrame code={{ filename: "usage-code.svelte", filecode: usage, lang: "svelte" }} />
+  </section>
+
+  <section aria-labelledby="downloads" class="mt-10 space-y-4">
+    <Markdown.H2 id="downloads" class="text-xl">Data downloads</Markdown.H2>
+    <Item.Group>
+      {#each downloads as { filename, href, description: fileDescription } (filename)}
+        <Item.Root variant="outline" role="listitem">
+          <Item.Content>
+            <Item.Title>{filename}</Item.Title>
+            <Item.Description>{fileDescription}</Item.Description>
+          </Item.Content>
+          <Item.Actions>
+            <Button {href} download={filename} aria-label={`Download ${filename}`} variant="outline" size="sm">
+              <Download stroke-width={1.5} aria-hidden="true" />
+              Download
+            </Button>
+          </Item.Actions>
+        </Item.Root>
+      {/each}
+    </Item.Group>
+    <Markdown.H3>Set up the data manually</Markdown.H3>
+    <Markdown.OrderedList class="mt-0">
+      <Markdown.ListItem>
+        Download <Markdown.CodeSpan>countries.json</Markdown.CodeSpan> and save it in
+        <Markdown.CodeSpan>src/lib/data/</Markdown.CodeSpan>.
+      </Markdown.ListItem>
+      <Markdown.ListItem>
+        Extract <Markdown.CodeSpan>states.zip</Markdown.CodeSpan> into
+        <Markdown.CodeSpan>src/lib/data/</Markdown.CodeSpan>. The ZIP contains the
+        <Markdown.CodeSpan>states/</Markdown.CodeSpan> folder.
+      </Markdown.ListItem>
+    </Markdown.OrderedList>
+  </section>
+</article>

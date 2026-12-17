@@ -36,7 +36,7 @@
 				>
 					<CopyButton
 						value={code.filecode}
-						size="icon-md"
+						size="icon"
 						variant="secondary"
 						class="text-muted-foreground"
 					/>

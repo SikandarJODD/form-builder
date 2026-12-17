@@ -1,37 +1,35 @@
 <script lang="ts">
-	import Root from "../code-block/code-block.svelte";
-	import CopyButton from "../code-block/code-block-copy-button.svelte";
-	import HighlightedCode from "./highlighted-code.svelte";
-	import CodeBlockOverflow from "./code-block-overflow.svelte";
+	import FileCode from "@lucide/svelte/icons/file-code";
+	import FileText from "@lucide/svelte/icons/file-text";
+	import Terminal from "@lucide/svelte/icons/terminal";
+	import { untrack } from "svelte";
+	import SvelteIcon from "#lib/components/icons/svelte-icon.svelte";
+	import TypeScript from "#lib/components/icons/typescript.svelte";
 	import * as Frame from "#lib/components/ui/frame/index.js";
 	import Button from "../button/button.svelte";
-	import ScrollFadeEffect from "../scroll-area/scroll-fade-effect.svelte";
-	import { TypeScript, Svelte, Terminal, CSS, Markdown } from "#lib/components/icons/index.js";
-	import { untrack } from "svelte";
+	import Root from "../code-block/code-block.svelte";
+	import CopyButton from "../code-block/code-block-copy-button.svelte";
+	import CodeBlockOverflow from "./code-block-overflow.svelte";
+	import HighlightedCode from "./highlighted-code.svelte";
 	import type { CodeBlock as CodeBlockData } from "./types.js";
-	import { transformImportAliases } from "../import-alias/import-alias";
-	import { importAliasStyle } from "../import-alias";
 
-	let { code, faded = false }: { code: CodeBlockData; faded?: boolean } = $props();
-	let displayedCode = $derived(transformImportAliases(code.filecode, importAliasStyle.current));
+	let { code }: { code: CodeBlockData } = $props();
 	let isCollapsed = $state(untrack(() => code.isExpand ?? false));
 </script>
 
 <Frame.Root class="w-full rounded-xl p-0.5">
 	<Frame.Header class="flex-row items-center justify-between gap-2 py-0 pr-1 pl-4">
 		<div class="flex min-w-0 items-center gap-1.5">
-			{#if code.lang === "svelte"}
-				<Svelte />
-			{:else if code.lang === "typescript"}
-				<TypeScript />
+			{#if code.lang === "typescript"}
+				<TypeScript class="size-4 shrink-0" aria-hidden="true" />
 			{:else if code.lang === "css"}
-				<CSS />
+				<FileCode class="size-4 shrink-0" aria-hidden="true" />
 			{:else if code.lang === "markdown"}
-				<Markdown />
+				<FileText class="size-4 shrink-0" aria-hidden="true" />
 			{:else if code.lang === "bash"}
-				<Terminal />
+				<Terminal class="size-4 shrink-0" aria-hidden="true" />
 			{:else}
-				<Svelte />
+				<SvelteIcon class="size-4 shrink-0" aria-hidden="true" />
 			{/if}
 			<Frame.Title class="text-primary truncate font-mono text-xs font-medium">
 				{code.filename}
@@ -43,7 +41,7 @@
 					{isCollapsed ? "Expand" : "Collapse"}
 				</Button>
 			{/if}
-			<CopyButton value={displayedCode} size="icon-sm" class="text-muted-foreground" />
+			<CopyButton value={code.filecode} size="icon-sm" class="text-muted-foreground" />
 		</div>
 	</Frame.Header>
 
@@ -55,29 +53,18 @@
 			>
 				<Root class="min-h-50 rounded-none border-0 dark:bg-transparent">
 					<HighlightedCode
-						code={displayedCode}
+						code={code.filecode}
 						lang={code.lang}
 						highlight={code.highlight}
 						hideLines={code.hideLines}
 					/>
 				</Root>
 			</CodeBlockOverflow>
-		{:else if faded}
-			<ScrollFadeEffect class="max-h-[600px]">
-				<Root class="bg-background h-auto rounded-none border-0">
-					<HighlightedCode
-						code={displayedCode}
-						lang={code.lang}
-						highlight={code.highlight}
-						hideLines={code.hideLines}
-					/>
-				</Root>
-			</ScrollFadeEffect>
 		{:else}
 			<div class="no-scrollbar max-h-[600px] overflow-x-hidden overflow-y-auto">
 				<Root class="bg-background h-auto rounded-none border-0">
 					<HighlightedCode
-						code={displayedCode}
+						code={code.filecode}
 						lang={code.lang}
 						highlight={code.highlight}
 						hideLines={code.hideLines}

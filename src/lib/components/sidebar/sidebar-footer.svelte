@@ -1,7 +1,8 @@
 <script lang="ts">
+  import BhideSvelteCard from "#lib/components/main/bhide-svelte-card.svelte";
   import * as Sidebar from "#lib/components/ui/sidebar/index.js";
 </script>
 
 <Sidebar.Footer class="border-t px-4 py-3">
-  <a href="https://bhide.dev" class="text-xs text-muted-foreground hover:text-foreground">Built by Bhide Svelte</a>
+  <BhideSvelteCard />
 </Sidebar.Footer>

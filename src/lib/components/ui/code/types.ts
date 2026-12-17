@@ -1,5 +1,3 @@
-import type { SupportedLanguage } from "#lib/highlighter.js";
-
 /**
  * The stable data shape consumed by the documentation code composites.
  * Keep this separate from the primitive component props.
@@ -7,7 +5,7 @@ import type { SupportedLanguage } from "#lib/highlighter.js";
 export type CodeBlock = {
 	filename: string;
 	filecode: string;
-	lang?: SupportedLanguage;
+	lang?: string;
 	isExpand?: boolean;
 	highlight?: (number | [number, number])[];
 	hideLines?: boolean;

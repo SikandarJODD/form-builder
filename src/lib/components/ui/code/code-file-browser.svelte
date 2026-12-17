@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Terminal from "@lucide/svelte/icons/terminal";
+	import SvelteIcon from "#lib/components/icons/svelte-icon.svelte";
+	import TypeScript from "#lib/components/icons/typescript.svelte";
 	import Root from "../code-block/code-block.svelte";
 	import Actions from "../code-block/code-block-actions.svelte";
 	import CopyButton from "../code-block/code-block-copy-button.svelte";
@@ -6,7 +9,6 @@
 	import type { CodeBlock as CodeBlockData } from "./types.js";
 	import Button from "#lib/components/ui/button/button.svelte";
 	import { cn } from "#lib/utils.js";
-	import { Svelte, TypeScript, Terminal } from "#lib/components/icons/index.js";
 
 	let { code }: { code: CodeBlockData[] } = $props();
 	let selectedIndex = $state(0);
@@ -43,7 +45,7 @@
 			</div>
 
 			<div class="flex flex-col gap-0">
-				{#each code as item, index}
+				{#each code as item, index (index)}
 					<Button
 						class={cn(
 							"flex w-full items-center justify-start gap-1.5 rounded-none border-none pl-6! text-xs hover:bg-neutral-200/70  [&_svg:not([class*='size-'])]:size-3",
@@ -53,7 +55,7 @@
 						onclick={() => (selectedIndex = index)}
 					>
 						{#if item.lang === "svelte"}
-							<Svelte class="size-3" />
+							<SvelteIcon class="size-3" />
 						{:else if item.lang === "typescript"}
 							<TypeScript class="size-3" />
 						{:else}
@@ -77,7 +79,7 @@
 		<Root class="h-full rounded-none border-0 dark:bg-transparent">
 			<Actions class="[[data-slot=code-block]>&]:opacity-100">
 				<CopyButton
-					size="icon-md"
+					size="icon"
 					variant="secondary"
 					class="text-muted-foreground"
 					value={selectedCode.filecode}
