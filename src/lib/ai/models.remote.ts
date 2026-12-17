@@ -6,6 +6,11 @@ const catalogUrl =
   "https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&supported_parameters=structured_outputs";
 const cacheDuration = 60 * 60 * 1000;
 const maxModelsPerProvider = 3;
+const museModels = new Set([
+  "meta/muse-ember-1.1",
+  "meta/muse-glimmer-30b",
+  "meta/muse-spark-1.3",
+]);
 
 const tokenPrice = z
   .string()
@@ -48,7 +53,6 @@ async function fetchModels() {
     .parse(await response.json());
   const models: CatalogModel[] = [];
   const providerCounts = new Map([
-    ["openai", 0],
     ["anthropic", 0],
     ["liquid", 0],
     ["meta", 0],
@@ -64,6 +68,7 @@ async function fetchModels() {
       id.endsWith(":batch") ||
       !architecture.input_modalities.includes("text") ||
       !architecture.output_modalities.includes("text") ||
+      !supported_parameters.includes("response_format") ||
       !supported_parameters.includes("structured_outputs")
     )
       continue;
@@ -72,7 +77,7 @@ async function fetchModels() {
     const providerCount = providerCounts.get(provider);
     if (
       !slug ||
-      (provider === "openai" && !slug.startsWith("gpt-")) ||
+      (provider === "meta" && !museModels.has(id)) ||
       (provider === "anthropic" && !slug.startsWith("claude-")) ||
       providerCount === undefined ||
       providerCount >= maxModelsPerProvider
@@ -94,7 +99,10 @@ async function fetchModels() {
 
   if (models.length === 0)
     throw new Error("OpenRouter catalog returned no compatible models");
-  return models;
+  return [
+    ...models.filter((model) => museModels.has(model.id)),
+    ...models.filter((model) => !museModels.has(model.id)),
+  ];
 }
 
 export const listModels = query(async () => {

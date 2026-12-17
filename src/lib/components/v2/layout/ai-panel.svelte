@@ -303,7 +303,7 @@
 </script>
 
 {#snippet reasoningTrace(text: string, running = false)}
-  <Trace.Collapsible open={running}>
+  <Trace.Collapsible open={running} class={running ? undefined : "mb-1.5"}>
     <Trace.CollapsibleTrigger type="button">
       <Trace.Line status={running ? "running" : undefined}>
         <Trace.Icon><Brain /></Trace.Icon>
@@ -633,9 +633,6 @@
                   Free
                 </Badge>
               </DropdownMenu.RadioItem>
-              {#if models.length}
-                <DropdownMenu.Separator class="my-0.5" />
-              {/if}
               {#each models as model (model.id)}
                 {@const isFree = model.inputPrice === 0 && model.outputPrice === 0}
                 <DropdownMenu.RadioItem
