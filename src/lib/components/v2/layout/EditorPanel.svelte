@@ -18,6 +18,9 @@
   import Check from "@lucide/svelte/icons/check";
   import X from "@lucide/svelte/icons/x";
   import type { InputType } from "#lib/form-field.ts";
+  import type { InputTypeV2 } from "../state/form-v2.svelte";
+
+  /*
   // Field Icons
   import TextCursorInput from "@lucide/svelte/icons/text-cursor-input";
   import Mail from "@lucide/svelte/icons/mail";
@@ -42,8 +45,6 @@
   import Heading3 from "@lucide/svelte/icons/heading-3";
   import Text from "@lucide/svelte/icons/text";
   import SeparatorHorizontal from "@lucide/svelte/icons/separator-horizontal";
-
-  import type { InputTypeV2 } from "../state/form-v2.svelte";
 
   // Map field types to icons
   const getFieldIcon = (category: string) => {
@@ -75,6 +76,7 @@
     };
     return iconMap[category] || TextCursorInput;
   };
+  */
 
   const handleDeleteField = (fieldId: string) => {
     formV2.removeField(fieldId);
@@ -173,20 +175,20 @@
                   <Button
                     variant="ghost"
                     size="sm"
-                    class="h-6 text-xs"
+                    class="text-muted-foreground"
                     onclick={() => formV2.swapFieldsInRow(row.id)}
                     title="Swap field positions"
                   >
-                    <ArrowLeftRight class="h-3 w-3 mr-1" />
+                    <ArrowLeftRight class="size-3" data-icon="inline-start" />
                     Swap
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
-                    class="h-6 text-xs"
+                    class="text-muted-foreground"
                     onclick={() => handleUngroup(row.id)}
                   >
-                    <Ungroup class="h-3 w-3 mr-1" />
+                    <Ungroup class="size-3" data-icon="inline-start" />
                     Ungroup
                   </Button>
                 </div>
@@ -195,9 +197,9 @@
             <div class={["gap-2", row.fields.length > 1 && "grid grid-cols-2"]}>
               {#each row.fields as field (field.id)}
                 {@const isDisplay = field.category === "display"}
-                {@const FieldIcon = getFieldIcon(
+                <!-- {@const FieldIcon = getFieldIcon(
                   isDisplay ? field.type : field.category,
-                )}
+                )} -->
                 <div
                   class={[
                     "",
@@ -217,7 +219,7 @@
                         <GripVertical class="h-4 w-4" />
                       </button>
                     {/if}
-                    <FieldIcon class="h-4 w-4 text-muted-foreground" />
+                    <!-- <FieldIcon class="h-4 w-4 text-muted-foreground" /> -->
                     <span class="flex-1 text-sm font-medium truncate">
                       {isDisplay ? field.name : field.label || field.name}
                     </span>
@@ -262,9 +264,9 @@
                               <ScrollArea class="h-48">
                                 <div class="space-y-0.5">
                                   {#each formV2.availableFields as fieldOption}
-                                    {@const FieldOptionIcon = getFieldIcon(
+                                    <!-- {@const FieldOptionIcon = getFieldIcon(
                                       fieldOption.category,
-                                    )}
+                                    )} -->
                                     <button
                                       class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent transition-colors text-left"
                                       data-s-event={`field:selected:${fieldOption.category}`}
@@ -276,9 +278,9 @@
                                         openPopoverId = null;
                                       }}
                                     >
-                                      <FieldOptionIcon
+                                      <!-- <FieldOptionIcon
                                         class="h-3.5 w-3.5 text-muted-foreground"
-                                      />
+                                      /> -->
                                       <span>{fieldOption.name}</span>
                                     </button>
                                   {/each}

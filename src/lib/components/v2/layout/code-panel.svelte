@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import BunIcon from "#lib/components/icons/bun.svelte";
   import FileIcon from "#lib/components/icons/file.svelte";
   import InstallIcon from "#lib/components/icons/install.svelte";
@@ -73,7 +74,7 @@
   const tabs = $derived(allTabs.filter((tab) => !spa || tab.id !== "server"));
 
   const generated = $derived(
-    generateAllCode(formV2.rows, schema, mode, packageManager.value),
+    generateAllCode(formV2.rows, schema, mode, packageManager.value, page.url.origin),
   );
   let formattedSchema = $state.raw<{ source: string; code: string }>();
   const schemaSource = $derived(

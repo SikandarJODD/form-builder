@@ -11,6 +11,9 @@ export type CodeTab = 'client' | 'server' | 'schema' | 'json' | 'install' | 'str
 export type ClientServerVariant = 'client' | 'server';
 export type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun';
 
+const extrasRegistry = 'https://shadcn-svelte-extras.com/r';
+const localRegistryOrigin = 'http://localhost:5173';
+
 export interface GeneratedCode {
   schema: string;
   client: string;
@@ -1020,7 +1023,13 @@ function getShadcnComponents(imports: Set<string>): string[] {
 }
 
 // Generate the setup instructions for the selected export
-export function generateInstallCommand(fields: InputTypeV2[], schemaType: SchemaType, mode: ModeType, packageManager: PackageManager = 'npm'): string {
+export function generateInstallCommand(
+  fields: InputTypeV2[],
+  schemaType: SchemaType,
+  mode: ModeType,
+  packageManager: PackageManager = 'npm',
+  registryOrigin = localRegistryOrigin
+): string {
   const pkg = schemaOptions.find(option => option.value === schemaType)?.dependency ?? 'zod@^4';
   const installCmd = getInstallCmd(packageManager);
 
@@ -1033,6 +1042,7 @@ export function generateInstallCommand(fields: InputTypeV2[], schemaType: Schema
   if (mode === 'remote') return `${installCmd} ${pkg}\n${remoteSetup}`;
 
   const runnerCmd = getRunnerCmd(packageManager);
+  const addComponent = `${runnerCmd} shadcn-svelte@latest add`;
   const imports = getUniqueImports(fields);
   const shadcnComponents = getShadcnComponents(imports);
   const deps = mode === 'superforms' ? ['sveltekit-superforms', pkg] : [pkg];
@@ -1045,11 +1055,25 @@ export function generateInstallCommand(fields: InputTypeV2[], schemaType: Schema
 # Initialize shadcn-svelte if it isn't configured yet
 ${runnerCmd} shadcn-svelte@latest init
 # Use ${uiAlias} as the UI alias in components.json, or match the imports to your alias
-${runnerCmd} shadcn-svelte@latest add ${shadcnComponents.join(' ')}\n`;
+${addComponent} ${shadcnComponents.join(' ')}\n`;
 
   if (imports.has('TagsInput')) {
-    command += `\n# Add Tags Input to src/lib/components/ui using the upstream installation guide:\n`;
-    command += `# https://shadcn-svelte-extras.com/docs/components/tags-input\n`;
+    command += `${addComponent} ${extrasRegistry}/tags-input.json\n`;
+  }
+
+  const fieldTypes = new Set<string>(fields.map(field => field.type));
+  const optionalRegistryItems = {
+    file: `${extrasRegistry}/file-drop-zone.json`,
+    phone: `${extrasRegistry}/phone-input.json`,
+    'location-input': new URL('/r/location-input.json', registryOrigin).href,
+    password: new URL('/r/password-input.json', registryOrigin).href,
+  } satisfies Partial<Record<InputTypeV2['type'], string>>;
+  const optionalCommands = Object.entries(optionalRegistryItems)
+    .filter(([type]) => fieldTypes.has(type))
+    .map(([, url]) => `${addComponent} ${url}`);
+
+  if (optionalCommands.length) {
+    command += `\n# Optional components from the builder preview\n${optionalCommands.join('\n')}\n`;
   }
 
   if (mode === 'shadcn-remote') return `${command.trim()}\n${remoteSetup}`;
@@ -1087,7 +1111,8 @@ export function generateAllCode(
   rows: FieldRow[],
   schemaType: SchemaType,
   mode: ModeType,
-  packageManager: PackageManager = 'npm'
+  packageManager: PackageManager = 'npm',
+  registryOrigin = localRegistryOrigin
 ): GeneratedCode {
   const usedNames = new Set<string>();
   const exportRows = rows.map(row => ({
@@ -1136,7 +1161,7 @@ export function generateAllCode(
     client,
     server,
     json: generateJSON(rows),
-    install: generateInstallCommand(fields, schemaType, mode, packageManager),
+    install: generateInstallCommand(fields, schemaType, mode, packageManager, registryOrigin),
     structure: generateFileStructure(mode),
   };
 }
