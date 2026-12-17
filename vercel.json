@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "**/*": {
-      "supportsCancellation": true
-    }
-  }
-}
