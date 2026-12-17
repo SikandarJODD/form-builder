@@ -233,9 +233,9 @@
           class="gap-2.5 py-3 pl-2"
         >
           {#if messages.length === 0}
-            <Empty.Root class="flex-1 gap-3 p-2 md:p-3">
-              <Empty.Header class="gap-1.5">
-                <Empty.Media variant="icon" class="mb-1">
+            <Empty.Root class="flex-1 gap-2 p-2">
+              <Empty.Header class="gap-1">
+                <Empty.Media variant="icon" class="mb-0.5">
                   <Sparkles aria-hidden="true" strokeWidth={1.5} />
                 </Empty.Media>
                 <Empty.Title class="text-sm">

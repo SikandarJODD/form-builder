@@ -112,7 +112,7 @@
 
 <div class="flex h-full flex-col">
   <!-- Panel Header -->
-  <div class="border-b p-4">
+  <div class="border-b px-4 py-3">
     <h3 class="font-semibold text-sm">Editor</h3>
     <p class="text-xs text-muted-foreground">Design your form elements</p>
   </div>

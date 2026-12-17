@@ -46,7 +46,8 @@
   let saveModalOpen = $state(false);
   let importModalOpen = $state(false);
   let importLoading = $state(false);
-  let ImportFormModal = $state.raw<typeof import("../modal/ImportFormModal.svelte").default>();
+  let ImportFormModal =
+    $state.raw<typeof import("../modal/ImportFormModal.svelte").default>();
 
   // Use global state
   let schemaValue = $derived(globalFormState.schema);
@@ -76,7 +77,8 @@
     if (!ImportFormModal) {
       importLoading = true;
       try {
-        const { default: Modal } = await import("../modal/ImportFormModal.svelte");
+        const { default: Modal } =
+          await import("../modal/ImportFormModal.svelte");
         ImportFormModal = Modal;
       } catch {
         toast.error("Could not load the import dialog", {
@@ -139,16 +141,28 @@
   <div class="flex items-center gap-1">
     {#each tabs as tab (tab.id)}
       <Button
-        variant={formV2.activeTab === tab.id ? "secondary" : "ghost"}
+        variant={formV2.activeTab === tab.id && tab.id !== "ai"
+          ? "secondary"
+          : "ghost"}
         size="sm"
         aria-label={tab.label}
         aria-pressed={formV2.activeTab === tab.id}
         data-s-event={`builder:${tab.id === "ai" ? "ai-form-generation" : tab.id}`}
         onclick={() => handleTabClick(tab.id)}
-        class="gap-2 rounded-full px-3 [&_svg:not([class*='size-'])]:size-3.5"
+        class={[
+          "gap-2 rounded-full px-3 [&_svg:not([class*='size-'])]:size-3.5",
+          tab.id === "ai" &&
+            "relative bg-emerald-50 dark:bg-emerald-800/20 text-emerald-600 dark:text-emerald-400/90 dark:hover:bg-emerald-800/30 hover:bg-emerald-50/80 hover:text-emerald-500 dark:hover:text-emerald-400/80",
+        ]}
       >
         <tab.icon class="h-4 w-4" strokeWidth={1.6} />
         <span class="hidden sm:inline">{tab.label}</span>
+        {#if tab.id === "ai"}
+          <span
+            aria-hidden="true"
+            class="absolute -inset-e-0.5 top-0 size-2 rounded-full bg-emerald-500 outline-2 outline-background"
+          ></span>
+        {/if}
       </Button>
     {/each}
   </div>
@@ -353,7 +367,9 @@
             class="gap-1.5 rounded-full [&_svg:not([class*='size-'])]:size-3.5"
           >
             <FileDown class="h-4 w-4" strokeWidth={1.6} />
-            <span class="hidden sm:inline">{importLoading ? "Loading…" : "Import"}</span>
+            <span class="hidden sm:inline">
+              {importLoading ? "Loading…" : "Import"}
+            </span>
           </Button>
         </Tooltip.Trigger>
         <Tooltip.Content>
