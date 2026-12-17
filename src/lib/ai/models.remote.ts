@@ -5,7 +5,7 @@ import { z } from "zod";
 const catalogUrl =
   "https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&supported_parameters=structured_outputs";
 const cacheDuration = 60 * 60 * 1000;
-const maxModelsPerProvider = 3; // Nine catalog models plus OpenRouter Free.
+const maxModelsPerProvider = 3;
 
 const tokenPrice = z
   .string()
@@ -45,6 +45,8 @@ async function fetchModels() {
     .parse(await response.json());
   const models: CatalogModel[] = [];
   const providerCounts = new Map([
+    ["openai", 0],
+    ["anthropic", 0],
     ["liquid", 0],
     ["meta", 0],
     ["nvidia", 0],
@@ -67,6 +69,8 @@ async function fetchModels() {
     const providerCount = providerCounts.get(provider);
     if (
       !slug ||
+      (provider === "openai" && !slug.startsWith("gpt-")) ||
+      (provider === "anthropic" && !slug.startsWith("claude-")) ||
       providerCount === undefined ||
       providerCount >= maxModelsPerProvider
     )

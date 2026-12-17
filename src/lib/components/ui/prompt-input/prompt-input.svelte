@@ -1,5 +1,6 @@
 <script lang="ts">
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
+  import Square from "@lucide/svelte/icons/square";
   import { CoolSpinner } from "#lib/components/ui/cool-spinner/index.js";
   import * as InputGroup from "#lib/components/ui/input-group/index.js";
   import type { Snippet } from "svelte";
@@ -11,6 +12,7 @@
     placeholder = "describe your form…",
     actions,
     onSend,
+    onStop,
   }: {
     value?: string;
     disabled?: boolean;
@@ -18,6 +20,7 @@
     placeholder?: string;
     actions?: Snippet;
     onSend: (prompt: string) => void;
+    onStop?: () => void;
   } = $props();
 
   const canSend = $derived(!disabled && !pending && value.trim().length > 0);
@@ -51,20 +54,34 @@
           {@render actions()}
         </div>
       {/if}
-      <InputGroup.Button
-        type="submit"
-        size="icon-sm"
-        variant="default"
-        class="shrink-0 rounded-full"
-        disabled={!canSend}
-        aria-label={pending ? "generating form" : "send prompt"}
-      >
-        {#if pending}
-          <CoolSpinner />
-        {:else}
-          <ArrowUp />
-        {/if}
-      </InputGroup.Button>
+      {#if pending && onStop}
+        <InputGroup.Button
+          type="button"
+          size="icon-sm"
+          variant="default"
+          class="shrink-0 rounded-full"
+          aria-label="Stop generation"
+          title="Stop generation"
+          onclick={onStop}
+        >
+          <Square class="size-3 fill-current" />
+        </InputGroup.Button>
+      {:else}
+        <InputGroup.Button
+          type="submit"
+          size="icon-sm"
+          variant="default"
+          class="shrink-0 rounded-full"
+          disabled={!canSend}
+          aria-label={pending ? "generating form" : "send prompt"}
+        >
+          {#if pending}
+            <CoolSpinner />
+          {:else}
+            <ArrowUp />
+          {/if}
+        </InputGroup.Button>
+      {/if}
     </InputGroup.Addon>
   </InputGroup.Root>
 </form>
